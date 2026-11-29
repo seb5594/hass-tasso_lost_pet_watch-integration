@@ -15,7 +15,7 @@
           "species": "Species",
           "country": "Country",
           "sex": "Sex",
-          "postal_code_or_city": "Postcode or city",
+          "postal_code_or_city": "Postcode or city (optional)",
           "breed": "Breed",
           "color": "Color contains",
           "transponder": "Transponder filter",
@@ -28,12 +28,17 @@
           "only_without_coordinates": "Only non-mappable loss locations",
           "persistent_notifications": "Show persistent notifications",
           "notify_initial": "Notify for all matches on the first search",
-          "require_location": "Require a stated location or coordinates"
+          "require_location": "Require a stated location or coordinates",
+          "lookup_place": "Look up postcode and city (send rounded coordinates to OpenStreetMap)"
         }
       }
     },
     "error": {
-      "invalid_config": "Check coordinates, radius (5–100 in steps of 5), filters and notify service."
+      "invalid_config": "Check coordinates, radius (5–100 in steps of 5), filters and notify service.",
+      "invalid_coordinates": "Enter a valid coordinate.",
+      "invalid_radius": "Choose 5 to 100 km in steps of 5.",
+      "invalid_transponder": "Leave blank or enter 10, 12 or 15 ASCII digits.",
+      "invalid_notify": "Leave blank or enter a service such as notify.mobile_app_phone."
     },
     "abort": {
       "already_configured": "This search is already configured."
@@ -54,7 +59,7 @@
           "species": "Species",
           "country": "Country",
           "sex": "Sex",
-          "postal_code_or_city": "Postcode or city",
+          "postal_code_or_city": "Postcode or city (optional)",
           "breed": "Breed",
           "color": "Color contains",
           "transponder": "Transponder filter",
@@ -72,7 +77,11 @@
       }
     },
     "error": {
-      "invalid_config": "Check coordinates, radius (5–100 in steps of 5), filters and notify service."
+      "invalid_config": "Check coordinates, radius (5–100 in steps of 5), filters and notify service.",
+      "invalid_coordinates": "Enter a valid coordinate.",
+      "invalid_radius": "Choose 5 to 100 km in steps of 5.",
+      "invalid_transponder": "Leave blank or enter 10, 12 or 15 ASCII digits.",
+      "invalid_notify": "Leave blank or enter a service such as notify.mobile_app_phone."
     }
   },
   "services": {

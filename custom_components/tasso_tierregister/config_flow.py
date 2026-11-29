@@ -1,6 +1,7 @@
 """Configure a search area without requiring a TASSO account."""
 
 import math
+import re
 
 import voluptuous as vol
 from homeassistant import config_entries
@@ -8,9 +9,10 @@ from homeassistant.core import callback
 
 from .const import DOMAIN
 from .domain.profile import SearchProfile
+from .infrastructure.geocoding import async_place_label
 
 
-def schema(defaults):
+def schema(defaults, *, offer_lookup=False):
     """Use basic selectors supported by the oldest supported HA versions."""
     # Rejected NaN/Infinity inputs must never be echoed into a JSON form.
     defaults = {
@@ -33,7 +35,12 @@ def schema(defaults):
         vol.Required(key, default=defaults.get(key, default)): validator
         for key, (default, validator) in fields.items()
     }
-    for key in ("postal_code_or_city", "breed", "color", "transponder", "notify_service"):
+    result[vol.Optional("postal_code_or_city", default=defaults.get("postal_code_or_city", ""))] = (
+        str
+    )
+    if offer_lookup:
+        result[vol.Optional("lookup_place", default=defaults.get("lookup_place", False))] = bool
+    for key in ("breed", "color", "transponder", "notify_service"):
         result[vol.Optional(key, default=defaults.get(key, ""))] = str
     for key in (
         "require_image",
@@ -57,6 +64,27 @@ def schema(defaults):
     return vol.Schema(result)
 
 
+def field_errors(data):
+    """Identify common invalid inputs in the fields that caused them."""
+    errors = {}
+    for key, bound in (("latitude", 90), ("longitude", 180)):
+        try:
+            valid = -bound <= float(data[key]) <= bound
+        except (KeyError, TypeError, ValueError, OverflowError):
+            valid = False
+        if not valid:
+            errors[key] = "invalid_coordinates"
+    if data.get("radius_km", 20) not in range(5, 101, 5):
+        errors["radius_km"] = "invalid_radius"
+    chip = data.get("transponder", "")
+    if chip and (not chip.isascii() or not chip.isdigit() or len(chip) not in (10, 12, 15)):
+        errors["transponder"] = "invalid_transponder"
+    target = data.get("notify_service", "").strip()
+    if target and not re.fullmatch(r"notify\.[a-z0-9_]+", target):
+        errors["notify_service"] = "invalid_notify"
+    return errors
+
+
 class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
@@ -66,8 +94,17 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             try:
                 profile = SearchProfile.from_mapping(user_input)
             except (ValueError, KeyError, TypeError):
-                errors["base"] = "invalid_config"
+                errors = field_errors(user_input) or {"base": "invalid_config"}
             else:
+                data = dict(user_input)
+                lookup = data.pop("lookup_place", False)
+                if lookup and not data.get("postal_code_or_city", "").strip():
+                    label = await async_place_label(
+                        self.hass, profile.filters.latitude, profile.filters.longitude
+                    )
+                    if label:
+                        data["postal_code_or_city"] = label
+                        profile = SearchProfile.from_mapping(data)
                 # Options can change a search area; compare its current configuration.
                 if any(
                     SearchProfile.from_mapping({**entry.data, **entry.options}).fingerprint
@@ -77,11 +114,13 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     return self.async_abort(reason="already_configured")
                 return self.async_create_entry(
                     title=f"TASSO {profile.filters.latitude:.3f}, {profile.filters.longitude:.3f}",
-                    data=user_input,
+                    data=data,
                 )
         defaults = {"latitude": self.hass.config.latitude, "longitude": self.hass.config.longitude}
         return self.async_show_form(
-            step_id="user", data_schema=schema(user_input or defaults), errors=errors
+            step_id="user",
+            data_schema=schema(user_input or defaults, offer_lookup=True),
+            errors=errors,
         )
 
     @staticmethod
@@ -100,7 +139,7 @@ class OptionsFlow(config_entries.OptionsFlow):
             try:
                 SearchProfile.from_mapping(user_input)
             except (ValueError, KeyError, TypeError):
-                errors["base"] = "invalid_config"
+                errors = field_errors(user_input) or {"base": "invalid_config"}
             else:
                 return self.async_create_entry(title="", data=user_input)
         return self.async_show_form(

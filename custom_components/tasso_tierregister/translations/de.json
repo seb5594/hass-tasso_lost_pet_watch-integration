@@ -15,7 +15,7 @@
           "species": "Tierart",
           "country": "Land",
           "sex": "Geschlecht",
-          "postal_code_or_city": "Postleitzahl oder Ort",
+          "postal_code_or_city": "Postleitzahl oder Ort (optional)",
           "breed": "Rasse",
           "color": "Farbe enthält",
           "transponder": "Transponderfilter",
@@ -28,12 +28,17 @@
           "only_without_coordinates": "Nur nicht kartierbare Verlustorte",
           "persistent_notifications": "Dauerhafte Benachrichtigungen anzeigen",
           "notify_initial": "Beim ersten Suchlauf alle Treffer melden",
-          "require_location": "Ortsangabe oder Koordinaten erforderlich"
+          "require_location": "Ortsangabe oder Koordinaten erforderlich",
+          "lookup_place": "PLZ und Ort automatisch ermitteln (gerundete Koordinaten an OpenStreetMap senden)"
         }
       }
     },
     "error": {
-      "invalid_config": "Bitte Koordinaten, Umkreis (5–100 in 5er-Schritten), Filter und Benachrichtigungsdienst prüfen."
+      "invalid_config": "Bitte Koordinaten, Umkreis (5–100 in 5er-Schritten), Filter und Benachrichtigungsdienst prüfen.",
+      "invalid_coordinates": "Gib eine gültige Koordinate ein.",
+      "invalid_radius": "Wähle 5 bis 100 km in 5-km-Schritten.",
+      "invalid_transponder": "Leer lassen oder 10, 12 oder 15 ASCII-Ziffern eingeben.",
+      "invalid_notify": "Leer lassen oder z. B. notify.mobile_app_phone eingeben."
     },
     "abort": {
       "already_configured": "Diese Suche ist bereits eingerichtet."
@@ -54,7 +59,7 @@
           "species": "Tierart",
           "country": "Land",
           "sex": "Geschlecht",
-          "postal_code_or_city": "Postleitzahl oder Ort",
+          "postal_code_or_city": "Postleitzahl oder Ort (optional)",
           "breed": "Rasse",
           "color": "Farbe enthält",
           "transponder": "Transponderfilter",
@@ -72,7 +77,11 @@
       }
     },
     "error": {
-      "invalid_config": "Bitte Koordinaten, Umkreis (5–100 in 5er-Schritten), Filter und Benachrichtigungsdienst prüfen."
+      "invalid_config": "Bitte Koordinaten, Umkreis (5–100 in 5er-Schritten), Filter und Benachrichtigungsdienst prüfen.",
+      "invalid_coordinates": "Gib eine gültige Koordinate ein.",
+      "invalid_radius": "Wähle 5 bis 100 km in 5-km-Schritten.",
+      "invalid_transponder": "Leer lassen oder 10, 12 oder 15 ASCII-Ziffern eingeben.",
+      "invalid_notify": "Leer lassen oder z. B. notify.mobile_app_phone eingeben."
     }
   },
   "services": {

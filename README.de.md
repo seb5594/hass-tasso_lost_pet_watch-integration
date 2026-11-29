@@ -1,5 +1,7 @@
 # TASSO Tierregister für Home Assistant
 
+![Logo der TASSO-Tierregister-Integration](custom_components/tasso_tierregister/brand/logo@2x.png)
+
 Öffentliche Suchmeldungen vermisster Tiere von TASSO e.V. im eigenen Umkreis anzeigen.
 Unabhängiges Community-Projekt ohne Verbindung zu TASSO und ohne Zugriff auf private Halterdaten.
 
