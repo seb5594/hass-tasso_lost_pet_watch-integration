@@ -41,7 +41,7 @@ async def test_config_flow(hass):
             "radius_km": 13,
         },
     )
-    assert result["errors"] == {"base": "invalid_config"}
+    assert result["errors"] == {"radius_km": "invalid_radius"}
 
 
 async def test_success_duplicate_and_options_flow(hass, client):
@@ -59,7 +59,7 @@ async def test_success_duplicate_and_options_flow(hass, client):
     options = await hass.config_entries.options.async_configure(
         options["flow_id"], {**values, "radius_km": 13}
     )
-    assert options["errors"]["base"] == "invalid_config"
+    assert options["errors"]["radius_km"] == "invalid_radius"
     options = await hass.config_entries.options.async_configure(
         options["flow_id"], {**values, "radius_km": 30}
     )

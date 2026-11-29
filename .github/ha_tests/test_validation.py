@@ -27,8 +27,8 @@ async def test_frontend_flow_is_json_serializable(hass, hass_client):
     assert fields["require_image"]["default"] is True
     json.dumps(form, allow_nan=False)
     for invalid, status, error_key in (
-        ({"latitude": "nan", "longitude": 8.7}, 200, "base"),
-        ({"latitude": 50.1, "longitude": 8.7, "radius_km": 13}, 200, "base"),
+        ({"latitude": "nan", "longitude": 8.7}, 200, "latitude"),
+        ({"latitude": 50.1, "longitude": 8.7, "radius_km": 13}, 200, "radius_km"),
         ({"latitude": 50.1, "longitude": 8.7, "max_pages": "Infinity"}, 400, "max_pages"),
         ({"latitude": 50.1, "longitude": 8.7, "notify_initial": "false"}, 400, "notify_initial"),
     ):
@@ -107,3 +107,39 @@ async def test_services_after_last_area_removed(hass):
     hass.data.pop(DOMAIN, None)
     with pytest.raises(HomeAssistantError, match="not loaded"):
         await hass.services.async_call(DOMAIN, "refresh", {"entry_id": "removed"}, blocking=True)
+
+
+@pytest.mark.parametrize(
+    "enabled,manual,resolved,expected",
+    [
+        (True, "", "63067 Offenbach am Main", "63067 Offenbach am Main"),
+        (True, "Berlin", "63067 Offenbach am Main", "Berlin"),
+        (False, "", "63067 Offenbach am Main", ""),
+        (True, "", "", ""),
+    ],
+)
+async def test_setup_place_lookup_is_optional(
+    hass, client, monkeypatch, enabled, manual, resolved, expected
+):
+    lookup = AsyncMock(return_value=resolved)
+    monkeypatch.setattr(
+        "custom_components.tasso_tierregister.config_flow.async_place_label", lookup
+    )
+    form = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(
+        form["flow_id"],
+        {
+            "latitude": 50.1061,
+            "longitude": 8.7487,
+            "lookup_place": enabled,
+            "postal_code_or_city": manual,
+        },
+    )
+    assert result["type"] == "create_entry"
+    assert result["data"]["postal_code_or_city"] == expected
+    assert "lookup_place" not in result["data"]
+    if enabled and not manual:
+        lookup.assert_awaited_once_with(hass, 50.1061, 8.7487)
+    else:
+        lookup.assert_not_awaited()
+    await hass.async_block_till_done()

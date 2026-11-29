@@ -15,6 +15,8 @@
 </p>
 <!-- header:end -->
 
+![TASSO Tierregister logo](custom_components/tasso_tierregister/brand/logo@2x.png)
+
 Find public missing-pet notices from **TASSO e.V.** near a chosen location. This independent
 community integration is not affiliated with TASSO and does not access private owner data.
 
