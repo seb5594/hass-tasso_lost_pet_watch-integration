@@ -1,0 +1,54 @@
+validate_identifier:
+  name: Validate identifier format
+  description: Check local syntax only; does not query registration or ownership.
+  fields:
+    identifier:
+      name: Identifier
+      required: true
+      selector:
+        text:
+    kind:
+      name: Identifier type
+      required: true
+      selector:
+        select:
+          options: [transponder, tkn]
+sighting_draft:
+  name: Prepare sighting draft
+  description: Prepare a local draft and the official notice link. Nothing is submitted.
+  fields:
+    snr:
+      name: Search notice number
+      required: true
+      example: S1000001
+      selector:
+        text:
+    location_note:
+      name: Sighting location
+      required: true
+      selector:
+        text:
+get_report:
+  name: Get notice details
+  description: Read one public notice; requires a loaded search area.
+  fields:
+    entry_id:
+      name: Search area config entry ID
+      required: true
+      selector:
+        text:
+    snr:
+      name: Search notice number
+      required: true
+      example: S1000001
+      selector:
+        text:
+refresh:
+  name: Refresh search
+  description: Run a complete search now, keeping the last valid state if it fails.
+  fields:
+    entry_id:
+      name: Search area config entry ID
+      required: true
+      selector:
+        text:

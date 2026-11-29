@@ -1,0 +1,259 @@
+"""Boot the integration against real Home Assistant, without live website traffic."""
+
+from datetime import date, datetime, timezone
+from unittest.mock import AsyncMock, patch
+
+import pytest
+from aiotasso_tierregister import SearchSnapshot
+from pytest_homeassistant_custom_component.common import MockConfigEntry
+
+DOMAIN = "tasso_tierregister"
+
+
+async def test_setup_unload_and_services(hass, client):
+    entry = MockConfigEntry(domain=DOMAIN, data={"latitude": 50.1, "longitude": 8.7})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    assert len(hass.states.async_all("sensor")) == 2
+    assert len(hass.states.async_all("geo_location")) == 1
+    assert hass.services.has_service(DOMAIN, "validate_identifier")
+    await hass.services.async_call(
+        DOMAIN,
+        "validate_identifier",
+        {"identifier": "123456789012345", "kind": "transponder"},
+        blocking=True,
+    )
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    await hass.async_block_till_done()
+    client.close.assert_awaited_once()
+
+
+async def test_config_flow(hass):
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    assert result["type"] == "form"
+    result = await hass.config_entries.flow.async_configure(
+        result["flow_id"],
+        {
+            "latitude": 50.1,
+            "longitude": 8.7,
+            "radius_km": 13,
+        },
+    )
+    assert result["errors"] == {"base": "invalid_config"}
+
+
+async def test_success_duplicate_and_options_flow(hass, client):
+    values = {"latitude": 50.1, "longitude": 8.7}
+    result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(result["flow_id"], values)
+    assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    entry = result["result"]
+    duplicate = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    duplicate = await hass.config_entries.flow.async_configure(duplicate["flow_id"], values)
+    assert duplicate["reason"] == "already_configured"
+    options = await hass.config_entries.options.async_init(entry.entry_id)
+    assert options["type"] == "form"
+    options = await hass.config_entries.options.async_configure(
+        options["flow_id"], {**values, "radius_km": 13}
+    )
+    assert options["errors"]["base"] == "invalid_config"
+    options = await hass.config_entries.options.async_configure(
+        options["flow_id"], {**values, "radius_km": 30}
+    )
+    assert options["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert entry.options["radius_km"] == 30
+    # Moving an existing area must free its old coordinates/filter combination.
+    original = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    original = await hass.config_entries.flow.async_configure(original["flow_id"], values)
+    assert original["type"] == "create_entry"
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_unload(original["result"].entry_id)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_update_failure_recovery_and_marker_removal(hass, client):
+    from dataclasses import replace
+
+    from aiotasso_tierregister import TassoConnectionError
+
+    from custom_components.tasso_tierregister.diagnostics import async_get_config_entry_diagnostics
+
+    entry = MockConfigEntry(domain=DOMAIN, data={"latitude": 50.1, "longitude": 8.7})
+    entry.add_to_hass(hass)
+    events = []
+    hass.bus.async_listen(DOMAIN + "_new_report", events.append)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+    coordinator = hass.data[DOMAIN][entry.entry_id]
+    original = coordinator.data
+    marker = hass.states.async_all("geo_location")[0].entity_id
+    client.search_missing_pets.side_effect = TassoConnectionError("offline")
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert not coordinator.last_update_success and coordinator.data is original
+    assert hass.states.get(marker).state == "unavailable"
+    client.search_missing_pets.side_effect = None
+    new = replace(client.get_report.return_value, snr="S1000002", latitude=None, longitude=None)
+    client.get_report.return_value = new
+    client.search_missing_pets.return_value = SearchSnapshot(
+        (new,), datetime.now(timezone.utc), 1, True, 1
+    )
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert not hass.states.async_all("geo_location")
+    assert len(events) == 1 and events[0].data["snr"] == new.snr
+    diagnostics = await async_get_config_entry_diagnostics(hass, entry)
+    assert diagnostics["matching_count"] == 1 and "latitude" not in str(diagnostics)
+    client.search_missing_pets.return_value = SearchSnapshot(
+        (), datetime.now(timezone.utc), 0, True, 1
+    )
+    await coordinator.async_refresh()
+    await hass.async_block_till_done()
+    assert any(s.state == "0" for s in hass.states.async_all("sensor"))
+    assert await hass.config_entries.async_unload(entry.entry_id)
+    from custom_components.tasso_tierregister import async_remove_entry
+
+    await async_remove_entry(hass, entry)
+
+
+async def test_helpers_and_errors(hass, client):
+    from homeassistant.exceptions import HomeAssistantError
+
+    from custom_components.tasso_tierregister.services import async_register_services
+
+    entry = MockConfigEntry(domain=DOMAIN, data={"latitude": 50.1, "longitude": 8.7})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    async_register_services(hass)
+    events = []
+    hass.bus.async_listen(DOMAIN + "_action_result", events.append)
+    for name, data in [
+        ("sighting_draft", {"snr": "S1000001", "location_note": "Park"}),
+        ("get_report", {"snr": "S1000001", "entry_id": entry.entry_id}),
+    ]:
+        await hass.services.async_call(DOMAIN, name, data, blocking=True)
+    await hass.async_block_till_done()
+    assert len(events) == 2 and events[0].data["result"]["submitted"] is False
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN, "sighting_draft", {"snr": "bad", "location_note": "Park"}, blocking=True
+        )
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN, "get_report", {"snr": "S1000001", "entry_id": "missing"}, blocking=True
+        )
+    import inspect
+
+    if "return_response" in inspect.signature(hass.services.async_call).parameters:
+        result = await hass.services.async_call(
+            DOMAIN,
+            "validate_identifier",
+            {"kind": "tkn", "identifier": "40001"},
+            blocking=True,
+            return_response=True,
+        )
+        assert result["syntax_valid"] and not result["register_verified"]
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_notifications_and_delivery_failure(hass, client, caplog):
+    from dataclasses import replace
+
+    from homeassistant.exceptions import HomeAssistantError
+
+    from custom_components.tasso_tierregister.domain.profile import SearchProfile
+    from custom_components.tasso_tierregister.infrastructure.notifications import notify
+
+    profile = SearchProfile.from_mapping(
+        {
+            "latitude": 50.1,
+            "longitude": 8.7,
+            "persistent_notifications": True,
+            "notify_service": "notify.phone",
+        }
+    )
+    report = replace(
+        client.get_report.return_value, image_urls=("https://www.tasso.net/p.png",), distance_km=2
+    )
+    received = []
+
+    async def receive(call):
+        received.append(call.data)
+
+    hass.services.async_register("notify", "phone", receive)
+    hass.services.async_register("persistent_notification", "create", receive)
+    await notify(hass, "test", profile, report)
+    assert len(received) == 2 and received[1]["data"]["image"] == report.primary_image_url
+
+    async def fail(call):
+        raise HomeAssistantError("Unavailable target")
+
+    hass.services.async_register("notify", "phone", fail)
+    await notify(hass, "test", profile, report)
+    assert "Could not deliver" in caplog.text
+
+
+async def test_storage_invalid_and_failed_unload(hass, client):
+    from custom_components.tasso_tierregister import async_unload_entry
+    from custom_components.tasso_tierregister.infrastructure.history import HistoryStore
+
+    with patch("homeassistant.helpers.storage.Store.async_load", return_value=[]):
+        assert await HistoryStore(hass, "invalid").load() == {}
+    entry = MockConfigEntry(domain=DOMAIN, data={"latitude": 50.1, "longitude": 8.7})
+    with patch.object(hass.config_entries, "async_unload_platforms", return_value=False):
+        assert not await async_unload_entry(hass, entry)
+
+
+async def test_image_entity(hass, client):
+    from custom_components.tasso_tierregister.infrastructure.compat import platforms
+
+    if "image" not in platforms():
+        return
+    from dataclasses import replace
+
+    from custom_components.tasso_tierregister.application.monitor import SearchMonitor
+    from custom_components.tasso_tierregister.coordinator import TassoCoordinator
+    from custom_components.tasso_tierregister.domain.profile import SearchProfile
+    from custom_components.tasso_tierregister.image import TassoImage
+
+    profile = SearchProfile.from_mapping({"latitude": 50.1, "longitude": 8.7})
+    history = AsyncMock()
+    history.load.return_value = {}
+    entry = MockConfigEntry(domain=DOMAIN)
+    coordinator = TassoCoordinator(hass, entry, SearchMonitor(client, history, profile))
+    coordinator.data = await coordinator.monitor.refresh(date.today())
+    image = TassoImage(coordinator)
+    assert image.image_last_updated == coordinator.data.fetched_at
+    assert image.image_url is None and not image.available
+    report = replace(coordinator.data.reports[0], image_urls=("https://www.tasso.net/p.png",))
+    coordinator.data = replace(coordinator.data, reports=(report,))
+    assert image.image_url == report.primary_image_url and image.available
+    with patch.object(image, "async_write_ha_state"):
+        image._cached_image = object()
+        image._handle_coordinator_update()
+        assert image._cached_image is None
+
+
+async def test_manual_refresh_success_and_failure(hass, client):
+    from aiotasso_tierregister import TassoConnectionError
+    from homeassistant.exceptions import HomeAssistantError
+
+    entry = MockConfigEntry(domain=DOMAIN, data={"latitude": 50.1, "longitude": 8.7})
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.services.async_call(DOMAIN, "refresh", {"entry_id": entry.entry_id}, blocking=True)
+    assert client.search_missing_pets.await_count == 2
+    client.search_missing_pets.side_effect = TassoConnectionError("offline")
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN, "refresh", {"entry_id": entry.entry_id}, blocking=True
+        )
+    client.get_report.side_effect = TassoConnectionError("offline")
+    with pytest.raises(HomeAssistantError):
+        await hass.services.async_call(
+            DOMAIN, "get_report", {"entry_id": entry.entry_id, "snr": "S1000001"}, blocking=True
+        )
+    assert await hass.config_entries.async_unload(entry.entry_id)

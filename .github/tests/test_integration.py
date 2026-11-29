@@ -4,7 +4,7 @@ import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
-COMPONENT = next((ROOT / "custom_components").iterdir())
+COMPONENT = ROOT / "custom_components" / "tasso_tierregister"
 
 
 class IntegrationLayout(unittest.TestCase):

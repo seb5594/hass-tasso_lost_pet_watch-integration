@@ -1,0 +1,132 @@
+{
+  "title": "TASSO Tierregister",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Suchgebiet",
+        "description": "Durchsucht öffentliche TASSO-Suchmeldungen standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
+        "data": {
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad",
+          "radius_km": "Umkreis (km, in 5er-Schritten)",
+          "max_age_days": "Maximales Alter der Verlustmeldung in Tagen (0: unbegrenzt)",
+          "interval_hours": "Aktualisierungsintervall (Stunden)",
+          "max_pages": "Maximale Seiten pro Suche",
+          "species": "Tierart",
+          "country": "Land",
+          "sex": "Geschlecht",
+          "postal_code_or_city": "Postleitzahl oder Ort",
+          "breed": "Rasse",
+          "color": "Farbe enthält",
+          "transponder": "Transponderfilter",
+          "notify_service": "Optionaler Benachrichtigungsdienst (notify.mobile_app_phone)",
+          "require_image": "Nur Tiere mit Foto",
+          "include_without_coordinates": "Regionale Ergebnisse ohne Kartenkoordinaten einschließen",
+          "with_chip": "Mit Transponder",
+          "with_tattoo": "Mit Tätowierung",
+          "without_identification": "Ohne Kennzeichnung",
+          "only_without_coordinates": "Nur nicht kartierbare Verlustorte",
+          "persistent_notifications": "Dauerhafte Benachrichtigungen anzeigen",
+          "notify_initial": "Beim ersten Suchlauf alle Treffer melden",
+          "require_location": "Ortsangabe oder Koordinaten erforderlich"
+        }
+      }
+    },
+    "error": {
+      "invalid_config": "Bitte Koordinaten, Umkreis (5–100 in 5er-Schritten), Filter und Benachrichtigungsdienst prüfen."
+    },
+    "abort": {
+      "already_configured": "Diese Suche ist bereits eingerichtet."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Suchgebiet",
+        "description": "Durchsucht öffentliche TASSO-Suchmeldungen standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
+        "data": {
+          "latitude": "Breitengrad",
+          "longitude": "Längengrad",
+          "radius_km": "Umkreis (km, in 5er-Schritten)",
+          "max_age_days": "Maximales Alter der Verlustmeldung in Tagen (0: unbegrenzt)",
+          "interval_hours": "Aktualisierungsintervall (Stunden)",
+          "max_pages": "Maximale Seiten pro Suche",
+          "species": "Tierart",
+          "country": "Land",
+          "sex": "Geschlecht",
+          "postal_code_or_city": "Postleitzahl oder Ort",
+          "breed": "Rasse",
+          "color": "Farbe enthält",
+          "transponder": "Transponderfilter",
+          "notify_service": "Optionaler Benachrichtigungsdienst (notify.mobile_app_phone)",
+          "require_image": "Nur Tiere mit Foto",
+          "include_without_coordinates": "Regionale Ergebnisse ohne Kartenkoordinaten einschließen",
+          "with_chip": "Mit Transponder",
+          "with_tattoo": "Mit Tätowierung",
+          "without_identification": "Ohne Kennzeichnung",
+          "only_without_coordinates": "Nur nicht kartierbare Verlustorte",
+          "persistent_notifications": "Dauerhafte Benachrichtigungen anzeigen",
+          "notify_initial": "Beim ersten Suchlauf alle Treffer melden",
+          "require_location": "Ortsangabe oder Koordinaten erforderlich"
+        }
+      }
+    },
+    "error": {
+      "invalid_config": "Bitte Koordinaten, Umkreis (5–100 in 5er-Schritten), Filter und Benachrichtigungsdienst prüfen."
+    }
+  },
+  "services": {
+    "validate_identifier": {
+      "name": "Kennzeichnungsformat prüfen",
+      "description": "Prüft nur das Format, nicht Registrierung oder Halterdaten.",
+      "fields": {
+        "identifier": {
+          "name": "Kennzeichnung",
+          "description": "Abgelesene TKN oder Transpondernummer."
+        },
+        "kind": {
+          "name": "Kennzeichnungstyp",
+          "description": "transponder für Chipnummern oder tkn für TASSO-Kenn-Nummern."
+        }
+      }
+    },
+    "sighting_draft": {
+      "name": "Sichtungsentwurf vorbereiten",
+      "description": "Erstellt einen lokalen Entwurf mit offiziellem Link. Es wird nichts abgesendet.",
+      "fields": {
+        "snr": {
+          "name": "Suchdienstnummer",
+          "description": "Die mit S beginnende Nummer der öffentlichen Suchmeldung."
+        },
+        "location_note": {
+          "name": "Sichtungsort",
+          "description": "Beschreibung des Orts, an dem das Tier gesehen wurde."
+        }
+      }
+    },
+    "get_report": {
+      "name": "Suchmeldung abrufen",
+      "description": "Liest das öffentliche Profil einer Suchmeldung.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfiguration des Suchgebiets",
+          "description": "Konfigurationseintrags-ID des eingerichteten Suchgebiets."
+        },
+        "snr": {
+          "name": "Suchdienstnummer",
+          "description": "Die mit S beginnende Nummer der öffentlichen Suchmeldung."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Suche aktualisieren",
+      "description": "Startet eine vollständige Suche; bei Fehlern bleibt der letzte gültige Stand erhalten.",
+      "fields": {
+        "entry_id": {
+          "name": "Konfiguration des Suchgebiets",
+          "description": "Konfigurationseintrags-ID des eingerichteten Suchgebiets."
+        }
+      }
+    }
+  }
+}
