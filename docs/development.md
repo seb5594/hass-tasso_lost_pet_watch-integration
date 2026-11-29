@@ -62,3 +62,9 @@ wheel override. Coverage on HA 2024.6.4 is 98.26% including branches. Hassfest,
 Ruff, mypy and the shared engine validation pass. The HTTP regression also
 checks rejected NaN inputs: older HA versions otherwise return HTTP 500 when
 non-finite defaults are serialized back into the form.
+
+## Date-based releases
+
+Use `YYYY.MM.DD` for the first release of a day and append `.1`, `.2`, etc.
+for subsequent builds. Do not append `.0`. Update the manifest version and
+push the matching `v`-prefixed tag to trigger the shared release workflow.

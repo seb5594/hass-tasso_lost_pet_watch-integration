@@ -13,7 +13,7 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/seb5594/hass-tasso_tierregister-integration/issues",
   "requirements": [
-    "aiotasso-tierregister@https://github.com/seb5594/aiotasso_tierregister/archive/1593f9ffd5544b1f2b6d2128ac4e583246fa51f6.zip"
+    "aiotasso-tierregister@https://github.com/seb5594/aiotasso_tierregister/archive/1ad9ac37c2e359aa879f6fef743f36c7e96fa06f.zip"
   ],
-  "version": "0.1.1"
+  "version": "2026.11.29"
 }
