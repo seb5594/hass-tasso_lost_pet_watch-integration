@@ -4,10 +4,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-tasso_tierregister-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.11.5&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=0.1.1&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/latest/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/stargazers"><img src="https://img.shields.io/github/stars/seb5594/hass-tasso_tierregister-integration?label=stars&amp;style=flat" alt="stars" height="20"></a>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/forks"><img src="https://img.shields.io/github/forks/seb5594/hass-tasso_tierregister-integration?label=forks&amp;style=flat" alt="forks" height="20"></a>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases/tag/v0.1.0"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=0.1.0&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/v0.1.0/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-tasso_tierregister-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=2%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-tasso_tierregister-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -128,11 +126,11 @@ exclude these entities from Recorder in your HA configuration. Removing a config
 removes this integration's stored baseline; it does not delete Recorder history.
 
 <!-- support:begin (generated, shared text) -->
-## Say thanks
+## Say thanks ☕
 
-All my projects are built in my spare time, just for the fun of it. Still, they take a lot of time and care, and many of the smart home gadgets I buy end up here because I want to make them cloud-free and smart-home ready. Every bit of support means a lot to me.
+I spend a lot of my free time building these projects because I genuinely enjoy turning new Home Assistant ideas into something useful and sharing them with the community. Many of the smart home gadgets I buy end up here sooner or later – preferably local and cloud-free! As much as I enjoy it, there is still a lot of time and work behind each project.
 
-If my work helped you or turned out to be useful, show your appreciation with a hot drink for my next sleepless night.
+If you like one of my projects or it makes your everyday life a little easier, a GitHub star ⭐, feedback or a hot drink for my next sleepless night would mean a lot to me. Every bit of support keeps me motivated to bring more ideas to life!
 
 [![PayPal](https://img.shields.io/static/v1?label=Support&message=PayPal&color=0070BA&logo=paypal&logoColor=white&style=for-the-badge)](https://paypal.me/seb5594) [![Buy me a beer](https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg)](https://buymeacoffee.com/seb5594)
 <!-- support:end -->
