@@ -39,7 +39,11 @@ async def test_frontend_flow_is_json_serializable(hass, hass_client):
         result = await response.json()
         if status == 400 and "errors" not in result:
             # HA 2021 returns a generic schema error instead of field errors.
-            assert result == {"message": "User input malformed"}
+            assert set(result) == {"message"}
+            message = result["message"]
+            assert message == "User input malformed" or (
+                message.startswith("User input malformed: ") and f"data['{error_key}']" in message
+            )
         else:
             assert error_key in result["errors"]
         json.dumps(result, allow_nan=False)
