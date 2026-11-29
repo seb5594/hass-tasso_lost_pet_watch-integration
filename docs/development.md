@@ -67,4 +67,4 @@ non-finite defaults are serialized back into the form.
 
 Use `YYYY.MM.DD` for the first release of a day and append `.1`, `.2`, etc.
 for subsequent builds. Do not append `.0`. Update the manifest version and
-push the matching `v`-prefixed tag to trigger the shared release workflow.
+push the matching date tag without a `v` prefix to trigger the shared release workflow.
