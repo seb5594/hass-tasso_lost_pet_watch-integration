@@ -1,0 +1,132 @@
+{
+  "title": "TASSO Tierregister",
+  "config": {
+    "step": {
+      "user": {
+        "title": "Search area",
+        "description": "Searches public TASSO notices every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
+        "data": {
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "radius_km": "Radius (km, steps of 5)",
+          "max_age_days": "Maximum days since loss (0: unlimited)",
+          "interval_hours": "Update interval (hours)",
+          "max_pages": "Maximum pages per search",
+          "species": "Species",
+          "country": "Country",
+          "sex": "Sex",
+          "postal_code_or_city": "Postcode or city",
+          "breed": "Breed",
+          "color": "Color contains",
+          "transponder": "Transponder filter",
+          "notify_service": "Optional notify service (notify.mobile_app_phone)",
+          "require_image": "Only pets with a photo",
+          "include_without_coordinates": "Include regional results without map coordinates",
+          "with_chip": "With transponder",
+          "with_tattoo": "With tattoo",
+          "without_identification": "Without identification",
+          "only_without_coordinates": "Only non-mappable loss locations",
+          "persistent_notifications": "Show persistent notifications",
+          "notify_initial": "Notify for all matches on the first search",
+          "require_location": "Require a stated location or coordinates"
+        }
+      }
+    },
+    "error": {
+      "invalid_config": "Check coordinates, radius (5–100 in steps of 5), filters and notify service."
+    },
+    "abort": {
+      "already_configured": "This search is already configured."
+    }
+  },
+  "options": {
+    "step": {
+      "init": {
+        "title": "Search area",
+        "description": "Searches public TASSO notices every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
+        "data": {
+          "latitude": "Latitude",
+          "longitude": "Longitude",
+          "radius_km": "Radius (km, steps of 5)",
+          "max_age_days": "Maximum days since loss (0: unlimited)",
+          "interval_hours": "Update interval (hours)",
+          "max_pages": "Maximum pages per search",
+          "species": "Species",
+          "country": "Country",
+          "sex": "Sex",
+          "postal_code_or_city": "Postcode or city",
+          "breed": "Breed",
+          "color": "Color contains",
+          "transponder": "Transponder filter",
+          "notify_service": "Optional notify service (notify.mobile_app_phone)",
+          "require_image": "Only pets with a photo",
+          "include_without_coordinates": "Include regional results without map coordinates",
+          "with_chip": "With transponder",
+          "with_tattoo": "With tattoo",
+          "without_identification": "Without identification",
+          "only_without_coordinates": "Only non-mappable loss locations",
+          "persistent_notifications": "Show persistent notifications",
+          "notify_initial": "Notify for all matches on the first search",
+          "require_location": "Require a stated location or coordinates"
+        }
+      }
+    },
+    "error": {
+      "invalid_config": "Check coordinates, radius (5–100 in steps of 5), filters and notify service."
+    }
+  },
+  "services": {
+    "validate_identifier": {
+      "name": "Validate identifier format",
+      "description": "Check local syntax only; does not query registration or ownership.",
+      "fields": {
+        "identifier": {
+          "name": "Identifier",
+          "description": "Identifier."
+        },
+        "kind": {
+          "name": "Identifier type",
+          "description": "Identifier type."
+        }
+      }
+    },
+    "sighting_draft": {
+      "name": "Prepare sighting draft",
+      "description": "Prepare a local draft and the official notice link. Nothing is submitted.",
+      "fields": {
+        "snr": {
+          "name": "Search notice number",
+          "description": "Search notice number."
+        },
+        "location_note": {
+          "name": "Sighting location",
+          "description": "Sighting location."
+        }
+      }
+    },
+    "get_report": {
+      "name": "Get notice details",
+      "description": "Read one public notice; requires a loaded search area.",
+      "fields": {
+        "entry_id": {
+          "name": "Search area config entry ID",
+          "description": "Search area config entry ID."
+        },
+        "snr": {
+          "name": "Search notice number",
+          "description": "Search notice number."
+        }
+      }
+    },
+    "refresh": {
+      "name": "Refresh search",
+      "description": "Run a complete search now, keeping the last valid state if it fails.",
+      "fields": {
+        "entry_id": {
+          "name": "Search area config entry ID",
+          "description": "Search area config entry ID."
+        }
+      }
+    }
+  }
+}

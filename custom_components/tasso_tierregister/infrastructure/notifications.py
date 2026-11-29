@@ -1,0 +1,85 @@
+"""Deliver optional notifications without coupling them to data availability."""
+
+from __future__ import annotations
+
+import logging
+from typing import Any
+
+from aiotasso_tierregister import MissingPetReport, get_reporting_links
+from homeassistant.core import HomeAssistant
+from homeassistant.exceptions import HomeAssistantError
+
+from ..const import DOMAIN, EVENT_NEW_REPORT
+from ..domain.profile import SearchProfile
+
+_LOGGER = logging.getLogger(__name__)
+
+
+async def notify(
+    hass: HomeAssistant, entry_id: str, profile: SearchProfile, report: MissingPetReport
+) -> None:
+    links = get_reporting_links(report.snr)
+    payload = {"entry_id": entry_id, **report.to_dict(), "reporting_links": links}
+    hass.bus.async_fire(EVENT_NEW_REPORT, payload)
+    title = f"TASSO: {report.name} ({report.snr})"
+    lines = [
+        f"{key}: {value}"
+        for key, value in (
+            ("Species", report.species),
+            ("Breed", report.breed),
+            ("Sex", report.sex),
+            ("Color", report.color),
+            ("Birth date/year", report.birth_date_text),
+            ("Identification hint", report.marking_hint),
+            ("Lost", report.loss_date),
+            ("Location", report.loss_location),
+            (
+                "Distance (km)",
+                round(report.distance_km, 1) if report.distance_km is not None else None,
+            ),
+            ("Markings", report.special_features),
+            ("Notes", report.description),
+            ("Poster", report.poster_url),
+            ("TASSO hotline", links["hotline"]),
+        )
+        if value is not None
+    ]
+    message = "\n".join([*lines, report.detail_url])
+    identifier = f"{DOMAIN}_{entry_id}_{report.snr}"
+    calls: list[tuple[str, str, dict[str, Any]]] = []
+    if profile.persistent_notifications:
+        calls.append(
+            (
+                "persistent_notification",
+                "create",
+                {
+                    "title": title,
+                    "message": message
+                    + (f"\n![Pet]({report.primary_image_url})" if report.primary_image_url else ""),
+                    "notification_id": identifier,
+                },
+            )
+        )
+    if profile.notify_service:
+        domain, service = profile.notify_service.split(".", 1)
+        calls.append(
+            (
+                domain,
+                service,
+                {
+                    "title": title,
+                    "message": message,
+                    "data": {
+                        "url": report.detail_url,
+                        "clickAction": report.detail_url,
+                        "tag": identifier,
+                        **({"image": report.primary_image_url} if report.primary_image_url else {}),
+                    },
+                },
+            )
+        )
+    for domain, service, data in calls:
+        try:
+            await hass.services.async_call(domain, service, data, blocking=True)
+        except (HomeAssistantError, ValueError):
+            _LOGGER.warning("Could not deliver a TASSO notification via %s.%s", domain, service)

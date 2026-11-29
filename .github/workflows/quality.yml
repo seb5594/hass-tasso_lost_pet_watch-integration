@@ -1,0 +1,40 @@
+name: Integration quality
+on:
+  push:
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  hassfest:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: home-assistant/actions/hassfest@master
+  runtime:
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/checkout@v7
+        with:
+          repository: seb5594/hass-workflows
+          ref: main
+          token: ${{ secrets.ORCHESTRATION_PAT || github.token }}
+          path: .engine
+          persist-credentials: false
+      - uses: ./.engine/.actions/setup-python
+        with:
+          packages: uv ruff packaging
+      - run: ruff check custom_components .github/ha_tests && ruff format --check custom_components .github/ha_tests
+      - name: Prepare and test genuine HA using the shared engine
+        env:
+          HASS_MATRIX_DIR: ${{ runner.temp }}/hass-matrix
+        run: python .engine/.scripts/ha_matrix.py run 2024.6.4
+      - name: Type checks and runtime coverage
+        env:
+          PYTHONPATH: .engine/.scripts
+        run: |
+          python_env="$RUNNER_TEMP/hass-matrix/2024.6.4/bin"
+          uv pip install --python "$python_env/python" 'mypy>=1.13,<1.19'
+          "$python_env/mypy"
+          "$python_env/python" -c 'import homeassistant; import pytest; raise SystemExit(pytest.main(["-q", "-p", "hass_real_tests", ".github/ha_tests", "--cov", "--cov-report=term-missing"]))'
