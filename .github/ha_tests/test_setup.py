@@ -4,6 +4,7 @@ from datetime import date, datetime, timezone
 from unittest.mock import AsyncMock, patch
 
 import pytest
+import voluptuous as vol
 from aiotasso_tierregister import SearchSnapshot
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
@@ -137,7 +138,7 @@ async def test_helpers_and_errors(hass, client):
         await hass.services.async_call(DOMAIN, name, data, blocking=True)
     await hass.async_block_till_done()
     assert len(events) == 2 and events[0].data["result"]["submitted"] is False
-    with pytest.raises(HomeAssistantError):
+    with pytest.raises(vol.Invalid):
         await hass.services.async_call(
             DOMAIN, "sighting_draft", {"snr": "bad", "location_note": "Park"}, blocking=True
         )

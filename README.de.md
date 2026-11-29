@@ -3,11 +3,21 @@
 Öffentliche Suchmeldungen vermisster Tiere von TASSO e.V. im eigenen Umkreis anzeigen.
 Unabhängiges Community-Projekt ohne Verbindung zu TASSO und ohne Zugriff auf private Halterdaten.
 
+> [!WARNING]
+> **Ein persönliches Wort an alle, die glauben, schwarze Katzen bringen Unglück:**
+>
+> Ich habe dieses Projekt ins Leben gerufen, um vermissten Tieren zu helfen und sie wieder nach Hause zu bringen. Schwarze Katzen verdienen genauso viel Liebe und Schutz wie jedes andere Tier.
+>
+> Falls du auf die Idee kommst, dieses Werkzeug aus Spaß, Langeweile oder Aberglauben zu missbrauchen, um schwarze Katzen zu jagen oder ihnen etwas anzutun: Lass verdammt noch mal die Finger davon! Und möge Satan dich dann völlig unerwartet im Schlaf heimsuchen und dir die Hölle auf Erden bereiten!!!
+>
+> **Helft diesen Tieren. Sie haben schon genug Angst.**
+
 Nach der ersten Veröffentlichung das Repository
 `https://github.com/seb5594/hass-tasso_tierregister-integration` in HACS als
 **benutzerdefiniertes Integrations-Repository** hinzufügen, herunterladen und Home Assistant
 neu starten. Anschließend unter **Einstellungen → Geräte & Dienste → Integration hinzufügen**
-„TASSO Tierregister“ wählen. Das Python-Paket muss zuvor auf PyPI veröffentlicht sein.
+„TASSO Tierregister“ wählen. Ab Version 0.1.1 wird die Bibliothek aus einem auf einen festen Commit gepinnten
+GitHub-Archiv installiert. GitHub muss dafür erreichbar sein.
 Eine Aufnahme in den HACS-Standardkatalog wird damit nicht behauptet.
 
 Standardwerte: HA-Heimkoordinaten, **20 km**, **90 Tage seit Verlust**, alle Tierarten,

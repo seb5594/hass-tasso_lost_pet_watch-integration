@@ -3,11 +3,24 @@
 import inspect
 
 import voluptuous as vol
-from aiotasso_tierregister import TassoError, create_sighting_draft, validate_identifier
+from aiotasso_tierregister import (
+    TassoError,
+    create_sighting_draft,
+    validate_identifier,
+    validate_snr,
+)
 from homeassistant.core import callback
 from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, EVENT_ACTION_RESULT
+
+
+def notice_number(value):
+    """Reject invalid notice identifiers before any gateway call."""
+    try:
+        return validate_snr(value)
+    except ValueError as error:
+        raise vol.Invalid(str(error)) from error
 
 
 @callback
@@ -22,7 +35,7 @@ def async_register_services(hass):
             elif call.service == "sighting_draft":
                 result = create_sighting_draft(call.data["snr"], call.data["location_note"])
             else:
-                coordinator = hass.data[DOMAIN].get(call.data["entry_id"])
+                coordinator = hass.data.get(DOMAIN, {}).get(call.data["entry_id"])
                 if coordinator is None:
                     raise HomeAssistantError("Search area is not loaded")
                 if call.service == "refresh":
@@ -51,9 +64,15 @@ def async_register_services(hass):
             vol.Required("identifier"): str,
             vol.Required("kind"): vol.In(["transponder", "tkn"]),
         },
-        "sighting_draft": {vol.Required("snr"): str, vol.Required("location_note"): str},
-        "refresh": {vol.Required("entry_id"): str},
-        "get_report": {vol.Required("entry_id"): str, vol.Required("snr"): str},
+        "sighting_draft": {
+            vol.Required("snr"): vol.All(str, notice_number),
+            vol.Required("location_note"): vol.All(str, str.strip, vol.Length(min=1)),
+        },
+        "refresh": {vol.Required("entry_id"): vol.All(str, str.strip, vol.Length(min=1))},
+        "get_report": {
+            vol.Required("entry_id"): vol.All(str, str.strip, vol.Length(min=1)),
+            vol.Required("snr"): vol.All(str, notice_number),
+        },
     }
     for name, fields in definitions.items():
         hass.services.async_register(DOMAIN, name, handle, schema=vol.Schema(fields), **options)

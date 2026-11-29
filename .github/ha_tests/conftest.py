@@ -26,3 +26,8 @@ def client():
     gateway.get_report.return_value = report
     with patch("custom_components.tasso_tierregister.TassoClient", return_value=gateway):
         yield gateway
+
+
+def pytest_configure(config):
+    """HTTP fixture teardown must preserve asyncio's local wake-up sockets."""
+    config.option.allow_unix_socket = True

@@ -1,5 +1,7 @@
 """Configure a search area without requiring a TASSO account."""
 
+import math
+
 import voluptuous as vol
 from homeassistant import config_entries
 from homeassistant.core import callback
@@ -10,11 +12,17 @@ from .domain.profile import SearchProfile
 
 def schema(defaults):
     """Use basic selectors supported by the oldest supported HA versions."""
+    # Rejected NaN/Infinity inputs must never be echoed into a JSON form.
+    defaults = {
+        key: value
+        for key, value in defaults.items()
+        if not isinstance(value, float) or math.isfinite(value)
+    }
     fields = {
         "latitude": (0.0, vol.Coerce(float)),
         "longitude": (0.0, vol.Coerce(float)),
         "radius_km": (20, vol.All(vol.Coerce(int), vol.Range(min=5, max=100))),
-        "max_age_days": (90, vol.All(vol.Coerce(int), vol.Range(min=0))),
+        "max_age_days": (90, vol.All(vol.Coerce(int), vol.Range(min=0, max=36500))),
         "interval_hours": (6, vol.All(vol.Coerce(int), vol.Range(min=1, max=24))),
         "max_pages": (100, vol.All(vol.Coerce(int), vol.Range(min=1, max=1000))),
         "species": ("", vol.In({"": "All", "1": "Dog", "2": "Cat", "SONSTIGE": "Other"})),

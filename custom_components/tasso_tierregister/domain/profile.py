@@ -4,6 +4,8 @@ from __future__ import annotations
 
 import hashlib
 import json
+import math
+import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
@@ -26,16 +28,54 @@ class SearchProfile:
 
     @classmethod
     def from_mapping(cls, data: dict[str, Any]) -> SearchProfile:
+        for key in (
+            "latitude",
+            "longitude",
+            "radius_km",
+            "country",
+            "max_age_days",
+            "interval_hours",
+            "max_pages",
+        ):
+            if key not in data:
+                continue
+            value = data[key]
+            if isinstance(value, bool) or not isinstance(value, (int, float, str)):
+                raise TassoValidationError(f"Invalid number for {key}")
+            try:
+                number = float(value)
+            except (ValueError, OverflowError) as error:
+                raise TassoValidationError(f"Invalid number for {key}") from error
+            if not math.isfinite(number) or (
+                key not in ("latitude", "longitude") and not number.is_integer()
+            ):
+                raise TassoValidationError(f"Invalid number for {key}")
+        for key in (
+            "require_image",
+            "require_location",
+            "include_without_coordinates",
+            "with_chip",
+            "with_tattoo",
+            "without_identification",
+            "only_without_coordinates",
+            "persistent_notifications",
+            "notify_initial",
+        ):
+            if key in data and not isinstance(data[key], bool):
+                raise TassoValidationError(f"Invalid boolean for {key}")
         interval, max_pages = int(data.get("interval_hours", 6)), int(data.get("max_pages", 100))
         age = int(data.get("max_age_days", 90))
-        if interval < 1 or interval > 24 or max_pages < 1 or max_pages > 1000 or age < 0:
+        if (
+            interval < 1
+            or interval > 24
+            or max_pages < 1
+            or max_pages > 1000
+            or age < 0
+            or age > 36500
+        ):
             raise TassoValidationError("Invalid interval, page budget or age limit")
         target = str(data.get("notify_service", "")).strip()
-        if target and (
-            not target.startswith("notify.")
-            or len(target.split(".")) != 2
-            or not target.split(".")[1].replace("_", "").isalnum()
-        ):
+        if target and not re.fullmatch(r"notify\.[a-z0-9_]+", target):
             raise TassoValidationError(
                 "Select a notify service, for example notify.mobile_app_phone"
             )

@@ -23,15 +23,42 @@ selects complete Python installations when compiling historical HA dependencies.
 The shared compatibility workflow separately discovers stable and preview versions and the
 five-year support window. Old fixture packages can emit their own deprecation warnings.
 
-## Publishing order
+## Publishing order when switching back to PyPI
 
 1. Merge the `hass-workflows` tag-only release opt-in for this repository.
 2. Configure the library's PyPI Trusted Publisher, review and publish `aiotasso-tierregister==0.1.0`.
 3. Verify a clean install from PyPI, then merge and rerun this repository's checks.
-4. Tag `v0.1.0`; the shared engine builds the HACS ZIP and GitHub release.
+4. Tag the next integration version; the shared engine builds the HACS ZIP and GitHub release.
 5. Test HACS custom-repository installation. Default-catalog submission is a separate,
    manually triggered workflow and review.
 
 Do not tag the integration before its pinned Python dependency exists. The shared engine's
 main-branch release path is intentionally disabled for this project by the tag-only opt-in.
 The integration source remains Apache-2.0 and the separate library MIT.
+
+
+## Configuration-flow installation fix (0.1.1)
+
+The original PyPI requirement could not be installed: the package registry returns 404.
+Previously, local matrix tests used a prebuilt wheel, hiding that release dependency failure.
+The manifest now uses the immutable library commit
+`1593f9ffd5544b1f2b6d2128ac4e583246fa51f6` as a PEP 508 GitHub archive requirement.
+A clean environment successfully installed that exact requirement without a local wheel.
+Return to a PyPI version pin after a published distribution has been verified.
+
+Tests now cover the actual authenticated configuration HTTP endpoint and JSON serialization,
+not only direct flow-manager calls. Service schema tests assert invalid input is rejected
+before gateway calls. Numeric options reject non-finite values, booleans and fractional
+integers; the maximum loss age is 36,500 days. Boolean settings require actual booleans.
+These checks cover identified boundary classes, not every theoretically possible input.
+
+The project-specific `check_installation.py` runs through the shared engine before
+packaging, including releases. It downloads manifest requirements without a local cache
+or preinstalled wheel, so an unavailable dependency fails the release check.
+
+Validation for this fix: all 54 runtime tests pass on HA 2021.11.5, 2024.6.4,
+2026.11.3 and 2026.12.0b2, installing the declared GitHub archive without a local
+wheel override. Coverage on HA 2024.6.4 is 98.26% including branches. Hassfest,
+Ruff, mypy and the shared engine validation pass. The HTTP regression also
+checks rejected NaN inputs: older HA versions otherwise return HTTP 500 when
+non-finite defaults are serialized back into the form.
