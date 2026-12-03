@@ -93,3 +93,62 @@ async def test_services_after_last_area_removed(hass):
     hass.data.pop(DOMAIN, None)
     with pytest.raises(HomeAssistantError, match="not loaded"):
         await hass.services.async_call(DOMAIN, "refresh", {"entry_id": "removed"}, blocking=True)
+
+
+async def test_geocoding_returns_postcode_and_zone_address(hass, monkeypatch):
+    from custom_components.tasso_tierregister.infrastructure import geocoding
+
+    class Response:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        def raise_for_status(self):
+            return None
+
+        async def json(self):
+            return {"address": {"postcode": "63067", "city": "Offenbach am Main"}}
+
+    class Session:
+        def get(self, *args, **kwargs):
+            return Response()
+
+    monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: Session())
+    assert await geocoding.async_place_label(hass, 50.1061, 8.7487) == "63067 Offenbach am Main"
+
+
+async def test_geocoding_provider_failure_does_not_block_setup(hass, monkeypatch):
+    from custom_components.tasso_tierregister.infrastructure import geocoding
+
+    class Session:
+        def get(self, *args, **kwargs):
+            raise RuntimeError("network resolver unavailable")
+
+    monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: Session())
+    assert await geocoding.async_place_label(hass, 50.1, 8.7) == ""
+
+
+async def test_geocoding_without_postcode_or_locality_returns_empty(hass, monkeypatch):
+    from custom_components.tasso_tierregister.infrastructure import geocoding
+
+    class Response:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        def raise_for_status(self):
+            return None
+
+        async def json(self):
+            return {"address": {}}
+
+    class Session:
+        def get(self, *args, **kwargs):
+            return Response()
+
+    monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: Session())
+    assert await geocoding.async_place_label(hass, 50.1, 8.7) == ""

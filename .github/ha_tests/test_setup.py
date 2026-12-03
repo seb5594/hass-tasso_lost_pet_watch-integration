@@ -268,3 +268,15 @@ async def test_manual_refresh_success_and_failure(hass, client):
             DOMAIN, "get_report", {"entry_id": entry.entry_id, "snr": "S1000001"}, blocking=True
         )
     assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_setup_rejects_zone_removed_during_flow(hass):
+    hass.states.async_set(
+        "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
+    )
+    flow = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    hass.states.async_remove("zone.work")
+    result = await hass.config_entries.flow.async_configure(
+        flow["flow_id"], {"zone_entity_id": "zone.work", "radius_km": 20}
+    )
+    assert result["errors"] == {"zone_entity_id": "invalid_zone"}
