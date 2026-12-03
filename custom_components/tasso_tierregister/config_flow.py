@@ -119,16 +119,20 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        errors = {}
+        errors: dict[str, str] = {}
         if user_input is not None:
             data = dict(user_input)
             zone_id = data.pop("zone_entity_id", "")
+            latitude: float | None = None
+            longitude: float | None = None
             if zone_id == "__home__":
-                latitude, longitude = self.hass.config.latitude, self.hass.config.longitude
+                latitude = self.hass.config.latitude
+                longitude = self.hass.config.longitude
             else:
                 zone = self.hass.states.get(zone_id)
-                latitude = zone.attributes.get("latitude") if zone else None
-                longitude = zone.attributes.get("longitude") if zone else None
+                if zone:
+                    latitude = zone.attributes.get("latitude")
+                    longitude = zone.attributes.get("longitude")
             if latitude is None or longitude is None:
                 errors = {"zone_entity_id": "invalid_zone"}
             else:

@@ -18,7 +18,7 @@ Nach der ersten Veröffentlichung das Repository
 `https://github.com/seb5594/hass-tasso_tierregister-integration` in HACS als
 **benutzerdefiniertes Integrations-Repository** hinzufügen, herunterladen und Home Assistant
 neu starten. Anschließend unter **Einstellungen → Geräte & Dienste → Integration hinzufügen**
-„TASSO Tierregister“ wählen. Ab Version 2026.11.29 wird die Bibliothek aus einem auf einen festen Commit gepinnten
+„TASSO Tierregister“ wählen. Ab Version 2026.12.03 wird die Bibliothek aus einem auf einen festen Commit gepinnten
 GitHub-Archiv installiert. GitHub muss dafür erreichbar sein.
 Eine Aufnahme in den HACS-Standardkatalog wird damit nicht behauptet.
 
