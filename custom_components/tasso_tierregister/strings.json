@@ -6,30 +6,8 @@
         "title": "Search area",
         "description": "Searches public TASSO notices every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
         "data": {
-          "latitude": "Latitude",
-          "longitude": "Longitude",
-          "radius_km": "Radius (km, steps of 5)",
-          "max_age_days": "Maximum days since loss (0: unlimited)",
-          "interval_hours": "Update interval (hours)",
-          "max_pages": "Maximum pages per search",
-          "species": "Species",
-          "country": "Country",
-          "sex": "Sex",
-          "postal_code_or_city": "Postcode or city (optional)",
-          "breed": "Breed",
-          "color": "Color contains",
-          "transponder": "Transponder filter",
-          "notify_service": "Optional notify service (notify.mobile_app_phone)",
-          "require_image": "Only pets with a photo",
-          "include_without_coordinates": "Include regional results without map coordinates",
-          "with_chip": "With transponder",
-          "with_tattoo": "With tattoo",
-          "without_identification": "Without identification",
-          "only_without_coordinates": "Only non-mappable loss locations",
-          "persistent_notifications": "Show persistent notifications",
-          "notify_initial": "Notify for all matches on the first search",
-          "require_location": "Require a stated location or coordinates",
-          "lookup_place": "Look up postcode and city (send rounded coordinates to OpenStreetMap)"
+          "zone_entity_id": "Search zone",
+          "radius_km": "Radius (km, steps of 5)"
         }
       }
     },
@@ -38,7 +16,8 @@
       "invalid_coordinates": "Enter a valid coordinate.",
       "invalid_radius": "Choose 5 to 100 km in steps of 5.",
       "invalid_transponder": "Leave blank or enter 10, 12 or 15 ASCII digits.",
-      "invalid_notify": "Leave blank or enter a service such as notify.mobile_app_phone."
+      "invalid_notify": "Leave blank or enter a service such as notify.mobile_app_phone.",
+      "invalid_zone": "This zone has no valid coordinates."
     },
     "abort": {
       "already_configured": "This search is already configured."

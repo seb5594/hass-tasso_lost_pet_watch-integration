@@ -64,6 +64,36 @@ def schema(defaults, *, offer_lookup=False):
     return vol.Schema(result)
 
 
+def zone_options(hass):
+    """Return selectable zones labeled with their configured plain-text names."""
+    options = {}
+    for state in hass.states.async_all("zone"):
+        latitude = state.attributes.get("latitude")
+        longitude = state.attributes.get("longitude")
+        if latitude is None or longitude is None:
+            continue
+        name = state.attributes.get("friendly_name") or state.entity_id.removeprefix("zone.")
+        options[state.entity_id] = f"{name} ({latitude:.4f}, {longitude:.4f})"
+    if not options:
+        options["__home__"] = "Home"
+    return options
+
+
+def setup_schema(defaults, zones):
+    """Keep the first-time setup short and defer filters to the options screen."""
+    zone = defaults.get("zone_entity_id", "zone.home")
+    if zone not in zones:
+        zone = "zone.home" if "zone.home" in zones else next(iter(zones))
+    return vol.Schema(
+        {
+            vol.Required("zone_entity_id", default=zone): vol.In(zones),
+            vol.Required("radius_km", default=defaults.get("radius_km", 20)): vol.All(
+                vol.Coerce(int), vol.Range(min=5, max=100)
+            ),
+        }
+    )
+
+
 def field_errors(data):
     """Identify common invalid inputs in the fields that caused them."""
     errors = {}
@@ -91,35 +121,45 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
     async def async_step_user(self, user_input=None):
         errors = {}
         if user_input is not None:
-            try:
-                profile = SearchProfile.from_mapping(user_input)
-            except (ValueError, KeyError, TypeError):
-                errors = field_errors(user_input) or {"base": "invalid_config"}
+            data = dict(user_input)
+            zone_id = data.pop("zone_entity_id", "")
+            if zone_id == "__home__":
+                latitude, longitude = self.hass.config.latitude, self.hass.config.longitude
             else:
-                data = dict(user_input)
-                lookup = data.pop("lookup_place", False)
-                if lookup and not data.get("postal_code_or_city", "").strip():
-                    label = await async_place_label(
-                        self.hass, profile.filters.latitude, profile.filters.longitude
-                    )
-                    if label:
+                zone = self.hass.states.get(zone_id)
+                latitude = zone.attributes.get("latitude") if zone else None
+                longitude = zone.attributes.get("longitude") if zone else None
+            if latitude is None or longitude is None:
+                errors = {"zone_entity_id": "invalid_zone"}
+            else:
+                data["latitude"] = latitude
+                data["longitude"] = longitude
+                try:
+                    profile = SearchProfile.from_mapping(data)
+                except (ValueError, KeyError, TypeError):
+                    errors = field_errors(data) or {"base": "invalid_config"}
+                else:
+                    label = await async_place_label(self.hass, latitude, longitude)
+                    if label and not data.get("postal_code_or_city", "").strip():
                         data["postal_code_or_city"] = label
                         profile = SearchProfile.from_mapping(data)
-                # Options can change a search area; compare its current configuration.
-                if any(
-                    SearchProfile.from_mapping({**entry.data, **entry.options}).fingerprint
-                    == profile.fingerprint
-                    for entry in self._async_current_entries()
-                ):
-                    return self.async_abort(reason="already_configured")
-                return self.async_create_entry(
-                    title=f"TASSO {profile.filters.latitude:.3f}, {profile.filters.longitude:.3f}",
-                    data=data,
-                )
-        defaults = {"latitude": self.hass.config.latitude, "longitude": self.hass.config.longitude}
+                    # Options can change a search area; compare its current configuration.
+                    if any(
+                        SearchProfile.from_mapping({**entry.data, **entry.options}).fingerprint
+                        == profile.fingerprint
+                        for entry in self._async_current_entries()
+                    ):
+                        return self.async_abort(reason="already_configured")
+                    return self.async_create_entry(
+                        title=(
+                            f"TASSO {profile.filters.latitude:.3f}, {profile.filters.longitude:.3f}"
+                        ),
+                        data=data,
+                    )
+        defaults = user_input or {}
         return self.async_show_form(
             step_id="user",
-            data_schema=schema(user_input or defaults, offer_lookup=True),
+            data_schema=setup_schema(defaults, zone_options(self.hass)),
             errors=errors,
         )
 
@@ -134,7 +174,7 @@ class OptionsFlow(config_entries.OptionsFlow):
         self._entry = entry
 
     async def async_step_init(self, user_input=None):
-        errors = {}
+        errors: dict[str, str] = {}
         if user_input is not None:
             try:
                 SearchProfile.from_mapping(user_input)

@@ -31,5 +31,5 @@ async def async_place_label(hass, latitude: float, longitude: float) -> str:
                 "",
             )
             return f"{postcode} {locality}".strip()
-    except (ClientError, asyncio.TimeoutError, ValueError, AttributeError):
+    except (ClientError, asyncio.TimeoutError, ValueError, AttributeError, RuntimeError, TypeError):
         return ""

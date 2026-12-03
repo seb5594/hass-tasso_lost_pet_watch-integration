@@ -45,6 +45,8 @@ HACS default-catalog inclusion is a separate review and is not claimed here.
 For manual installation, copy `custom_components/tasso_tierregister` to your config directory
 and restart. Version 2026.11.29 installs the library from an immutable GitHub commit archive so installation works independently of PyPI publication. GitHub must be reachable during installation. For local development, install the library wheel into the HA test environment.
 
+Setup uses a short two-field form. Select a Home Assistant zone (Home is preselected) and a search radius. Breed, color, identification and notification filters remain available in the integration options.
+
 ## Search and entities
 
 The default search uses your HA home coordinates, a 20 km radius, loss dates within the
