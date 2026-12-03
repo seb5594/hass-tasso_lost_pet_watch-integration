@@ -22,6 +22,8 @@ neu starten. Anschließend unter **Einstellungen → Geräte & Dienste → Integ
 GitHub-Archiv installiert. GitHub muss dafür erreichbar sein.
 Eine Aufnahme in den HACS-Standardkatalog wird damit nicht behauptet.
 
+Die Ersteinrichtung ist auf zwei Felder verkürzt. Wähle eine Home-Assistant-Zone (Home ist vorausgewählt) und den Suchradius. Rasse, Farbe, Kennzeichnung und Benachrichtigungsfilter bleiben in den Integrationsoptionen verfügbar.
+
 Standardwerte: HA-Heimkoordinaten, **20 km**, **90 Tage seit Verlust**, alle Tierarten,
 echtes Foto erforderlich, Aktualisierung alle **6 Stunden**. Mehrere Suchgebiete sind möglich.
 Die Optionen bieten Umkreis, Datum (0: unbegrenzt), Art, Rasse, Geschlecht, Farbe,

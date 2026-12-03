@@ -6,30 +6,8 @@
         "title": "Suchgebiet",
         "description": "Durchsucht öffentliche TASSO-Suchmeldungen standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
         "data": {
-          "latitude": "Breitengrad",
-          "longitude": "Längengrad",
-          "radius_km": "Umkreis (km, in 5er-Schritten)",
-          "max_age_days": "Maximales Alter der Verlustmeldung in Tagen (0: unbegrenzt)",
-          "interval_hours": "Aktualisierungsintervall (Stunden)",
-          "max_pages": "Maximale Seiten pro Suche",
-          "species": "Tierart",
-          "country": "Land",
-          "sex": "Geschlecht",
-          "postal_code_or_city": "Postleitzahl oder Ort (optional)",
-          "breed": "Rasse",
-          "color": "Farbe enthält",
-          "transponder": "Transponderfilter",
-          "notify_service": "Optionaler Benachrichtigungsdienst (notify.mobile_app_phone)",
-          "require_image": "Nur Tiere mit Foto",
-          "include_without_coordinates": "Regionale Ergebnisse ohne Kartenkoordinaten einschließen",
-          "with_chip": "Mit Transponder",
-          "with_tattoo": "Mit Tätowierung",
-          "without_identification": "Ohne Kennzeichnung",
-          "only_without_coordinates": "Nur nicht kartierbare Verlustorte",
-          "persistent_notifications": "Dauerhafte Benachrichtigungen anzeigen",
-          "notify_initial": "Beim ersten Suchlauf alle Treffer melden",
-          "require_location": "Ortsangabe oder Koordinaten erforderlich",
-          "lookup_place": "PLZ und Ort automatisch ermitteln (gerundete Koordinaten an OpenStreetMap senden)"
+          "zone_entity_id": "Suchzone",
+          "radius_km": "Umkreis (km, in 5er-Schritten)"
         }
       }
     },
@@ -38,7 +16,8 @@
       "invalid_coordinates": "Gib eine gültige Koordinate ein.",
       "invalid_radius": "Wähle 5 bis 100 km in 5-km-Schritten.",
       "invalid_transponder": "Leer lassen oder 10, 12 oder 15 ASCII-Ziffern eingeben.",
-      "invalid_notify": "Leer lassen oder z. B. notify.mobile_app_phone eingeben."
+      "invalid_notify": "Leer lassen oder z. B. notify.mobile_app_phone eingeben.",
+      "invalid_zone": "Diese Zone hat keine gültigen Koordinaten."
     },
     "abort": {
       "already_configured": "Diese Suche ist bereits eingerichtet."

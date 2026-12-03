@@ -30,22 +30,32 @@ async def test_setup_unload_and_services(hass, client):
     client.close.assert_awaited_once()
 
 
+async def test_zone_dropdown_lists_named_zones_and_defaults_home(hass):
+    from custom_components.tasso_tierregister.config_flow import zone_options
+
+    hass.states.async_set(
+        "zone.home", "Home", {"latitude": 50.1, "longitude": 8.7, "friendly_name": "Home"}
+    )
+    hass.states.async_set(
+        "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
+    )
+    options = zone_options(hass)
+    assert options["zone.home"].startswith("Home (")
+    assert options["zone.work"].startswith("Office (")
+
+
 async def test_config_flow(hass):
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     assert result["type"] == "form"
     result = await hass.config_entries.flow.async_configure(
         result["flow_id"],
-        {
-            "latitude": 50.1,
-            "longitude": 8.7,
-            "radius_km": 13,
-        },
+        {"zone_entity_id": "__home__", "radius_km": 13},
     )
     assert result["errors"] == {"radius_km": "invalid_radius"}
 
 
 async def test_success_duplicate_and_options_flow(hass, client):
-    values = {"latitude": 50.1, "longitude": 8.7}
+    values = {"zone_entity_id": "__home__", "radius_km": 20}
     result = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
     result = await hass.config_entries.flow.async_configure(result["flow_id"], values)
     assert result["type"] == "create_entry"
@@ -57,11 +67,11 @@ async def test_success_duplicate_and_options_flow(hass, client):
     options = await hass.config_entries.options.async_init(entry.entry_id)
     assert options["type"] == "form"
     options = await hass.config_entries.options.async_configure(
-        options["flow_id"], {**values, "radius_km": 13}
+        options["flow_id"], {"radius_km": 13}
     )
     assert options["errors"]["radius_km"] == "invalid_radius"
     options = await hass.config_entries.options.async_configure(
-        options["flow_id"], {**values, "radius_km": 30}
+        options["flow_id"], {"latitude": 50.1, "longitude": 8.7, "radius_km": 30}
     )
     assert options["type"] == "create_entry"
     await hass.async_block_till_done()
