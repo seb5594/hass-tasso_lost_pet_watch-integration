@@ -51,7 +51,9 @@
           "only_without_coordinates": "Only non-mappable loss locations",
           "persistent_notifications": "Show persistent notifications",
           "notify_initial": "Notify for all matches on the first search",
-          "require_location": "Require a stated location or coordinates"
+          "require_location": "Require a stated location or coordinates",
+          "notify_services": "Notify services, comma-separated",
+          "notification_actions": "Additional actions as JSON list with {{ title }} and {{ message }}"
         }
       }
     },

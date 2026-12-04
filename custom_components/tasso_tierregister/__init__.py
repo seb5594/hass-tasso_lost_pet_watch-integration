@@ -4,6 +4,7 @@ from aiotasso_tierregister import TassoClient
 from homeassistant.helpers.aiohttp_client import async_get_clientsession
 
 from .application.monitor import SearchMonitor
+from .cards import async_register_card
 from .const import DOMAIN
 from .coordinator import TassoCoordinator
 from .domain.profile import SearchProfile
@@ -15,6 +16,7 @@ from .services import async_register_services
 async def async_setup_entry(hass, entry):
     """Load one independent search area."""
     hass.data.setdefault(DOMAIN, {})
+    await async_register_card(hass)
     client = TassoClient(async_get_clientsession(hass))
     profile = SearchProfile.from_mapping({**entry.data, **entry.options})
     monitor = SearchMonitor(client, HistoryStore(hass, entry.entry_id), profile)

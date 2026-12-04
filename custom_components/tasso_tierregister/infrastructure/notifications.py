@@ -15,6 +15,17 @@ from ..domain.profile import SearchProfile
 _LOGGER = logging.getLogger(__name__)
 
 
+def render_action_data(value: Any, title: str, message: str) -> Any:
+    """Replace the two documented action variables in nested service data."""
+    if isinstance(value, str):
+        return value.replace("{{ title }}", title).replace("{{ message }}", message)
+    if isinstance(value, list):
+        return [render_action_data(item, title, message) for item in value]
+    if isinstance(value, dict):
+        return {key: render_action_data(item, title, message) for key, item in value.items()}
+    return value
+
+
 async def notify(
     hass: HomeAssistant, entry_id: str, profile: SearchProfile, report: MissingPetReport
 ) -> None:
@@ -47,7 +58,12 @@ async def notify(
     message = "\n".join([*lines, report.detail_url])
     identifier = f"{DOMAIN}_{entry_id}_{report.snr}"
     calls: list[tuple[str, str, dict[str, Any]]] = []
-    if profile.persistent_notifications:
+    if (
+        profile.persistent_notifications
+        or profile.notify_service
+        or profile.notify_services
+        or profile.notification_actions
+    ):
         calls.append(
             (
                 "persistent_notification",
@@ -60,8 +76,10 @@ async def notify(
                 },
             )
         )
-    if profile.notify_service:
-        domain, service = profile.notify_service.split(".", 1)
+    for target in dict.fromkeys((profile.notify_service, *profile.notify_services)):
+        if not target:
+            continue
+        domain, service = target.split(".", 1)
         calls.append(
             (
                 domain,
@@ -78,6 +96,11 @@ async def notify(
                 },
             )
         )
+    for action in profile.notification_actions:
+        action_name = action.get("action") or action["service"]
+        domain, service = action_name.split(".", 1)
+        data = {**action.get("target", {}), **action.get("data", {})}
+        calls.append((domain, service, render_action_data(data, title, message)))
     for domain, service, data in calls:
         try:
             await hass.services.async_call(domain, service, data, blocking=True)
