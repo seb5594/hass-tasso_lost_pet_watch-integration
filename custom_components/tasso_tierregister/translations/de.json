@@ -51,7 +51,9 @@
           "only_without_coordinates": "Nur nicht kartierbare Verlustorte",
           "persistent_notifications": "Dauerhafte Benachrichtigungen anzeigen",
           "notify_initial": "Beim ersten Suchlauf alle Treffer melden",
-          "require_location": "Ortsangabe oder Koordinaten erforderlich"
+          "require_location": "Ortsangabe oder Koordinaten erforderlich",
+          "notify_services": "Benachrichtigungsdienste, durch Kommas getrennt",
+          "notification_actions": "Zusätzliche Aktionen als JSON-Liste mit {{ title }} und {{ message }}"
         }
       }
     },

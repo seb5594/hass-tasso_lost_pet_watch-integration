@@ -5,7 +5,9 @@ import re
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
 from homeassistant.core import callback
+from homeassistant.helpers import selector
 
 from .const import DOMAIN
 from .domain.profile import SearchProfile
@@ -40,8 +42,22 @@ def schema(defaults, *, offer_lookup=False):
     )
     if offer_lookup:
         result[vol.Optional("lookup_place", default=defaults.get("lookup_place", False))] = bool
-    for key in ("breed", "color", "transponder", "notify_service"):
+    for key in (
+        "breed",
+        "color",
+        "transponder",
+        "notify_service",
+        "notify_services",
+    ):
         result[vol.Optional(key, default=defaults.get(key, ""))] = str
+    # HA 2021 exposes selector metadata but cannot validate selector objects in flows.
+    visual_actions = (MAJOR_VERSION, MINOR_VERSION) >= (2022, 8)
+    actions_default = [] if visual_actions else "[]"
+    result[
+        vol.Optional(
+            "notification_actions", default=defaults.get("notification_actions", actions_default)
+        )
+    ] = selector.ActionSelector() if visual_actions else str
     for key in (
         "require_image",
         "require_location",

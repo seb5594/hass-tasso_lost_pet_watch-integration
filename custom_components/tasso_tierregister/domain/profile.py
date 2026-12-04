@@ -20,6 +20,8 @@ class SearchProfile:
     persistent_notifications: bool
     notify_service: str
     notify_initial: bool
+    notify_services: tuple[str, ...] = ()
+    notification_actions: tuple[dict[str, Any], ...] = ()
 
     @property
     def fingerprint(self) -> str:
@@ -79,6 +81,26 @@ class SearchProfile:
             raise TassoValidationError(
                 "Select a notify service, for example notify.mobile_app_phone"
             )
+        services = tuple(
+            name.strip() for name in str(data.get("notify_services", "")).split(",") if name.strip()
+        )
+        if any(not re.fullmatch(r"notify\.[a-z0-9_]+", name) for name in services):
+            raise TassoValidationError("Invalid notification service list")
+        raw_actions = data.get("notification_actions", []) or []
+        try:
+            actions = json.loads(raw_actions) if isinstance(raw_actions, str) else raw_actions
+        except ValueError as error:
+            raise TassoValidationError("Notification actions must be a list") from error
+        if not isinstance(actions, list) or any(
+            not isinstance(action, dict)
+            or not re.fullmatch(
+                r"[a-z0-9_]+\.[a-z0-9_]+", str(action.get("action", action.get("service", "")))
+            )
+            or not isinstance(action.get("data", {}), dict)
+            or not isinstance(action.get("target", {}), dict)
+            for action in actions
+        ):
+            raise TassoValidationError("Invalid notification action")
         filters = SearchFilter(
             latitude=float(data["latitude"]),
             longitude=float(data["longitude"]),
@@ -106,4 +128,6 @@ class SearchProfile:
             bool(data.get("persistent_notifications", False)),
             target,
             bool(data.get("notify_initial", False)),
+            services,
+            tuple(actions),
         )

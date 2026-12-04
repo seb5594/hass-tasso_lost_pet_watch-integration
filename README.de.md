@@ -55,3 +55,17 @@ des Seitenlimits (Standard: 100) den Suchbereich eingrenzen oder das Limit anpas
 
 [Englische Anleitung und Automationen](README.md) · [Dashboard-Beispiele](docs/dashboards.md) ·
 [Architektur](docs/architecture.md) · [Entwicklung und Veröffentlichung](docs/development.md)
+
+## Dashboard-Karte
+
+Die mitgelieferte Lovelace-Karte zeigt vermisste Tiere nach Entfernung sortiert. Sie bietet
+einen Bildsteckbrief, die offizielle Meldeseite und die TASSO-Telefonnummer. In den
+Dashboard-Ressourcen `/tasso-tierregister-card.js` als JavaScript-Modul hinzufügen und
+dann die benutzerdefinierte Karte `TASSO Tierregister` auswählen. Im visuellen Editor stehen
+Tierarten, Alter, Entfernung und vier Anordnungen zur Verfügung.
+
+Die Integrationsoption `notify_services` nimmt mehrere, durch Kommas getrennte
+Benachrichtigungsdienste an. `notification_actions` verwendet den visuellen Aktionseditor von Home Assistant.
+In Aktionsdaten können `{{ title }}` und `{{ message }}` verwendet werden. Bei aktivierter
+Zustellung wird zugleich eine dauerhafte HA-Benachrichtigung erstellt. Der erste Suchlauf
+bleibt standardmäßig ohne Benachrichtigungen.
