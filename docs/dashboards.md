@@ -28,9 +28,11 @@ For full details, open the official notice link or inspect the latest-pet sensor
 
 ## Interactive missing-pet card
 
-Add `/tasso-tierregister-card.js` as a JavaScript module in Dashboard resources, then add
-this custom card to a dashboard. Home Assistant serves it after the first search area loads.
-The card uses Home Assistant's authenticated connection and updates when notices refresh.
+The integration registers `/tasso-tierregister-card.js` automatically as a versioned
+frontend module when the first search area loads. Refresh an open browser tab after
+installing or upgrading, then choose **TASSO Tierregister** in the card picker. A manual
+Dashboard resource entry is unnecessary. The card uses Home Assistant's authenticated
+connection and updates when notices refresh.
 
 ```yaml
 type: custom:tasso-tierregister-card
@@ -50,5 +52,7 @@ reporting button opens TASSO's official found-animal page, and the hotline butto
 sighting report. The integration does not submit a sighting automatically.
 
 The visual card editor exposes title, layout, species, age and distance filters. Species
-values match the public TASSO text such as `Katze` and `Hund`. A new-report banner appears
-for notices that arrive after the initial search. Its photo is included when available.
+values match the public TASSO text such as `Katze` and `Hund`. Age means days since the
+public loss date, not the notice publication date. A new-report banner appears for notices
+that arrive after the initial search. Its photo is included when available. It is a live
+banner, so it is not replayed after a dashboard reload.

@@ -14,58 +14,180 @@ Unabhängiges Community-Projekt ohne Verbindung zu TASSO und ohne Zugriff auf pr
 >
 > **Helft diesen Tieren. Sie haben schon genug Angst.**
 
-Nach der ersten Veröffentlichung das Repository
-`https://github.com/seb5594/hass-tasso_tierregister-integration` in HACS als
-**benutzerdefiniertes Integrations-Repository** hinzufügen, herunterladen und Home Assistant
-neu starten. Anschließend unter **Einstellungen → Geräte & Dienste → Integration hinzufügen**
-„TASSO Tierregister“ wählen. Ab Version 2026.12.03 wird die Bibliothek aus einem auf einen festen Commit gepinnten
-GitHub-Archiv installiert. GitHub muss dafür erreichbar sein.
-Eine Aufnahme in den HACS-Standardkatalog wird damit nicht behauptet.
+## Installation und erste Einrichtung
 
-Die Ersteinrichtung ist auf zwei Felder verkürzt. Wähle eine Home-Assistant-Zone (Home ist vorausgewählt) und den Suchradius. Rasse, Farbe, Kennzeichnung und Benachrichtigungsfilter bleiben in den Integrationsoptionen verfügbar.
+Füge `https://github.com/seb5594/hass-tasso_tierregister-integration` in HACS als
+**benutzerdefiniertes Integrations-Repository** hinzu. Lade die Integration herunter und
+starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste →
+Integration hinzufügen → TASSO Tierregister**. Für eine manuelle Installation kopierst du
+`custom_components/tasso_tierregister` in dein HA-Konfigurationsverzeichnis und startest HA
+neu. Die Abhängigkeit [aiotasso_tierregister](https://github.com/seb5594/aiotasso_tierregister)
+wird aus einem unveränderlichen GitHub-Commit-Archiv installiert; dafür muss GitHub während
+der Installation erreichbar sein. Ein TASSO-Konto oder API-Schlüssel ist nicht erforderlich.
+Eine Aufnahme in den HACS-Standardkatalog ist ein eigener Prüfschritt und wird hier nicht
+behauptet.
 
-Standardwerte: HA-Heimkoordinaten, **20 km**, **90 Tage seit Verlust**, alle Tierarten,
-echtes Foto erforderlich, Aktualisierung alle **6 Stunden**. Mehrere Suchgebiete sind möglich.
-Die Optionen bieten Umkreis, Datum (0: unbegrenzt), Art, Rasse, Geschlecht, Farbe,
-Kennzeichnung und Benachrichtigungen.
+Der Einrichtungsdialog hat nur zwei Felder: **Zone** und **Suchradius**. Die Home-Zone ist
+vorausgewählt. Ihre Koordinaten bilden das Suchzentrum; die Integration versucht, aus ihnen
+Postleitzahl und Ort für TASSOs Ortsfilter abzuleiten. Scheitert diese freiwillige
+Rückwärtssuche, funktionieren die Koordinaten weiterhin. Rasse, Farbe, Kennzeichnung und
+Benachrichtigungen stellst du später über **Konfigurieren** ein. Für weitere Suchgebiete
+fügst du die Integration erneut hinzu.
 
-Ein Sensor zeigt Anzahl und Trefferliste; ein weiterer das vollständige Profil des ersten
-Treffers. Tiere mit echten TASSO-Koordinaten erscheinen auf der Karte. Regional gelieferte
-Tiere ohne Koordinaten bleiben auf Wunsch in der Liste, mit unbekannter Entfernung und ohne
-Marker. Ihre Zugehörigkeit zum Umkreis lässt sich nicht unabhängig nachrechnen. Ab HA 2023.7
-steht außerdem eine Bild-Entität bereit; ältere Versionen bieten Fotos über `entity_picture`.
+## Suche und Entitäten
 
-Der erste erfolgreiche Suchlauf erzeugt standardmäßig keine Benachrichtigungen. Neue
-Suchdienstnummern lösen danach `tasso_tierregister_new_report` aus. Dauerhafte Meldungen und
-mobile Benachrichtigungen sind optional. Der letzte vollständige Stand bleibt bei Fehlern
-oder unvollständiger Pagination erhalten; Entitäten werden dann als nicht verfügbar markiert.
-Nach einem Neustart werden bereits bekannte Meldungen nicht erneut versendet. Veränderte
-Suchfilter erzeugen eine neue Ausgangsbasis. Zustellfehler werden protokolliert; es gibt
-keine automatische Wiederholungswarteschlange.
+Die Voreinstellung sucht alle Tierarten in **20 km** Umkreis, mit echtem Foto und einem
+Verlustdatum innerhalb von **90 Tagen**. Der Abruf erfolgt alle **6 Stunden**. In den
+Optionen kannst du unter anderem Art, Rasse, Geschlecht, Farbe, Kennzeichnung, Umkreis,
+Altersgrenze, Abrufintervall und Seitenlimit ändern. Ein Wert von `0` bei der Altersgrenze
+hebt diesen Filter auf. Der Umkreis ist in 5-km-Schritten von 5 bis 100 km einstellbar.
 
-Die Aktionen lesen Details, prüfen ausschließlich das Format von TKN/Transpondernummern
-oder erstellen einen lokalen Sichtungsentwurf mit Link. Sie bestätigen keine Registrierung
-und senden keine Sichtung ab. Ältere HA-Versionen liefern Ergebnisse als
-`tasso_tierregister_action_result`-Ereignis.
+| Entität | Was sie zeigt |
+| --- | --- |
+| Treffer-Sensor | Anzahl und kurze Liste der passenden öffentlichen Suchmeldungen. |
+| Sensor für den neuesten Treffer | Öffentliches Profil des ersten Treffers mit Verlustort, Fotos, Beschreibung, Kennzeichnungs-Hinweisen und Plakatlink, soweit vorhanden. |
+| Kartenmarker | Nur Tiere, für die TASSO echte Kartenkoordinaten liefert. |
+| Bild-Entität | Foto auf HA ab 2023.7; ältere Versionen zeigen `entity_picture` an Sensoren und Markern. |
 
-Die Integration verwendet HTML, keine offiziell unterstützte API. TASSO schließt die
-Suchpfade in robots.txt aus; der Projektinhaber hat den lesenden Zugriff dennoch ausdrücklich
-gewünscht. Das stellt keine Freigabe durch TASSO dar. Bitte sparsam abrufen. Bei Überschreiten
-des Seitenlimits (Standard: 100) den Suchbereich eingrenzen oder das Limit anpassen.
+Regional gelieferte Meldungen ohne Koordinaten können in der Liste bleiben. Ihre Entfernung
+ist unbekannt; sie erhalten keinen Kartenmarker. Eine genaue Zugehörigkeit zum eingestellten
+Umkreis lässt sich für sie nicht nachrechnen. Es werden keine Koordinaten erfunden.
+Öffentliche Suchmeldungen können auch wieder verschwinden, ohne dass dies beweist, dass
+ein Tier gefunden wurde.
+
+## Lovelace-Karte ohne manuelle Ressourcenpflege
+
+**Du musst `/tasso-tierregister-card.js` nicht mehr unter Dashboard-Ressourcen eintragen.**
+Nach dem Laden der Integration registriert Home Assistant die Karte automatisch als
+Frontend-Modul. Lade einen bereits geöffneten Browser-Tab nach Installation oder Update
+vollständig neu. Wähle im Dashboard **Karte hinzufügen → TASSO Tierregister** und stelle
+die Anzeige im visuellen Editor ein. Eine bisher manuell eingetragene Ressource darfst du
+entfernen. Falls sie noch vorhanden ist, bleibt ein doppeltes Laden des Skripts harmlos.
+Der automatische Modul-Link enthält die Integrationsversion, damit der Browser nach einem
+Update keine alte Karte aus dem Cache verwendet. Weil HA das Modul über die
+Frontend-Registrierung lädt, muss es nicht in der bearbeitbaren Ressourcenliste erscheinen.
+
+Die Integration macht die Karte verfügbar, legt aber ohne deine Entscheidung keine Karte
+in einem Dashboard an. Eine Beispielkonfiguration:
+
+```yaml
+type: custom:tasso-tierregister-card
+title: Vermisste Tiere in meiner Nähe
+layout: horizontal
+species:
+  - Katze
+  - Hund
+max_age_days: 30
+max_distance_km: 25
+```
+
+| Kartenoption | Wirkung | Standard |
+| --- | --- | --- |
+| `title` | Überschrift über den Treffern | `Vermisste Tiere` |
+| `layout` | `horizontal` (nebeneinander), `vertical` (untereinander), `triangle` (Dreieck) oder `square` (Viereck) | `horizontal` |
+| `species` | Eine oder mehrere Tierarten mit den öffentlichen TASSO-Bezeichnungen, etwa `Katze` und `Hund` | Alle Arten |
+| `max_age_days` | Höchstens so viele Tage seit dem **Verlustdatum**, nicht seit Veröffentlichung der Anzeige; `0` bedeutet ohne Kartenfilter | `0` |
+| `max_distance_km` | Höchstens diese Entfernung vom jeweiligen Suchzentrum; `0` bedeutet ohne Kartenfilter | `0` |
+
+Die Karte bündelt Treffer aller eingerichteten Suchgebiete. Tiere mit bekannter Entfernung
+erscheinen vom nächsten bis zum weitesten; Treffer ohne Koordinaten folgen am Ende. Setzt
+du eine maximale Entfernung, verschwinden Treffer ohne Koordinaten aus dieser Karte, weil
+ihre Entfernung unbekannt ist. Das nächste passende Tier wird hervorgehoben. Die Anordnung
+bestimmt, wie die Bilder nebeneinander oder untereinander Platz finden. Die Kartenfilter
+ändern nur die Ansicht, nicht die Abfrage bei TASSO.
+
+Ein Klick auf ein Tier öffnet den öffentlichen Steckbrief. Die Detailansicht lädt weitere
+Fotos erst bei Bedarf; mit den Pfeiltasten blätterst du durch die Galerie. Angezeigt werden
+der öffentlich genannte Verlustort, Merkmale, Beschreibung, Originalmeldung und verfügbare
+weitere Angaben. **Tier bei TASSO melden** führt zur offiziellen Meldeseite; ein weiterer
+Button öffnet die Originalmeldung. Über den Telefon-Button lässt sich die
+TASSO-Hotline **+49 6190 937300** auf geeigneten Geräten anrufen. Die Integration sendet
+selbst keine Sichtung. Ein dokumentierter App-spezifischer Deep Link liegt nicht vor.
+TASSO veröffentlicht möglicherweise nur einen Ort statt einer Straße oder keine namentliche
+Ansprechperson; die Karte zeigt nur öffentlich vorhandene Angaben.
+
+Kommt nach dem ersten Suchlauf eine neue Suchdienstnummer hinzu, zeigt eine geöffnete Karte
+das erste Tierfoto und den letzten öffentlichen Ort besonders groß. Diese Live-Einblendung
+wird nach einem Dashboard-Neuladen nicht rückwirkend wiederholt. Benachrichtigungen und
+Ereignisse funktionieren unabhängig davon, ob das Dashboard offen ist. Weitere Beispiele
+stehen in [docs/dashboards.md](docs/dashboards.md).
+
+## Benachrichtigungen und eigene Aktionen
+
+Der erste erfolgreiche Suchlauf merkt sich die vorhandenen Meldungen und bleibt
+standardmäßig still. `notify_initial` meldet auf Wunsch auch diese ersten Treffer. Danach
+lösen neue Suchdienstnummern `tasso_tierregister_new_report` mit Suchgebiets-ID und
+öffentlichem Tierprofil aus. Bekannte Meldungen werden nach einem Neustart nicht erneut
+verschickt. Änderst du Suchfilter, wird eine neue Ausgangsbasis erstellt.
+
+Unter **Einstellungen → Geräte & Dienste → TASSO Tierregister → Konfigurieren** kannst du
+einen bisherigen Dienst in `notify_service`, mehrere durch Kommas getrennte Dienste in
+`notify_services` oder eigene `notification_actions` eintragen. Zum Beispiel:
+
+```text
+notify.mobile_app_phone, notify.mobile_app_tablet
+```
+
+Auf HA ab 2022.8 gibt es für `notification_actions` den visuellen Aktionseditor. Auf HA
+2021.11 bis 2022.4 wird dieselbe Liste als JSON eingegeben. Beispiel für ein Skript:
+
+```json
+[{"action":"script.turn_on","data":{"entity_id":"script.pet_alert","variables":{"title":"{{ title }}","message":"{{ message }}"}}}]
+```
+
+Die exakt so geschriebenen Variablen `{{ title }}` und `{{ message }}` werden auch in
+verschachtelten Aktionsdaten ersetzt. Damit kann ein Skript Überschrift und Nachricht
+übernehmen. Wähle nur Dienste und Skripte, die in deiner HA-Instanz existieren. Sobald ein
+Benachrichtigungsdienst oder eine eigene Aktion aktiviert ist, erzeugt die Integration
+zusätzlich eine dauerhafte HA-Benachrichtigung mit den öffentlichen Angaben und nach
+Möglichkeit einem Foto. `persistent_notifications` aktiviert diese auch allein.
+
+Die bekannten Suchdienstnummern werden gespeichert. Bei einem fehlgeschlagenen oder
+unvollständigen Abruf bleiben letzter vollständiger Stand und Verlauf erhalten; Entitäten
+werden dann als nicht verfügbar markiert. Zustellfehler stehen im HA-Protokoll. Es gibt
+keine automatische Wiederholungswarteschlange und keine Garantie, dass eine Nachricht nach
+einem Prozessabsturz exakt einmal ankommt.
+
+## Dienste, Meldung und Datenschutz
+
+| Aktion | Zweck |
+| --- | --- |
+| `tasso_tierregister.refresh` | Ein Suchgebiet jetzt aktualisieren. |
+| `tasso_tierregister.get_report` | Öffentliche Details zu einer Suchdienstnummer abrufen. |
+| `tasso_tierregister.validate_identifier` | Nur das Format einer TKN- oder Transpondernummer prüfen; kein Registrierungsnachweis. |
+| `tasso_tierregister.sighting_draft` | Einen lokalen Sichtungsentwurf mit offiziellem Link erstellen; keine Sichtung absenden. |
+
+Ältere HA-Versionen geben Aktionsergebnisse über `tasso_tierregister_action_result` aus.
+Eine tatsächliche Fund- oder Sichtungsmeldung erfolgt ausschließlich über TASSO. Die
+Integration hat keinen Zugriff auf private Halterdaten. Öffentliche Angaben und Bildlinks
+können als Entitätsattribute im HA Recorder gespeichert werden. Wer sie kürzer aufbewahren
+möchte, kann die betreffenden Entitäten vom Recorder ausschließen.
+
+## Wenn etwas nicht erscheint
+
+| Symptom | Prüfung |
+| --- | --- |
+| Die Karte fehlt im Kartenwähler | Prüfe, ob mindestens ein Suchgebiet eingerichtet ist. Starte HA nach der Installation neu und lade den Browser-Tab vollständig neu. |
+| „Custom element doesn't exist“ | Installiere das aktuelle Release, lade die Seite neu und entferne bei Bedarf einen veralteten manuellen Ressourceneintrag. |
+| Die Karte ist leer | Prüfe die Such-Entitäten. Nimm Kartenfilter für Tierart, Alter oder Entfernung probeweise zurück. Ein positiver Entfernungsfilter schließt Treffer ohne Koordinaten aus. |
+| Keine neue Benachrichtigung | Der erste Suchlauf ist absichtlich still. Prüfe `notify_initial`, Dienstnamen, Aktionen und das HA-Protokoll. |
+| „Tier melden“ öffnet eine Webseite | Die Meldung bleibt bei TASSO; ein App-spezifischer Deep Link wird nicht vorausgesetzt. |
+
+## Technik und Grenzen
+
+Die Integration liest öffentliches HTML. TASSO bietet dafür keine offiziell unterstützte
+Such-API und schließt die Suchpfade in `robots.txt` aus. Der Projektinhaber hat den lesenden
+Adapter ausdrücklich gewünscht; das ist keine Freigabe oder Unterstützung durch TASSO.
+Bitte sparsam abrufen. Bei Überschreiten des Seitenlimits (Standard: 100) Suchbereich
+eingrenzen oder das Limit anpassen. Unvollständige Suchläufe werden nicht stillschweigend
+als vollständige Ergebnisse übernommen.
+
+Der Code trennt Domäne, Anwendungslogik, Infrastruktur und Home-Assistant-Anbindung. Die
+eigene Python-Bibliothek enthält HTTP- und HTML-Verarbeitung. Der gemeinsame Workflow aus
+`seb5594/hass-workflows` baut das HACS-ZIP und prüft Versionen aus der Home-Assistant-Matrix.
+Auch Ruff, mypy, hassfest und Tests mit echter HA-Laufzeit gehören zu den Prüfungen. Die
+Kompatibilitätsangabe beruht auf ausgeführten Tests; nicht jede Patchversion dazwischen
+wurde einzeln getestet.
 
 [Englische Anleitung und Automationen](README.md) · [Dashboard-Beispiele](docs/dashboards.md) ·
 [Architektur](docs/architecture.md) · [Entwicklung und Veröffentlichung](docs/development.md)
-
-## Dashboard-Karte
-
-Die mitgelieferte Lovelace-Karte zeigt vermisste Tiere nach Entfernung sortiert. Sie bietet
-einen Bildsteckbrief, die offizielle Meldeseite und die TASSO-Telefonnummer. In den
-Dashboard-Ressourcen `/tasso-tierregister-card.js` als JavaScript-Modul hinzufügen und
-dann die benutzerdefinierte Karte `TASSO Tierregister` auswählen. Im visuellen Editor stehen
-Tierarten, Alter, Entfernung und vier Anordnungen zur Verfügung.
-
-Die Integrationsoption `notify_services` nimmt mehrere, durch Kommas getrennte
-Benachrichtigungsdienste an. `notification_actions` verwendet den visuellen Aktionseditor von Home Assistant.
-In Aktionsdaten können `{{ title }}` und `{{ message }}` verwendet werden. Bei aktivierter
-Zustellung wird zugleich eine dauerhafte HA-Benachrichtigung erstellt. Der erste Suchlauf
-bleibt standardmäßig ohne Benachrichtigungen.

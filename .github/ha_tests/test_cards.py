@@ -1,11 +1,15 @@
 """Exercise the dashboard data boundary and configurable notification delivery."""
 
+import asyncio
 from types import SimpleNamespace
-from unittest.mock import Mock
+from unittest.mock import AsyncMock, Mock
 
 import pytest
 from aiotasso_tierregister import TassoConnectionError
+from homeassistant.components import frontend
+from homeassistant.setup import async_setup_component
 
+from custom_components.tasso_tierregister import cards
 from custom_components.tasso_tierregister.cards import websocket_detail, websocket_reports
 from custom_components.tasso_tierregister.domain.profile import SearchProfile
 from custom_components.tasso_tierregister.infrastructure.notifications import (
@@ -14,6 +18,38 @@ from custom_components.tasso_tierregister.infrastructure.notifications import (
 )
 
 DOMAIN = "tasso_tierregister"
+
+
+async def test_card_module_is_loaded_once_even_for_parallel_search_areas(monkeypatch):
+    """One card script and one set of socket commands serve every configured area."""
+    http = SimpleNamespace(register_static_path=Mock())
+    hass = SimpleNamespace(data={frontend.DATA_EXTRA_MODULE_URL: set()}, http=http)
+    register_command = Mock()
+    get_integration = AsyncMock(return_value=SimpleNamespace(manifest={"version": "2026.12.04.1"}))
+    monkeypatch.setattr(cards.websocket_api, "async_register_command", register_command)
+    monkeypatch.setattr(cards, "async_get_integration", get_integration)
+
+    await asyncio.gather(cards.async_register_card(hass), cards.async_register_card(hass))
+
+    http.register_static_path.assert_called_once()
+    assert register_command.call_count == 2
+    assert hass.data[frontend.DATA_EXTRA_MODULE_URL] == {
+        "/tasso-tierregister-card.js?v=2026.12.04.1"
+    }
+    get_integration.assert_awaited_once()
+
+
+async def test_card_is_available_without_a_manual_lovelace_resource(hass, monkeypatch):
+    """HA's module registry receives the card without a Lovelace resource entry."""
+    assert await async_setup_component(hass, "http", {})
+    # The minimal runtime matrix omits hass_frontend's static files.
+    hass.data[frontend.DATA_EXTRA_MODULE_URL] = set()
+    get_integration = AsyncMock(return_value=SimpleNamespace(manifest={"version": "2026.12.04.1"}))
+    monkeypatch.setattr(cards, "async_get_integration", get_integration)
+
+    await cards.async_register_card(hass)
+
+    assert "/tasso-tierregister-card.js?v=2026.12.04.1" in hass.data[frontend.DATA_EXTRA_MODULE_URL]
 
 
 async def test_card_reports_and_selected_detail(hass, client):
