@@ -29,7 +29,7 @@ def async_update_legacy_entry_title(hass, entry) -> None:
             and abs(zone_lat - latitude) < 0.0001
             and abs(zone_lon - longitude) < 0.0001
         ):
-            name = zone.attributes.get("friendly_name") or zone.entity_id.removeprefix("zone.")
+            name = zone.name or zone.entity_id.removeprefix("zone.")
             place = entry.data.get("postal_code_or_city", "")
             title = f"TASSO · {name}" + (f" · {place}" if place else "")
             hass.config_entries.async_update_entry(entry, title=title)

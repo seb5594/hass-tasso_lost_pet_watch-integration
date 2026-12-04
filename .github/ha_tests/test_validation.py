@@ -109,14 +109,30 @@ async def test_geocoding_returns_postcode_and_zone_address(hass, monkeypatch):
             return None
 
         async def json(self):
-            return {"address": {"postcode": "63067", "city": "Offenbach am Main"}}
+            return {
+                "address": {
+                    "postcode": "63067",
+                    "city": "Offenbach am Main",
+                    "road": "Main Street",
+                    "house_number": "1",
+                }
+            }
 
     class Session:
+        calls = 0
+
         def get(self, *args, **kwargs):
+            self.calls += 1
             return Response()
 
-    monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: Session())
+    session = Session()
+    monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: session)
+    assert (
+        await geocoding.async_address_label(hass, 50.1061, 8.7487)
+        == "Main Street 1, 63067 Offenbach am Main"
+    )
     assert await geocoding.async_place_label(hass, 50.1061, 8.7487) == "63067 Offenbach am Main"
+    assert session.calls == 1
 
 
 async def test_geocoding_provider_failure_does_not_block_setup(hass, monkeypatch):
@@ -152,3 +168,62 @@ async def test_geocoding_without_postcode_or_locality_returns_empty(hass, monkey
 
     monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: Session())
     assert await geocoding.async_place_label(hass, 50.1, 8.7) == ""
+
+
+async def test_geocoding_ignores_malformed_provider_data(hass, monkeypatch):
+    from custom_components.tasso_tierregister.infrastructure import geocoding
+
+    class Response:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        def raise_for_status(self):
+            return None
+
+        async def json(self):
+            return ["not an address"]
+
+    class Session:
+        def get(self, *args, **kwargs):
+            return Response()
+
+    monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: Session())
+    assert await geocoding.async_address_label(hass, 50.1, 8.7) == ""
+
+
+async def test_failed_address_lookup_can_retry_after_its_cache_expires(hass, monkeypatch):
+    from custom_components.tasso_tierregister.infrastructure import geocoding
+
+    class Response:
+        async def __aenter__(self):
+            return self
+
+        async def __aexit__(self, *args):
+            return None
+
+        def raise_for_status(self):
+            return None
+
+        async def json(self):
+            return {"address": {"postcode": "63067", "city": "Offenbach"}}
+
+    class Session:
+        calls = 0
+
+        def get(self, *args, **kwargs):
+            self.calls += 1
+            if self.calls == 1:
+                raise RuntimeError("temporary outage")
+            return Response()
+
+    session = Session()
+    monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: session)
+    assert await geocoding.async_place_label(hass, 50.1, 8.7) == ""
+    cache = hass.data["tasso_tierregister_geocoding"]
+    cache["cache"][(50.1, 8.7)] = ({}, 0)
+    cache["next_at"] = 0
+    assert await geocoding.async_place_label(hass, 50.1, 8.7) == "63067 Offenbach"
+    assert session.calls == 2
