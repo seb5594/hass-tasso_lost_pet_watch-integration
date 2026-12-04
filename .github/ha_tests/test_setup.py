@@ -284,7 +284,12 @@ async def test_helpers_and_errors(hass, client):
     ]:
         await hass.services.async_call(DOMAIN, name, data, blocking=True)
     await hass.async_block_till_done()
-    assert len(events) == 2 and events[0].data["result"]["submitted"] is False
+    # Home Assistant may dispatch service events in a different order between releases.
+    results = {event.data["action"]: event.data["result"] for event in events}
+    assert len(events) == 2
+    assert set(results) == {"sighting_draft", "get_report"}
+    assert results["sighting_draft"]["submitted"] is False
+    assert results["get_report"]["snr"] == "S1000001"
     with pytest.raises(vol.Invalid):
         await hass.services.async_call(
             DOMAIN, "sighting_draft", {"snr": "bad", "location_note": "Park"}, blocking=True
