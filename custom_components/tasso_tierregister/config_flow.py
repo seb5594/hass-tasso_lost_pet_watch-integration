@@ -141,14 +141,19 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
             zone_id = data.pop("zone_entity_id", "")
             latitude: float | None = None
             longitude: float | None = None
+            zone_name = ""
             if zone_id == "__home__":
                 latitude = self.hass.config.latitude
                 longitude = self.hass.config.longitude
+                zone_name = self.hass.config.location_name or "Home"
             else:
                 zone = self.hass.states.get(zone_id)
                 if zone:
                     latitude = zone.attributes.get("latitude")
                     longitude = zone.attributes.get("longitude")
+                    zone_name = zone.attributes.get("friendly_name") or zone.entity_id.removeprefix(
+                        "zone."
+                    )
             if latitude is None or longitude is None:
                 errors = {"zone_entity_id": "invalid_zone"}
             else:
@@ -171,9 +176,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ):
                         return self.async_abort(reason="already_configured")
                     return self.async_create_entry(
-                        title=(
-                            f"TASSO {profile.filters.latitude:.3f}, {profile.filters.longitude:.3f}"
-                        ),
+                        title=f"TASSO · {zone_name}" + (f" · {label}" if label else ""),
                         data=data,
                     )
         defaults = user_input or {}

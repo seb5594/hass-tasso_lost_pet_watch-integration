@@ -6,9 +6,25 @@ from unittest.mock import AsyncMock, patch
 import pytest
 import voluptuous as vol
 from aiotasso_tierregister import SearchSnapshot
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 DOMAIN = "tasso_tierregister"
+
+
+def get_area_device(registry, entry_id):
+    identifier = (DOMAIN, entry_id)
+    if hasattr(registry, "async_get_device_by_identifier"):
+        return registry.async_get_device_by_identifier(identifier, entry_id)
+    return registry.async_get_device({identifier})
+
+
+def get_pet_device(registry, entry_id, snr):
+    identifier = (DOMAIN, f"{entry_id}:{snr}")
+    if hasattr(registry, "async_get_child_device_by_identifier"):
+        return registry.async_get_child_device_by_identifier(identifier, entry_id)
+    return registry.async_get_device({identifier})
 
 
 async def test_setup_unload_and_services(hass, client):
@@ -16,8 +32,17 @@ async def test_setup_unload_and_services(hass, client):
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
     await hass.async_block_till_done()
-    assert len(hass.states.async_all("sensor")) == 2
+    assert len(hass.states.async_all("sensor")) == 3
     assert len(hass.states.async_all("geo_location")) == 1
+    devices = dr.async_get(hass)
+    area = get_area_device(devices, entry.entry_id)
+    pet = get_pet_device(devices, entry.entry_id, "S1000001")
+    assert area is not None and pet is not None
+    assert getattr(pet, "parent_device_id", getattr(pet, "via_device_id", None)) == area.id
+    assert {item.domain for item in er.async_entries_for_device(er.async_get(hass), pet.id)} == {
+        "sensor",
+        "geo_location",
+    }
     assert hass.services.has_service(DOMAIN, "validate_identifier")
     await hass.services.async_call(
         DOMAIN,
@@ -52,6 +77,46 @@ async def test_config_flow(hass):
         {"zone_entity_id": "__home__", "radius_km": 13},
     )
     assert result["errors"] == {"radius_km": "invalid_radius"}
+
+
+async def test_config_entry_title_uses_selected_zone_name_and_place(hass, client, monkeypatch):
+    from custom_components.tasso_tierregister import config_flow
+
+    hass.states.async_set(
+        "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
+    )
+    monkeypatch.setattr(
+        config_flow, "async_place_label", AsyncMock(return_value="63067 Offenbach am Main")
+    )
+    form = await hass.config_entries.flow.async_init(DOMAIN, context={"source": "user"})
+    result = await hass.config_entries.flow.async_configure(
+        form["flow_id"], {"zone_entity_id": "zone.work", "radius_km": 20}
+    )
+    assert result["type"] == "create_entry"
+    assert result["title"] == "TASSO · Office · 63067 Offenbach am Main"
+    assert result["data"]["latitude"] == 50.2
+    await hass.async_block_till_done()
+    assert await hass.config_entries.async_unload(result["result"].entry_id)
+
+
+async def test_existing_coordinate_title_is_upgraded_to_its_zone_name(hass, client):
+    hass.states.async_set(
+        "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
+    )
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="TASSO 50.200, 8.800",
+        data={
+            "latitude": 50.2,
+            "longitude": 8.8,
+            "postal_code_or_city": "63067 Offenbach am Main",
+        },
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.title == "TASSO · Office · 63067 Offenbach am Main"
+    assert get_area_device(dr.async_get(hass), entry.entry_id).name == entry.title
+    assert await hass.config_entries.async_unload(entry.entry_id)
 
 
 async def test_success_duplicate_and_options_flow(hass, client):
@@ -115,6 +180,12 @@ async def test_update_failure_recovery_and_marker_removal(hass, client):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert not hass.states.async_all("geo_location")
+    devices = dr.async_get(hass)
+    assert get_pet_device(devices, entry.entry_id, "S1000001") is None
+    regional_pet = get_pet_device(devices, entry.entry_id, "S1000002")
+    assert regional_pet is not None
+    regional_entries = er.async_entries_for_device(er.async_get(hass), regional_pet.id)
+    assert {item.domain for item in regional_entries} == {"sensor"}
     assert len(events) == 1 and events[0].data["snr"] == new.snr
     diagnostics = await async_get_config_entry_diagnostics(hass, entry)
     assert diagnostics["matching_count"] == 1 and "latitude" not in str(diagnostics)
@@ -124,6 +195,7 @@ async def test_update_failure_recovery_and_marker_removal(hass, client):
     await coordinator.async_refresh()
     await hass.async_block_till_done()
     assert any(s.state == "0" for s in hass.states.async_all("sensor"))
+    assert get_pet_device(devices, entry.entry_id, "S1000002") is None
     assert await hass.config_entries.async_unload(entry.entry_id)
     from custom_components.tasso_tierregister import async_remove_entry
 

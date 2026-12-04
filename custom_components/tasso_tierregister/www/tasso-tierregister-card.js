@@ -177,9 +177,13 @@ class TassoTierregisterCard extends HTMLElement {
     sheet.append(actions); overlay.append(sheet); this.shadowRoot.append(overlay);
   }
 }
-customElements.define("tasso-tierregister-card", TassoTierregisterCard);
+if (!customElements.get("tasso-tierregister-card")) {
+  customElements.define("tasso-tierregister-card", TassoTierregisterCard);
+}
 window.customCards = window.customCards || [];
-window.customCards.push({ type: "tasso-tierregister-card", name: "TASSO Tierregister", description: "Vermisste Tiere in der Nähe" });
+if (!window.customCards.some(card => card.type === "tasso-tierregister-card")) {
+  window.customCards.push({ type: "tasso-tierregister-card", name: "TASSO Tierregister", description: "Vermisste Tiere in der Nähe" });
+}
 
 class TassoTierregisterCardEditor extends HTMLElement {
   setConfig(config) {
@@ -221,6 +225,9 @@ class TassoTierregisterCardEditor extends HTMLElement {
     this.shadowRoot.replaceChildren(form);
   }
 }
-customElements.define("tasso-tierregister-card-editor", TassoTierregisterCardEditor);
-TassoTierregisterCard.getConfigElement = () => document.createElement("tasso-tierregister-card-editor");
-TassoTierregisterCard.getStubConfig = () => ({layout:"horizontal"});
+if (!customElements.get("tasso-tierregister-card-editor")) {
+  customElements.define("tasso-tierregister-card-editor", TassoTierregisterCardEditor);
+}
+const registeredCard = customElements.get("tasso-tierregister-card");
+registeredCard.getConfigElement = () => document.createElement("tasso-tierregister-card-editor");
+registeredCard.getStubConfig = () => ({layout:"horizontal"});
