@@ -7,6 +7,7 @@ from .application.monitor import SearchMonitor
 from .cards import async_register_card
 from .const import DOMAIN
 from .coordinator import TassoCoordinator
+from .devices import async_register_area_device, async_update_legacy_entry_title
 from .domain.profile import SearchProfile
 from .infrastructure.compat import forward_platforms, platforms, set_runtime
 from .infrastructure.history import HistoryStore
@@ -15,6 +16,7 @@ from .services import async_register_services
 
 async def async_setup_entry(hass, entry):
     """Load one independent search area."""
+    async_update_legacy_entry_title(hass, entry)
     hass.data.setdefault(DOMAIN, {})
     await async_register_card(hass)
     client = TassoClient(async_get_clientsession(hass))
@@ -23,6 +25,7 @@ async def async_setup_entry(hass, entry):
     coordinator = TassoCoordinator(hass, entry, monitor)
     await coordinator.async_config_entry_first_refresh()
     set_runtime(hass, entry, coordinator)
+    async_register_area_device(hass, entry)
     await forward_platforms(hass, entry)
     entry.async_on_unload(entry.add_update_listener(async_reload_entry))
     async_register_services(hass)

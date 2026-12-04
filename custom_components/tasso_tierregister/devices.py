@@ -1,0 +1,100 @@
+"""Group a search area and its public missing-pet notices in HA's device registry."""
+
+import re
+from typing import Any, cast
+
+from aiotasso_tierregister import MissingPetReport
+from homeassistant.helpers import device_registry as dr
+from homeassistant.helpers import entity_registry as er
+
+from .const import DOMAIN
+
+_LEGACY_TITLE = re.compile(r"TASSO -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?")
+
+
+def async_update_legacy_entry_title(hass, entry) -> None:
+    """Replace old coordinate-only titles when a matching HA zone still exists."""
+    if not _LEGACY_TITLE.fullmatch(entry.title):
+        return
+    latitude = entry.data.get("latitude")
+    longitude = entry.data.get("longitude")
+    for zone in hass.states.async_all("zone"):
+        zone_lat = zone.attributes.get("latitude")
+        zone_lon = zone.attributes.get("longitude")
+        if (
+            isinstance(zone_lat, (int, float))
+            and isinstance(zone_lon, (int, float))
+            and isinstance(latitude, (int, float))
+            and isinstance(longitude, (int, float))
+            and abs(zone_lat - latitude) < 0.0001
+            and abs(zone_lon - longitude) < 0.0001
+        ):
+            name = zone.attributes.get("friendly_name") or zone.entity_id.removeprefix("zone.")
+            place = entry.data.get("postal_code_or_city", "")
+            title = f"TASSO · {name}" + (f" · {place}" if place else "")
+            hass.config_entries.async_update_entry(entry, title=title)
+            return
+
+
+def area_identifier(entry_id: str) -> tuple[str, str]:
+    """Use the config entry as the stable parent device identity."""
+    return DOMAIN, entry_id
+
+
+def pet_identifier(entry_id: str, snr: str) -> tuple[str, str]:
+    """Keep the same notice separate in independently configured search areas."""
+    return DOMAIN, f"{entry_id}:{snr}"
+
+
+def area_device_info(entry) -> dict:
+    """Describe the logical parent of all notices in one search area."""
+    return {
+        "identifiers": {area_identifier(entry.entry_id)},
+        "name": entry.title,
+        "model": "Missing-pet search area",
+    }
+
+
+def pet_device_info(hass, entry, report: MissingPetReport) -> dict:
+    """Associate every notice entity with its own child device."""
+    identifier = pet_identifier(entry.entry_id, report.snr)
+    name = f"{report.name or report.species or 'Animal'} ({report.snr})"
+    registry = dr.async_get(hass)
+    if hasattr(registry, "async_get_or_create_child"):
+        # HA 2026.8+ has actual lightweight child devices rather than via_device links.
+        parent = cast(Any, registry).async_get_device_by_identifier(
+            area_identifier(entry.entry_id), entry.entry_id
+        )
+        if parent is not None:
+            return {
+                "identifiers": {identifier},
+                "parent_device_id": parent.id,
+                "name": name,
+            }
+    return {
+        "identifiers": {identifier},
+        "via_device": area_identifier(entry.entry_id),
+        "name": name,
+        "model": "Public missing-pet notice",
+        "configuration_url": report.detail_url,
+    }
+
+
+def async_register_area_device(hass, entry) -> None:
+    """Create the parent before pet entities resolve their via_device link."""
+    dr.async_get(hass).async_get_or_create(
+        config_entry_id=entry.entry_id,
+        **area_device_info(entry),
+    )
+
+
+def async_remove_pet_device_if_empty(hass, entry_id: str, snr: str) -> None:
+    """Remove a notice device after its last sensor or map marker has gone."""
+    registry = dr.async_get(hass)
+    identifier = pet_identifier(entry_id, snr)
+    if hasattr(registry, "async_get_child_device_by_identifier"):
+        device = registry.async_get_child_device_by_identifier(identifier, entry_id)
+    else:
+        device = registry.async_get_device({identifier})
+    if device and not er.async_entries_for_device(er.async_get(hass), device.id, True):
+        registry.async_remove_device(device.id)

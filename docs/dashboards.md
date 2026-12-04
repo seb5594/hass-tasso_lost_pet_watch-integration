@@ -25,6 +25,9 @@ The map shows only real coordinates and combines all configured TASSO search are
 The list also includes regional notices without coordinates. A notice disappearing from
 the search is not proof that the animal has been found; it may have aged out or been removed.
 For full details, open the official notice link or inspect the latest-pet sensor attributes.
+Each notice also has a pet sensor under its own child device; a map marker joins that device
+only when TASSO publishes coordinates. The two overview sensors belong to the search-area
+parent device.
 
 ## Interactive missing-pet card
 

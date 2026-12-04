@@ -7,6 +7,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .const import DOMAIN
 from .coordinator import TassoCoordinator
+from .devices import async_remove_pet_device_if_empty, pet_device_info
 from .infrastructure.compat import runtime
 
 
@@ -28,8 +29,9 @@ async def async_setup_entry(hass, entry, async_add_entities):
     async def remove(entity):
         await entity.async_remove()
         registry = er.async_get(hass)
-        if registry.async_get(entity.entity_id):
+        if entity.entity_id and registry.async_get(entity.entity_id):
             registry.async_remove(entity.entity_id)
+        async_remove_pet_device_if_empty(hass, entry.entry_id, entity.snr)
 
     entry.async_on_unload(coordinator.async_add_listener(update))
     update()
@@ -56,6 +58,10 @@ class TassoLocation(CoordinatorEntity[TassoCoordinator], GeolocationEvent):
     @property
     def name(self):
         return f"{self.report.name} ({self.snr})"
+
+    @property
+    def device_info(self):
+        return pet_device_info(self.coordinator.hass, self.coordinator.entry, self.report)
 
     @property
     def latitude(self):

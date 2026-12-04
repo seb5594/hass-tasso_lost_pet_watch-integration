@@ -9,6 +9,10 @@
 
 Home Assistant discovers platform modules at the component root. Those thin adapters
 compose the inner layers; domain and application import no Home Assistant modules.
+The presentation layer also maps each search area to a parent device and each current
+notice to a child device keyed by search-area entry and SNR. A per-pet sensor ensures that
+notices without coordinates have a device; a map marker joins it when coordinates exist.
+Removal after complete scans cleans up empty notice devices.
 The separate library owns HTTP, HTML and website-specific validation. Its public facade
 is injected into the search monitor through `Gateway`. Storage uses a separate protocol.
 

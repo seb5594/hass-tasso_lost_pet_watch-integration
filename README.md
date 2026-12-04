@@ -55,6 +55,10 @@ search radius. The zone supplies the search center coordinates. A reverse lookup
 fill the optional postcode/city filter; if that lookup is unavailable, coordinates still work.
 Breed, color, identification and notification filters remain available in the integration
 options. Add the integration again for another independent search area.
+The resulting integration entry is titled with the selected zone's readable name and,
+when reverse lookup succeeds, postcode and locality instead of raw coordinates.
+Existing coordinate-only entry titles are updated on the next setup when their search
+center still matches a Home Assistant zone.
 
 ## Search and entities
 
@@ -67,10 +71,19 @@ Country and postcode/city are passed to TASSO together with the chosen center.
 - **Matching pets sensor:** count and compact `reports` summaries for dashboard lists.
 - **Latest pet sensor:** full public profile of the first notice in the result order,
   including loss information, photos, description, masked identification and poster link.
+- **One sensor per missing pet:** state `missing`, public profile attributes, photo and
+  official reporting links. This also covers regional notices without coordinates.
 - **Map markers:** one per notice with actual TASSO coordinates. Their state is distance
   from the HA home; `distance_km` is distance from the configured search center.
 - **Latest pet image:** on HA 2023.7 and newer. Older versions still expose `entity_picture`
   on sensors and markers for picture cards.
+
+Home Assistant groups the two overview sensors and latest-pet image under a **search area
+device**. Each current missing pet has its own **child device** named with the animal and
+SNR; its pet sensor and map marker, when one exists, belong to that device. The SNR is the
+stable identity within a search area. A notice without coordinates still has a pet device
+and sensor. When a notice leaves a complete search result, its entities and empty child
+device are removed. A disappearing notice does not prove that the animal was found.
 
 Regional results without coordinates remain in the list by default, with unknown distance
 and no marker. Their radius cannot be independently verified. No coordinates are fabricated.

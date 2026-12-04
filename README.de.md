@@ -33,6 +33,10 @@ Postleitzahl und Ort für TASSOs Ortsfilter abzuleiten. Scheitert diese freiwill
 Rückwärtssuche, funktionieren die Koordinaten weiterhin. Rasse, Farbe, Kennzeichnung und
 Benachrichtigungen stellst du später über **Konfigurieren** ein. Für weitere Suchgebiete
 fügst du die Integration erneut hinzu.
+Der Integrationseintrag trägt den lesbaren Namen der gewählten Zone. Wenn die Ortsauflösung
+gelingt, stehen zusätzlich Postleitzahl und Ort im Titel statt bloßer Koordinaten.
+Ein bestehender Eintrag mit einem alten Koordinatentitel wird beim nächsten Laden umbenannt,
+wenn sein Suchzentrum noch zu einer Home-Assistant-Zone passt.
 
 ## Suche und Entitäten
 
@@ -46,6 +50,7 @@ hebt diesen Filter auf. Der Umkreis ist in 5-km-Schritten von 5 bis 100 km einst
 | --- | --- |
 | Treffer-Sensor | Anzahl und kurze Liste der passenden öffentlichen Suchmeldungen. |
 | Sensor für den neuesten Treffer | Öffentliches Profil des ersten Treffers mit Verlustort, Fotos, Beschreibung, Kennzeichnungs-Hinweisen und Plakatlink, soweit vorhanden. |
+| Sensor für jedes vermisste Tier | Status `missing`, öffentliches Profil, Foto und offizielle Meldelinks. Funktioniert auch ohne Kartenkoordinaten. |
 | Kartenmarker | Nur Tiere, für die TASSO echte Kartenkoordinaten liefert. |
 | Bild-Entität | Foto auf HA ab 2023.7; ältere Versionen zeigen `entity_picture` an Sensoren und Markern. |
 
@@ -54,6 +59,14 @@ ist unbekannt; sie erhalten keinen Kartenmarker. Eine genaue Zugehörigkeit zum 
 Umkreis lässt sich für sie nicht nachrechnen. Es werden keine Koordinaten erfunden.
 Öffentliche Suchmeldungen können auch wieder verschwinden, ohne dass dies beweist, dass
 ein Tier gefunden wurde.
+
+Home Assistant bündelt die beiden Übersichts-Sensoren und das Bild des neuesten Treffers
+unter einem **Gerät für das Suchgebiet**. Jedes aktuell vermisste Tier erhält ein eigenes
+**untergeordnetes Gerät**, dessen Name Tiername und Suchdienstnummer enthält. Sein Sensor
+und, falls vorhanden, sein Kartenmarker gehören zu diesem Gerät. Die Suchdienstnummer ist
+innerhalb des Suchgebiets die stabile Kennung. Fehlen Koordinaten, bleiben Gerät und Sensor
+trotzdem sichtbar. Verschwindet eine Meldung nach einem vollständigen Suchlauf, werden
+ihre Entitäten und das leere untergeordnete Gerät entfernt.
 
 ## Lovelace-Karte ohne manuelle Ressourcenpflege
 
