@@ -5,6 +5,7 @@ import re
 
 import voluptuous as vol
 from homeassistant import config_entries
+from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
@@ -50,7 +51,7 @@ def schema(defaults, *, offer_lookup=False):
     ):
         result[vol.Optional(key, default=defaults.get(key, ""))] = str
     # HA 2021 exposes selector metadata but cannot validate selector objects in flows.
-    visual_actions = hasattr(selector, "selector")
+    visual_actions = (MAJOR_VERSION, MINOR_VERSION) >= (2022, 8)
     actions_default = [] if visual_actions else "[]"
     result[
         vol.Optional(
