@@ -1,5 +1,6 @@
 """Configure a search area without requiring a TASSO account."""
 
+import asyncio
 import math
 import re
 
@@ -11,7 +12,9 @@ from homeassistant.helpers import selector
 
 from .const import DOMAIN
 from .domain.profile import SearchProfile
-from .infrastructure.geocoding import async_place_label
+from .infrastructure.geocoding import async_address_label, async_place_label
+
+_ZONE_LABEL_BUDGET_SECONDS = 10
 
 
 def schema(defaults, *, offer_lookup=False):
@@ -81,17 +84,67 @@ def schema(defaults, *, offer_lookup=False):
 
 
 def zone_options(hass):
-    """Return selectable zones labeled with their configured plain-text names."""
+    """Return all usable zones even when an address lookup is unavailable."""
     options = {}
     for state in hass.states.async_all("zone"):
-        latitude = state.attributes.get("latitude")
-        longitude = state.attributes.get("longitude")
-        if latitude is None or longitude is None:
+        raw_latitude = state.attributes.get("latitude")
+        raw_longitude = state.attributes.get("longitude")
+        if isinstance(raw_latitude, bool) or isinstance(raw_longitude, bool):
             continue
-        name = state.attributes.get("friendly_name") or state.entity_id.removeprefix("zone.")
+        try:
+            latitude = float(raw_latitude)
+            longitude = float(raw_longitude)
+        except (TypeError, ValueError, OverflowError):
+            continue
+        if not (
+            math.isfinite(latitude)
+            and math.isfinite(longitude)
+            and -90 <= latitude <= 90
+            and -180 <= longitude <= 180
+        ):
+            continue
+        name = state.name or state.entity_id.removeprefix("zone.")
         options[state.entity_id] = f"{name} ({latitude:.4f}, {longitude:.4f})"
     if not options:
         options["__home__"] = "Home"
+    return options
+
+
+async def async_zone_options(hass):
+    """Enrich zone labels with addresses, within a bounded form-loading budget."""
+    options = zone_options(hass)
+    deadline = asyncio.get_running_loop().time() + _ZONE_LABEL_BUDGET_SECONDS
+    for zone_id in options:
+        if zone_id == "__home__":
+            name = hass.config.location_name or "Home"
+            latitude, longitude = hass.config.latitude, hass.config.longitude
+        else:
+            state = hass.states.get(zone_id)
+            if state is None:
+                continue
+            name = state.name or state.entity_id.removeprefix("zone.")
+            address = state.attributes.get("address")
+            if isinstance(address, str) and address.strip():
+                options[zone_id] = f"{name} · {address.strip()}"
+                continue
+            try:
+                latitude = float(state.attributes["latitude"])
+                longitude = float(state.attributes["longitude"])
+            except (KeyError, TypeError, ValueError, OverflowError):
+                continue
+            if not (math.isfinite(latitude) and math.isfinite(longitude)):
+                continue
+        remaining = deadline - asyncio.get_running_loop().time()
+        if remaining <= 0:
+            break
+        try:
+            address = await asyncio.wait_for(
+                async_address_label(hass, latitude, longitude), timeout=remaining
+            )
+        except asyncio.TimeoutError:
+            break
+        if address:
+            options[zone_id] = f"{name} · {address}"
     return options
 
 
@@ -151,9 +204,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                 if zone:
                     latitude = zone.attributes.get("latitude")
                     longitude = zone.attributes.get("longitude")
-                    zone_name = zone.attributes.get("friendly_name") or zone.entity_id.removeprefix(
-                        "zone."
-                    )
+                    zone_name = zone.name or zone.entity_id.removeprefix("zone.")
             if latitude is None or longitude is None:
                 errors = {"zone_entity_id": "invalid_zone"}
             else:
@@ -182,7 +233,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
         defaults = user_input or {}
         return self.async_show_form(
             step_id="user",
-            data_schema=setup_schema(defaults, zone_options(self.hass)),
+            data_schema=setup_schema(defaults, await async_zone_options(self.hass)),
             errors=errors,
         )
 

@@ -8,8 +8,10 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-tasso_tierregister-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.11.5&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases/tag/2026.12.04"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.04&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/2026.12.04/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.04.2&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/latest/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/stargazers"><img src="https://img.shields.io/github/stars/seb5594/hass-tasso_tierregister-integration?label=stars&amp;style=flat" alt="stars" height="20"></a>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/forks"><img src="https://img.shields.io/github/forks/seb5594/hass-tasso_tierregister-integration?label=forks&amp;style=flat" alt="forks" height="20"></a>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-tasso_tierregister-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=2%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-tasso_tierregister-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -49,8 +51,14 @@ integration and card; the [Python library](https://github.com/seb5594/aiotasso_t
 contains the website adapter. No TASSO account or API token is needed.
 
 Setup uses a short two-field form. Select a Home Assistant zone (Home is preselected) and a
-search radius. The zone supplies the search center coordinates. A reverse lookup attempts to
-fill the optional postcode/city filter; if that lookup is unavailable, coordinates still work.
+search radius. The zone list shows a configured address or, when available, a resolved street,
+postcode and locality beside each zone name. The zone supplies the search center coordinates.
+A reverse lookup also attempts to fill the optional postcode/city filter; if that lookup is
+unavailable, coordinates still work. Address lookups use OpenStreetMap's public
+[Nominatim service](https://operations.osmfoundation.org/policies/nominatim/): zone
+coordinates are sent to it, requests are cached and limited to one per second.
+The form spends at most ten seconds enriching labels. If you have many zones or the service
+is unavailable, remaining choices fall back to their zone names and coordinates.
 Breed, color, identification and notification filters remain available in the integration
 options. Add the integration again for another independent search area.
 The resulting integration entry is titled with the selected zone's readable name and,

@@ -1,5 +1,6 @@
 """Boot the integration against real Home Assistant, without live website traffic."""
 
+import asyncio
 from datetime import date, datetime, timezone
 from unittest.mock import AsyncMock, patch
 
@@ -67,6 +68,70 @@ async def test_zone_dropdown_lists_named_zones_and_defaults_home(hass):
     options = zone_options(hass)
     assert options["zone.home"].startswith("Home (")
     assert options["zone.work"].startswith("Office (")
+
+
+async def test_zone_dropdown_shows_readable_addresses(hass, monkeypatch):
+    from custom_components.tasso_tierregister import config_flow
+
+    hass.states.async_set(
+        "zone.home",
+        "Home",
+        {
+            "latitude": 50.1,
+            "longitude": 8.7,
+            "friendly_name": "Home",
+            "address": "Main Street 1, 63067 Offenbach",
+        },
+    )
+    hass.states.async_set(
+        "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
+    )
+    lookup = AsyncMock(return_value="Office Road 2, 63067 Offenbach")
+    monkeypatch.setattr(config_flow, "async_address_label", lookup)
+
+    options = await config_flow.async_zone_options(hass)
+
+    assert options == {
+        "zone.home": "Home · Main Street 1, 63067 Offenbach",
+        "zone.work": "Office · Office Road 2, 63067 Offenbach",
+    }
+    lookup.assert_awaited_once_with(hass, 50.2, 8.8)
+
+
+async def test_invalid_zone_coordinates_do_not_break_the_dropdown(hass):
+    from custom_components.tasso_tierregister.config_flow import zone_options
+
+    hass.states.async_set("zone.invalid", "Invalid", {"latitude": float("nan"), "longitude": 8})
+    hass.states.async_set("zone.broken", "Broken", {"latitude": "bad", "longitude": 8})
+    hass.states.async_set("zone.boolean", "Boolean", {"latitude": True, "longitude": 8})
+    hass.states.async_set("zone.outside", "Outside", {"latitude": 91, "longitude": 8})
+    assert zone_options(hass) == {"__home__": "Home"}
+
+
+async def test_zone_address_timeout_keeps_every_zone_selectable(hass, monkeypatch):
+    from custom_components.tasso_tierregister import config_flow
+
+    hass.states.async_set(
+        "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
+    )
+    monkeypatch.setattr(
+        config_flow, "async_address_label", AsyncMock(side_effect=asyncio.TimeoutError)
+    )
+    options = await config_flow.async_zone_options(hass)
+    assert options["zone.work"].startswith("Office (")
+
+
+async def test_zone_address_budget_does_not_delay_large_setup_forms(hass, monkeypatch):
+    from custom_components.tasso_tierregister import config_flow
+
+    hass.states.async_set(
+        "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Work"}
+    )
+    lookup = AsyncMock(return_value="Office Road 2")
+    monkeypatch.setattr(config_flow, "async_address_label", lookup)
+    monkeypatch.setattr(config_flow, "_ZONE_LABEL_BUDGET_SECONDS", 0)
+    assert (await config_flow.async_zone_options(hass))["zone.work"].startswith("Work (")
+    lookup.assert_not_awaited()
 
 
 async def test_config_flow(hass):

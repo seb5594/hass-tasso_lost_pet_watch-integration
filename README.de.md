@@ -28,9 +28,15 @@ Eine Aufnahme in den HACS-Standardkatalog ist ein eigener Prüfschritt und wird 
 behauptet.
 
 Der Einrichtungsdialog hat nur zwei Felder: **Zone** und **Suchradius**. Die Home-Zone ist
-vorausgewählt. Ihre Koordinaten bilden das Suchzentrum; die Integration versucht, aus ihnen
-Postleitzahl und Ort für TASSOs Ortsfilter abzuleiten. Scheitert diese freiwillige
-Rückwärtssuche, funktionieren die Koordinaten weiterhin. Rasse, Farbe, Kennzeichnung und
+vorausgewählt. Das Dropdown zeigt eine in HA hinterlegte Adresse oder nach Möglichkeit
+Straße, Hausnummer, PLZ und Ort neben dem Zonennamen. Die Koordinaten der gewählten Zone
+bilden das Suchzentrum; die Integration versucht, daraus auch Postleitzahl und Ort für
+TASSOs Ortsfilter abzuleiten. Für die Adressauflösung werden Zonenkoordinaten an den
+öffentlichen [Nominatim-Dienst](https://operations.osmfoundation.org/policies/nominatim/)
+von OpenStreetMap gesendet. Anfragen werden zwischengespeichert
+und auf höchstens eine pro Sekunde begrenzt. Nach zehn Sekunden zeigt der Dialog weitere
+Zonen mit Namen und Koordinaten an, statt auf Adressen zu warten. Das gilt auch, wenn der
+Dienst nicht erreichbar ist. Rasse, Farbe, Kennzeichnung und
 Benachrichtigungen stellst du später über **Konfigurieren** ein. Für weitere Suchgebiete
 fügst du die Integration erneut hinzu.
 Der Integrationseintrag trägt den lesbaren Namen der gewählten Zone. Wenn die Ortsauflösung
