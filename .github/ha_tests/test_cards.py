@@ -1,6 +1,7 @@
 """Exercise the dashboard data boundary and configurable notification delivery."""
 
 import asyncio
+from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
@@ -53,9 +54,10 @@ async def test_card_is_available_without_a_manual_lovelace_resource(hass, monkey
 
 
 async def test_card_reports_and_selected_detail(hass, client):
-    report = client.get_report.return_value
+    report = replace(client.get_report.return_value, distance_km=1.2)
     hass.data[DOMAIN] = {
         "area": SimpleNamespace(
+            entry=SimpleNamespace(data={"latitude": 50.1, "longitude": 8.7}, title="Home"),
             data=SimpleNamespace(reports=(report,)), monitor=SimpleNamespace(gateway=client)
         )
     }
@@ -64,10 +66,13 @@ async def test_card_reports_and_selected_detail(hass, client):
     listing = connection.send_result.call_args.args[1]
     assert listing[0]["snr"] == report.snr
     assert listing[0]["reporting_links"]["hotline"].startswith("tel:")
+    assert listing[0]["distance_km"] == 1.2
+    assert listing[0]["search_center"] == {"latitude": 50.1, "longitude": 8.7, "name": "Home"}
 
     await websocket_detail(hass, connection, {"id": 2, "snr": report.snr})
     detail = connection.send_result.call_args.args[1]
     assert detail["snr"] == report.snr
+    assert detail["search_center"]["name"] == "Home"
     client.get_report.assert_awaited_once_with(report.snr)
     await websocket_detail(hass, connection, {"id": 3, "snr": "missing"})
     connection.send_error.assert_called_with(3, "not_found", "Notice not found")
