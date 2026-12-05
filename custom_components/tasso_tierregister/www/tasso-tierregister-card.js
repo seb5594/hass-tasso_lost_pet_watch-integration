@@ -153,11 +153,11 @@ class TassoTierregisterCard extends HTMLElement {
     const text = language === "de" ? {
       new: "Neu vermisst", noPlace: "Verlustort nicht angegeben", loading: "Suchmeldungen werden geladen …",
       empty: "Keine passenden Suchmeldungen.", unknown: "Tier", direction: "Richtung vom Suchgebiet",
-      close: "Schließen", report: "Tier bei TASSO melden", notice: "Offizielle Suchmeldung", hotline: "TASSO anrufen · +49 6190 937300",
+      close: "Schließen", report: "Tier bei TASSO e.V. melden", notice: "Offizielle Suchmeldung", hotline: "TASSO e.V. anrufen · +49 6190 937300",
     } : {
       new: "New missing notice", noPlace: "Loss location not provided", loading: "Loading missing notices …",
       empty: "No matching notices.", unknown: "Pet", direction: "Direction from search area",
-      close: "Close", report: "Report a found animal to TASSO", notice: "Official missing notice", hotline: "Call TASSO · +49 6190 937300",
+      close: "Close", report: "Report a found animal to TASSO e.V.", notice: "Official missing notice", hotline: "Call TASSO e.V. · +49 6190 937300",
     };
     root.querySelector(".title").textContent = this.config.title;
     const banner = root.querySelector(".new");
@@ -226,8 +226,8 @@ class TassoTierregisterCard extends HTMLElement {
     catch { /* The cached public summary still links to the official notice. */ }
     const language = cardLanguage(this._hass);
     const labels = new Map(REPORT_FIELDS.map(([key, de, en]) => [key, language === "de" ? de : en]));
-    const text = language === "de" ? { close: "Schließen", report: "Tier bei TASSO melden", notice: "Offizielle Suchmeldung", call: "TASSO anrufen · +49 6190 937300" }
-      : { close: "Close", report: "Report a found animal to TASSO", notice: "Official missing notice", call: "Call TASSO · +49 6190 937300" };
+    const text = language === "de" ? { close: "Schließen", report: "Tier bei TASSO e.V. melden", notice: "Offizielle Suchmeldung", call: "TASSO e.V. anrufen · +49 6190 937300" }
+      : { close: "Close", report: "Report a found animal to TASSO e.V.", notice: "Official missing notice", call: "Call TASSO e.V. · +49 6190 937300" };
     const bearing = compassDirection(pet, language);
     if (bearing) pet.direction = `${bearing.arrow} ${bearing.name}`;
     if (pet.distance_km != null) pet.distance_km = `${Number(pet.distance_km).toFixed(1)} km`;
@@ -306,21 +306,21 @@ class TassoTierregisterCardEditor extends HTMLElement {
     const t = de ? {
       title: "Kartenansicht anpassen", intro: "Stelle ein, welche Suchmeldungen du auf einen Blick sehen möchtest.",
       appearance: "Darstellung", filters: "Treffer filtern", titleLabel: "Überschrift", species: "Tierarten",
-      speciesHelp: "Mehrere TASSO-Bezeichnungen mit Komma trennen, zum Beispiel Katze, Hund.",
+      speciesHelp: "Mehrere Tierart-Bezeichnungen von TASSO e.V. mit Komma trennen, zum Beispiel Katze, Hund.",
       age: "Maximales Alter der Verlustmeldung", ageHelp: "Tage seit dem Verlustdatum. 0 zeigt alle Meldungen.",
       distance: "Maximale Entfernung", distanceHelp: "Kilometer vom jeweiligen Suchgebiet. 0 zeigt alle Entfernungen.",
       layout: "Anordnung", horizontal: "Nebeneinander", vertical: "Untereinander", featured: "Fokuskarte + Raster",
       extra: "Zusatzinfos", direction: "Himmelsrichtung ab Suchgebiet anzeigen", location: "Öffentlichen Verlustort anzeigen",
-      preview: "Die nächstgelegene Meldung wird hervorgehoben. Entfernung und Richtung erscheinen, wenn TASSO Koordinaten bereitstellt.",
+      preview: "Die nächstgelegene Meldung wird hervorgehoben. Entfernung und Richtung erscheinen, wenn TASSO e.V. Koordinaten bereitstellt.",
     } : {
       title: "Customize card", intro: "Choose which missing notices you want to see at a glance.",
       appearance: "Display", filters: "Filter results", titleLabel: "Heading", species: "Species",
-      speciesHelp: "Separate public TASSO names with commas, for example Cat, Dog.",
+      speciesHelp: "Separate animal labels published by TASSO e.V. with commas, for example Cat, Dog.",
       age: "Maximum age of loss notice", ageHelp: "Days since the loss date. 0 shows all notices.",
       distance: "Maximum distance", distanceHelp: "Kilometres from each search area. 0 shows all distances.",
       layout: "Arrangement", horizontal: "Side by side", vertical: "Stacked", featured: "Featured + grid",
       extra: "Extra details", direction: "Show compass direction from search area", location: "Show public loss location",
-      preview: "The nearest notice is highlighted. Distance and direction appear when TASSO provides coordinates.",
+      preview: "The nearest notice is highlighted. Distance and direction appear when TASSO e.V. provides coordinates.",
     };
     this.shadowRoot.innerHTML = `<style>
       :host { display:block; color:var(--primary-text-color); font-family:var(--primary-font-family,sans-serif); }

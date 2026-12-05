@@ -158,7 +158,7 @@ async def test_config_entry_title_uses_selected_zone_name_and_place(hass, client
         form["flow_id"], {"zone_entity_id": "zone.work", "radius_km": 20}
     )
     assert result["type"] == "create_entry"
-    assert result["title"] == "TASSO · Office · 63067 Offenbach am Main"
+    assert result["title"] == "TASSO e.V. · Office · 63067 Offenbach am Main"
     assert result["data"]["latitude"] == 50.2
     await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(result["result"].entry_id)
@@ -179,7 +179,7 @@ async def test_existing_coordinate_title_is_upgraded_to_its_zone_name(hass, clie
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.title == "TASSO · Office · 63067 Offenbach am Main"
+    assert entry.title == "TASSO e.V. · Office · 63067 Offenbach am Main"
     assert get_area_device(dr.async_get(hass), entry.entry_id).name == entry.title
     assert await hass.config_entries.async_unload(entry.entry_id)
 

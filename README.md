@@ -8,8 +8,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-tasso_tierregister-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.11.5&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases/tag/2026.12.04.2"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.04.2&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/2026.12.04.2/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases/tag/2026.12.05.1"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.1&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/2026.12.05.1/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-tasso_tierregister-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=2%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-tasso_tierregister-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -22,7 +22,7 @@
 ![TASSO Tierregister logo](custom_components/tasso_tierregister/brand/logo@2x.png)
 
 Find public missing-pet notices from **TASSO e.V.** near a chosen location. This independent
-community integration is not affiliated with TASSO and does not access private owner data.
+community integration is not affiliated with TASSO e.V. and does not access private owner data.
 
 [Deutsch](README.de.md) · [Python library](https://github.com/seb5594/aiotasso_tierregister)
 
@@ -46,7 +46,7 @@ For manual installation, copy `custom_components/tasso_tierregister` to your con
 and restart. The manifest installs the Python library from an immutable GitHub commit archive,
 so GitHub must be reachable during installation. This repository contains the Home Assistant
 integration and card; the [Python library](https://github.com/seb5594/aiotasso_tierregister)
-contains the website adapter. No TASSO account or API token is needed.
+contains the website adapter. No account with TASSO e.V. or API token is needed.
 
 Setup uses a short two-field form. Select a Home Assistant zone (Home is preselected) and a
 search radius. The zone list shows a configured address or, when available, a resolved street,
@@ -70,14 +70,14 @@ The default search uses your HA home coordinates, a 20 km radius, loss dates wit
 last 90 days, all species, a real photo, and a six-hour update interval. Configure several
 areas by adding more entries. Options allow 5–100 km in steps of five, date limit
 (`0` means unlimited), species, breed, sex, color, identification flags, and a notify service.
-Country and postcode/city are passed to TASSO together with the chosen center.
+Country and postcode/city are passed to TASSO e.V. together with the chosen center.
 
 - **Matching pets sensor:** count and compact `reports` summaries for dashboard lists.
 - **Latest pet sensor:** full public profile of the first notice in the result order,
   including loss information, photos, description, masked identification and poster link.
 - **One sensor per missing pet:** state `missing`, public profile attributes, photo and
   official reporting links. This also covers regional notices without coordinates.
-- **Map markers:** one per notice with actual TASSO coordinates. Their state is distance
+- **Map markers:** one per notice with actual coordinates published by TASSO e.V. Their state is distance
   from the HA home; `distance_km` is distance from the configured search center.
 - **Latest pet image:** on HA 2023.7 and newer. Older versions still expose `entity_picture`
   on sensors and markers for picture cards.
@@ -102,7 +102,7 @@ emit `tasso_tierregister_new_report` with `entry_id` and the full public profile
 Configure `notify_service` for one legacy target, `notify_services` for several comma-separated
 targets, `notification_actions` for custom actions, or `persistent_notifications` for a Home
 Assistant notification alone. Enabling any delivery target also creates a persistent Home
-Assistant notification with public details and a photo when TASSO supplies one. Notify
+Assistant notification with public details and a photo when TASSO e.V. supplies one. Notify
 targets receive a title, message, official notice URL and available image.
 
 ```yaml
@@ -137,13 +137,13 @@ without an automatic resend queue or exactly-once guarantee across process crash
 Modern HA supports action responses. On older versions, and when no response is requested,
 results emit `tasso_tierregister_action_result`. Complete sightings on the official website. Latest-pet attributes, sighting drafts and
 new-notice events also include `reporting_links` for TKN/transponder lookup, missing/found/
-recovered animals and the TASSO hotline.
+recovered animals and the hotline of TASSO e.V.
 
 ## Maintenance and compatibility
 
-This adapter reads HTML; there is no supported public TASSO search API. The site's robots.txt
+This adapter reads HTML; there is no supported public search API from TASSO e.V. The site's robots.txt
 excludes these paths. The project owner explicitly chose the read-only HTML adapter despite
-that directive; this is not permission or endorsement from TASSO. Keep polling conservative.
+that directive; this is not permission or endorsement from TASSO e.V. Keep polling conservative.
 A search is limited to 100 pages by default; if that cannot cover the selected date window,
 increase the budget or narrow the search. Incomplete scans are not silently accepted.
 
@@ -191,10 +191,10 @@ loads it through the frontend module registry.
 | --- | --- | --- |
 | `title` | Heading shown above the results | `Vermisste Tiere` |
 | `layout` | `horizontal` (side by side), `vertical` (stacked), or `featured` (one featured photo above the result grid) | `horizontal` |
-| `species` | Public TASSO species labels, for example `Katze` and `Hund`; multiple values are allowed | All species |
+| `species` | Public species labels from TASSO e.V., for example `Katze` and `Hund`; multiple values are allowed | All species |
 | `max_age_days` | Maximum days since the reported **loss date**, not the publication date; `0` disables this card filter | `0` |
 | `max_distance_km` | Maximum calculated distance from the configured search center; `0` disables this card filter | `0` |
-| `show_direction` | Show a compass direction from the search center when both TASSO coordinates are available | `true` |
+| `show_direction` | Show a compass direction from the search center when TASSO e.V. provides coordinates | `true` |
 | `show_location` | Show the public loss location on each result card | `true` |
 
 The card combines reports from all configured search areas and sorts known distances from
@@ -205,21 +205,21 @@ larger card above the remaining results. The old `triangle` value is still accep
 alias for `featured`; the redundant square choice was removed.
 The card's filters affect only its display, not which notices the integration fetches.
 
-Each result shows its public TASSO loss location and loss date when available. It also shows
+Each result shows its public loss location and loss date from TASSO e.V. when available. It also shows
 the compass direction from the selected search area's center to the published notice
 coordinates, alongside the calculated distance. The direction is omitted when either
 coordinate is unavailable. The detailed view includes the public profile fields the library
 parses: species, breed, sex, color, birth date, loss date and location, special features,
-identification hint, description, all available photos and the poster link. TASSO may publish
+identification hint, description, all available photos and the poster link. TASSO e.V. may publish
 only a locality instead of a street; the card does not invent or look up a more precise address.
 
 Select an animal to open its public profile. The detail view loads the available photos
 on demand and provides previous/next gallery buttons, the last public loss location,
-description, markings, official notice and the TASSO hotline. **Report a found animal**
-opens TASSO's official reporting page; the notice button opens the original notice.
+description, markings, official notice and the hotline of TASSO e.V. **Report a found animal**
+opens the official reporting page of TASSO e.V.; the notice button opens the original notice.
 The `tel:` button calls the hotline on devices that support phone links. There is no
 documented app-specific deep link, and this integration never sends a sighting itself.
-TASSO may publish only a locality rather than a street address or named contact person;
+TASSO e.V. may publish only a locality rather than a street address or named contact person;
 the card displays the information available in the public notice.
 
 When a genuinely new SNR arrives after the baseline, an open card shows a prominent
@@ -255,7 +255,7 @@ enable initial notifications.
 | `Custom element doesn't exist` | Update to the current release and reload the browser. Remove any outdated manually entered card resource; the module is now registered automatically. |
 | No card results | Check the search area's entities and reduce card-only species, age or distance filters. A positive distance limit excludes notices without coordinates. |
 | No new-report alert | The first scan is intentionally quiet. Check `notify_initial`, targets, action names and the HA log; existing SNRs are not announced again after restart. |
-| Found-animal button opens a website | Reporting stays with TASSO. No app-specific deep link is assumed. |
+| Found-animal button opens a website | Reporting stays with TASSO e.V. No app-specific deep link is assumed. |
 
 <!-- support:begin (generated, shared text) -->
 ## Say thanks ☕

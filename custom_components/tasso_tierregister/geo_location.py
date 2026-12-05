@@ -1,4 +1,4 @@
-"""Create map markers only for coordinates actually supplied by TASSO."""
+"""Create map markers only for coordinates actually supplied by TASSO e.V."""
 
 from aiotasso_tierregister import distance_km
 from homeassistant.components.geo_location import GeolocationEvent

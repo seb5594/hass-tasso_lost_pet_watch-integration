@@ -42,7 +42,7 @@ async def async_register_card(hass):
     async with lock:
         if not hass.data.get(f"{DOMAIN}_card_registered"):
             if hass.http is None and not await async_setup_component(hass, "http", {}):
-                _LOGGER.warning("Could not register the TASSO card: HTTP is unavailable")
+                _LOGGER.warning("Could not register the TASSO e.V. card: HTTP is unavailable")
                 return
             path = str(Path(__file__).parent / "www" / "tasso-tierregister-card.js")
             if hasattr(hass.http, "async_register_static_paths"):
@@ -64,7 +64,7 @@ async def async_register_card(hass):
             await async_setup_component(hass, "frontend", {})
             if frontend.DATA_EXTRA_MODULE_URL not in hass.data:
                 _LOGGER.warning(
-                    "Could not load the TASSO card automatically: frontend is unavailable"
+                    "Could not load the TASSO e.V. card automatically: frontend is unavailable"
                 )
                 return
         integration = await async_get_integration(hass, DOMAIN)
@@ -107,7 +107,7 @@ async def websocket_detail(hass, connection, msg):
         try:
             detail = await coordinator.monitor.gateway.get_report(report.snr)
         except TassoError:
-            connection.send_error(msg["id"], "unavailable", "TASSO details are unavailable")
+            connection.send_error(msg["id"], "unavailable", "TASSO e.V. details are unavailable")
             return
         detail = replace(
             detail,

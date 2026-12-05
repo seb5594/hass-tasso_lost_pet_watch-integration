@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Search area",
-        "description": "Searches public TASSO notices every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
+        "description": "Searches public missing-pet notices from TASSO e.V. every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
         "data": {
           "zone_entity_id": "Search zone",
           "radius_km": "Radius (km, steps of 5)"
@@ -27,7 +27,7 @@
     "step": {
       "init": {
         "title": "Search area",
-        "description": "Searches public TASSO notices every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
+        "description": "Searches public missing-pet notices from TASSO e.V. every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
         "data": {
           "latitude": "Latitude",
           "longitude": "Longitude",

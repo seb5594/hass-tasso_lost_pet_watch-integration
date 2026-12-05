@@ -32,7 +32,7 @@ async def notify(
     links = get_reporting_links(report.snr)
     payload = {"entry_id": entry_id, **report.to_dict(), "reporting_links": links}
     hass.bus.async_fire(EVENT_NEW_REPORT, payload)
-    title = f"TASSO: {report.name} ({report.snr})"
+    title = f"TASSO e.V.: {report.name} ({report.snr})"
     lines = [
         f"{key}: {value}"
         for key, value in (
@@ -51,7 +51,7 @@ async def notify(
             ("Markings", report.special_features),
             ("Notes", report.description),
             ("Poster", report.poster_url),
-            ("TASSO hotline", links["hotline"]),
+            ("TASSO e.V. hotline", links["hotline"]),
         )
         if value is not None
     ]
@@ -105,4 +105,4 @@ async def notify(
         try:
             await hass.services.async_call(domain, service, data, blocking=True)
         except (HomeAssistantError, ValueError):
-            _LOGGER.warning("Could not deliver a TASSO notification via %s.%s", domain, service)
+            _LOGGER.warning("Could not deliver a TASSO e.V. notification via %s.%s", domain, service)

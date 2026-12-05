@@ -31,7 +31,7 @@ def async_update_legacy_entry_title(hass, entry) -> None:
         ):
             name = zone.name or zone.entity_id.removeprefix("zone.")
             place = entry.data.get("postal_code_or_city", "")
-            title = f"TASSO · {name}" + (f" · {place}" if place else "")
+            title = f"TASSO e.V. · {name}" + (f" · {place}" if place else "")
             hass.config_entries.async_update_entry(entry, title=title)
             return
 

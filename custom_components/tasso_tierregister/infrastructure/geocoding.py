@@ -69,7 +69,7 @@ def _place(address: dict) -> str:
 
 
 async def async_place_label(hass, latitude: float, longitude: float) -> str:
-    """Return the postcode and locality expected by TASSO's place filter."""
+    """Return the postcode and locality expected by the place filter on the TASSO e.V. website."""
     return _place(await _async_address(hass, latitude, longitude))
 
 

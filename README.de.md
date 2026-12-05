@@ -3,7 +3,7 @@
 ![Logo der TASSO-Tierregister-Integration](custom_components/tasso_tierregister/brand/logo@2x.png)
 
 Öffentliche Suchmeldungen vermisster Tiere von TASSO e.V. im eigenen Umkreis anzeigen.
-Unabhängiges Community-Projekt ohne Verbindung zu TASSO und ohne Zugriff auf private Halterdaten.
+Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff auf private Halterdaten.
 
 > [!WARNING]
 > **Ein persönliches Wort an alle, die glauben, schwarze Katzen bringen Unglück:**
@@ -23,7 +23,7 @@ Integration hinzufügen → TASSO Tierregister**. Für eine manuelle Installatio
 `custom_components/tasso_tierregister` in dein HA-Konfigurationsverzeichnis und startest HA
 neu. Die Abhängigkeit [aiotasso_tierregister](https://github.com/seb5594/aiotasso_tierregister)
 wird aus einem unveränderlichen GitHub-Commit-Archiv installiert; dafür muss GitHub während
-der Installation erreichbar sein. Ein TASSO-Konto oder API-Schlüssel ist nicht erforderlich.
+der Installation erreichbar sein. Ein Konto beim TASSO e.V. oder ein API-Schlüssel ist nicht erforderlich.
 Eine Aufnahme in den HACS-Standardkatalog ist ein eigener Prüfschritt und wird hier nicht
 behauptet.
 
@@ -31,7 +31,7 @@ Der Einrichtungsdialog hat nur zwei Felder: **Zone** und **Suchradius**. Die Hom
 vorausgewählt. Das Dropdown zeigt eine in HA hinterlegte Adresse oder nach Möglichkeit
 Straße, Hausnummer, PLZ und Ort neben dem Zonennamen. Die Koordinaten der gewählten Zone
 bilden das Suchzentrum; die Integration versucht, daraus auch Postleitzahl und Ort für
-TASSOs Ortsfilter abzuleiten. Für die Adressauflösung werden Zonenkoordinaten an den
+den Ortsfilter des TASSO e.V. abzuleiten. Für die Adressauflösung werden Zonenkoordinaten an den
 öffentlichen [Nominatim-Dienst](https://operations.osmfoundation.org/policies/nominatim/)
 von OpenStreetMap gesendet. Anfragen werden zwischengespeichert
 und auf höchstens eine pro Sekunde begrenzt. Nach zehn Sekunden zeigt der Dialog weitere
@@ -57,7 +57,7 @@ hebt diesen Filter auf. Der Umkreis ist in 5-km-Schritten von 5 bis 100 km einst
 | Treffer-Sensor | Anzahl und kurze Liste der passenden öffentlichen Suchmeldungen. |
 | Sensor für den neuesten Treffer | Öffentliches Profil des ersten Treffers mit Verlustort, Fotos, Beschreibung, Kennzeichnungs-Hinweisen und Plakatlink, soweit vorhanden. |
 | Sensor für jedes vermisste Tier | Status `missing`, öffentliches Profil, Foto und offizielle Meldelinks. Funktioniert auch ohne Kartenkoordinaten. |
-| Kartenmarker | Nur Tiere, für die TASSO echte Kartenkoordinaten liefert. |
+| Kartenmarker | Nur Tiere, für die der TASSO e.V. echte Kartenkoordinaten liefert. |
 | Bild-Entität | Foto auf HA ab 2023.7; ältere Versionen zeigen `entity_picture` an Sensoren und Markern. |
 
 Regional gelieferte Meldungen ohne Koordinaten können in der Liste bleiben. Ihre Entfernung
@@ -104,10 +104,10 @@ max_distance_km: 25
 | --- | --- | --- |
 | `title` | Überschrift über den Treffern | `Vermisste Tiere` |
 | `layout` | `horizontal` (nebeneinander), `vertical` (untereinander) oder `featured` (Fokuskarte über dem Treffer-Raster) | `horizontal` |
-| `species` | Eine oder mehrere Tierarten mit den öffentlichen TASSO-Bezeichnungen, etwa `Katze` und `Hund` | Alle Arten |
+| `species` | Eine oder mehrere öffentliche Tierart-Bezeichnungen des TASSO e.V., etwa `Katze` und `Hund` | Alle Arten |
 | `max_age_days` | Höchstens so viele Tage seit dem **Verlustdatum**, nicht seit Veröffentlichung der Anzeige; `0` bedeutet ohne Kartenfilter | `0` |
 | `max_distance_km` | Höchstens diese Entfernung vom jeweiligen Suchzentrum; `0` bedeutet ohne Kartenfilter | `0` |
-| `show_direction` | Himmelsrichtung ab Suchzentrum anzeigen, wenn TASSO Koordinaten bereitstellt | `true` |
+| `show_direction` | Himmelsrichtung ab Suchzentrum anzeigen, wenn der TASSO e.V. Koordinaten bereitstellt | `true` |
 | `show_location` | Den öffentlichen Verlustort auf jeder Tierkarte zeigen | `true` |
 
 Die Karte bündelt Treffer aller eingerichteten Suchgebiete. Tiere mit bekannter Entfernung
@@ -116,25 +116,25 @@ du eine maximale Entfernung, verschwinden Treffer ohne Koordinaten aus dieser Ka
 ihre Entfernung unbekannt ist. Das nächste passende Tier wird hervorgehoben. **Fokuskarte + Raster**
 zeigt den nächsten Treffer größer über den übrigen Karten. Das frühere `triangle` bleibt als
 YAML-Alias für `featured` gültig; die überflüssige Auswahl `square` wurde entfernt. Die Kartenfilter
-ändern nur die Ansicht, nicht die Abfrage bei TASSO.
+ändern nur die Ansicht, nicht die Abfrage beim TASSO e.V.
 
-Auf jeder Trefferkarte stehen der öffentliche Verlustort und das Verlustdatum, falls TASSO
+Auf jeder Trefferkarte stehen der öffentliche Verlustort und das Verlustdatum, falls der TASSO e.V.
 sie meldet. Bei echten Koordinaten zeigt die Karte außerdem die Himmelsrichtung vom jeweiligen
 Suchzentrum zusammen mit der berechneten Entfernung. Ohne Koordinaten wird keine Richtung
-angezeigt. Der Steckbrief verwendet die von der Bibliothek aus dem öffentlichen TASSO-Profil
+angezeigt. Der Steckbrief verwendet die von der Bibliothek aus dem öffentlichen Profil des TASSO e.V.
 geparsten Angaben: Tierart, Rasse, Geschlecht, Farbe, Geburtsdatum, Verlustdatum und -ort,
 besondere Kennzeichen, Kennzeichnungshinweis, Beschreibung, verfügbare Fotos und Plakatlink.
-TASSO veröffentlicht möglicherweise nur einen Ort statt einer Straße; die Karte erfindet
+Der TASSO e.V. veröffentlicht möglicherweise nur einen Ort statt einer Straße; die Karte erfindet
 keine genauere Adresse und fragt sie nicht extern ab.
 
 Ein Klick auf ein Tier öffnet den öffentlichen Steckbrief. Die Detailansicht lädt weitere
 Fotos erst bei Bedarf; mit den Pfeiltasten blätterst du durch die Galerie. Angezeigt werden
 der öffentlich genannte Verlustort, Merkmale, Beschreibung, Originalmeldung und verfügbare
-weitere Angaben. **Tier bei TASSO melden** führt zur offiziellen Meldeseite; ein weiterer
+weitere Angaben. **Tier bei TASSO e.V. melden** führt zur offiziellen Meldeseite; ein weiterer
 Button öffnet die Originalmeldung. Über den Telefon-Button lässt sich die
-TASSO-Hotline **+49 6190 937300** auf geeigneten Geräten anrufen. Die Integration sendet
+Hotline des TASSO e.V. **+49 6190 937300** auf geeigneten Geräten anrufen. Die Integration sendet
 selbst keine Sichtung. Ein dokumentierter App-spezifischer Deep Link liegt nicht vor.
-TASSO veröffentlicht möglicherweise nur einen Ort statt einer Straße oder keine namentliche
+Der TASSO e.V. veröffentlicht möglicherweise nur einen Ort statt einer Straße oder keine namentliche
 Ansprechperson; die Karte zeigt nur öffentlich vorhandene Angaben.
 
 Kommt nach dem ersten Suchlauf eine neue Suchdienstnummer hinzu, zeigt eine geöffnete Karte
@@ -189,7 +189,7 @@ einem Prozessabsturz exakt einmal ankommt.
 | `tasso_tierregister.sighting_draft` | Einen lokalen Sichtungsentwurf mit offiziellem Link erstellen; keine Sichtung absenden. |
 
 Ältere HA-Versionen geben Aktionsergebnisse über `tasso_tierregister_action_result` aus.
-Eine tatsächliche Fund- oder Sichtungsmeldung erfolgt ausschließlich über TASSO. Die
+Eine tatsächliche Fund- oder Sichtungsmeldung erfolgt ausschließlich über den TASSO e.V. Die
 Integration hat keinen Zugriff auf private Halterdaten. Öffentliche Angaben und Bildlinks
 können als Entitätsattribute im HA Recorder gespeichert werden. Wer sie kürzer aufbewahren
 möchte, kann die betreffenden Entitäten vom Recorder ausschließen.
@@ -202,13 +202,13 @@ möchte, kann die betreffenden Entitäten vom Recorder ausschließen.
 | „Custom element doesn't exist“ | Installiere das aktuelle Release, lade die Seite neu und entferne bei Bedarf einen veralteten manuellen Ressourceneintrag. |
 | Die Karte ist leer | Prüfe die Such-Entitäten. Nimm Kartenfilter für Tierart, Alter oder Entfernung probeweise zurück. Ein positiver Entfernungsfilter schließt Treffer ohne Koordinaten aus. |
 | Keine neue Benachrichtigung | Der erste Suchlauf ist absichtlich still. Prüfe `notify_initial`, Dienstnamen, Aktionen und das HA-Protokoll. |
-| „Tier melden“ öffnet eine Webseite | Die Meldung bleibt bei TASSO; ein App-spezifischer Deep Link wird nicht vorausgesetzt. |
+| „Tier melden“ öffnet eine Webseite | Die Meldung bleibt beim TASSO e.V.; ein App-spezifischer Deep Link wird nicht vorausgesetzt. |
 
 ## Technik und Grenzen
 
-Die Integration liest öffentliches HTML. TASSO bietet dafür keine offiziell unterstützte
+Die Integration liest öffentliches HTML. Der TASSO e.V. bietet dafür keine offiziell unterstützte
 Such-API und schließt die Suchpfade in `robots.txt` aus. Der Projektinhaber hat den lesenden
-Adapter ausdrücklich gewünscht; das ist keine Freigabe oder Unterstützung durch TASSO.
+Adapter ausdrücklich gewünscht; das ist keine Freigabe oder Unterstützung durch den TASSO e.V.
 Bitte sparsam abrufen. Bei Überschreiten des Seitenlimits (Standard: 100) Suchbereich
 eingrenzen oder das Limit anpassen. Unvollständige Suchläufe werden nicht stillschweigend
 als vollständige Ergebnisse übernommen.

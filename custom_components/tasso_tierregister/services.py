@@ -1,4 +1,4 @@
-"""Read-only helpers; submitting sightings remains an explicit TASSO website action."""
+"""Read-only helpers; sightings remain an explicit action on the TASSO e.V. website."""
 
 import inspect
 

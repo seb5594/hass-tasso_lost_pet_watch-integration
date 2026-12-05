@@ -21,12 +21,12 @@ cards:
       {% endfor %}
 ```
 
-The map shows only real coordinates and combines all configured TASSO search areas.
+The map shows only real coordinates and combines all configured search areas from TASSO e.V.
 The list also includes regional notices without coordinates. A notice disappearing from
 the search is not proof that the animal has been found; it may have aged out or been removed.
 For full details, open the official notice link or inspect the latest-pet sensor attributes.
 Each notice also has a pet sensor under its own child device; a map marker joins that device
-only when TASSO publishes coordinates. The two overview sensors belong to the search-area
+only when TASSO e.V. publishes coordinates. The two overview sensors belong to the search-area
 parent device.
 
 ## Interactive missing-pet card
@@ -53,18 +53,18 @@ nearest result a larger image above the result grid. Existing `triangle` values 
 work as an alias; `square` is no longer offered because it duplicates the side-by-side layout.
 Regional notices with unknown
 distance follow. Select an image to load the full public profile and photo gallery. The
-reporting button opens TASSO's official found-animal page, and the hotline button calls
-+49 6190 937300 on devices that support `tel:` links. TASSO's own page handles the
+reporting button opens the official found-animal page of TASSO e.V., and the hotline button calls
++49 6190 937300 on devices that support `tel:` links. The TASSO e.V. page handles the
 sighting report. The integration does not submit a sighting automatically.
 
 Each pet card shows the public loss location and date, plus its compass direction from the
 matching search center when both sets of coordinates are available. The details view shows
-the public TASSO fields parsed by the library, including markings, description, images and
-poster link. A street address appears only when TASSO provides it.
+the public fields from TASSO e.V. parsed by the library, including markings, description, images and
+poster link. A street address appears only when TASSO e.V. provides it.
 
 The refreshed visual card editor uses theme-aware fields and short descriptions for title,
 layout, species, age, distance and display options. Species
-values match the public TASSO text such as `Katze` and `Hund`. Age means days since the
+values match the public text from TASSO e.V. such as `Katze` and `Hund`. Age means days since the
 public loss date, not the notice publication date. A new-report banner appears for notices
 that arrive after the initial search. Its photo is included when available. It is a live
 banner, so it is not replayed after a dashboard reload.
