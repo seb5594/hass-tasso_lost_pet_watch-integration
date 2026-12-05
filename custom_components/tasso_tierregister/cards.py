@@ -5,6 +5,7 @@ import importlib
 import logging
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import voluptuous as vol
 from aiotasso_tierregister import TassoError, get_reporting_links
@@ -75,7 +76,7 @@ async def async_register_card(hass):
 @callback
 def websocket_reports(hass, connection, msg):
     """Return current full public reports from all configured search areas."""
-    reports = {}
+    reports: dict[str, dict[str, Any]] = {}
     for coordinator in hass.data.get(DOMAIN, {}).values():
         if coordinator.data is None:
             continue
