@@ -1,4 +1,4 @@
-/* TASSO Tierregister dashboard card. Public notices use HA's authenticated socket. */
+/* TASSO e.V. Tierregister dashboard card. Public notices use HA's authenticated socket. */
 const REPORT_FIELDS = [
   ["species", "Tierart", "Species"], ["breed", "Rasse", "Breed"],
   ["sex", "Geschlecht", "Sex"], ["color", "Farbe", "Color"],
@@ -284,7 +284,7 @@ class TassoTierregisterCard extends HTMLElement {
 if (!customElements.get("tasso-tierregister-card")) customElements.define("tasso-tierregister-card", TassoTierregisterCard);
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card => card.type === "tasso-tierregister-card")) {
-  window.customCards.push({ type: "tasso-tierregister-card", name: "TASSO Tierregister", description: "Vermisste Tiere in der Nähe" });
+  window.customCards.push({ type: "tasso-tierregister-card", name: "TASSO e.V. Tierregister", description: "Vermisste Tiere in der Nähe" });
 }
 
 class TassoTierregisterCardEditor extends HTMLElement {

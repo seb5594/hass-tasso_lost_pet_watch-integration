@@ -1,6 +1,6 @@
-# TASSO Tierregister für Home Assistant
+# TASSO e.V. Tierregister für Home Assistant
 
-![Logo der TASSO-Tierregister-Integration](custom_components/tasso_tierregister/brand/logo@2x.png)
+![Logo der TASSO-e.V.-Tierregister-Integration](custom_components/tasso_tierregister/brand/logo@2x.png)
 
 Öffentliche Suchmeldungen vermisster Tiere von TASSO e.V. im eigenen Umkreis anzeigen.
 Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff auf private Halterdaten.
@@ -19,7 +19,7 @@ Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff 
 Füge `https://github.com/seb5594/hass-tasso_tierregister-integration` in HACS als
 **benutzerdefiniertes Integrations-Repository** hinzu. Lade die Integration herunter und
 starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste →
-Integration hinzufügen → TASSO Tierregister**. Für eine manuelle Installation kopierst du
+Integration hinzufügen → TASSO e.V. Tierregister**. Für eine manuelle Installation kopierst du
 `custom_components/tasso_tierregister` in dein HA-Konfigurationsverzeichnis und startest HA
 neu. Die Abhängigkeit [aiotasso_tierregister](https://github.com/seb5594/aiotasso_tierregister)
 wird aus einem unveränderlichen GitHub-Commit-Archiv installiert; dafür muss GitHub während
@@ -79,7 +79,7 @@ ihre Entitäten und das leere untergeordnete Gerät entfernt.
 **Du musst `/tasso-tierregister-card.js` nicht mehr unter Dashboard-Ressourcen eintragen.**
 Nach dem Laden der Integration registriert Home Assistant die Karte automatisch als
 Frontend-Modul. Lade einen bereits geöffneten Browser-Tab nach Installation oder Update
-vollständig neu. Wähle im Dashboard **Karte hinzufügen → TASSO Tierregister** und stelle
+vollständig neu. Wähle im Dashboard **Karte hinzufügen → TASSO e.V. Tierregister** und stelle
 die Anzeige im visuellen Editor ein. Eine bisher manuell eingetragene Ressource darfst du
 entfernen. Falls sie noch vorhanden ist, bleibt ein doppeltes Laden des Skripts harmlos.
 Der automatische Modul-Link enthält die Integrationsversion, damit der Browser nach einem
@@ -151,7 +151,7 @@ lösen neue Suchdienstnummern `tasso_tierregister_new_report` mit Suchgebiets-ID
 öffentlichem Tierprofil aus. Bekannte Meldungen werden nach einem Neustart nicht erneut
 verschickt. Änderst du Suchfilter, wird eine neue Ausgangsbasis erstellt.
 
-Unter **Einstellungen → Geräte & Dienste → TASSO Tierregister → Konfigurieren** kannst du
+Unter **Einstellungen → Geräte & Dienste → TASSO e.V. Tierregister → Konfigurieren** kannst du
 einen bisherigen Dienst in `notify_service`, mehrere durch Kommas getrennte Dienste in
 `notify_services` oder eigene `notification_actions` eintragen. Zum Beispiel:
 

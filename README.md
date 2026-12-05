@@ -1,15 +1,15 @@
 <!-- header:begin (generated from project metadata) -->
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/seb5594/hass-tasso_tierregister-integration/main/custom_components/tasso_tierregister/brand/logo@2x.png" alt="TASSO Tierregister" width="327" height="160">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-tasso_tierregister-integration/main/custom_components/tasso_tierregister/brand/logo@2x.png" alt="TASSO e.V. Tierregister" width="327" height="160">
   <br>
-  TASSO Tierregister
+  TASSO e.V. Tierregister
 </h1>
 
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-tasso_tierregister-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.11.5&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases/tag/2026.12.05"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/2026.12.05/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases/tag/2026.12.05.2"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.2&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/2026.12.05.2/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-tasso_tierregister-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=2%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-tasso_tierregister-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -19,7 +19,7 @@
 </p>
 <!-- header:end -->
 
-![TASSO Tierregister logo](custom_components/tasso_tierregister/brand/logo@2x.png)
+![TASSO e.V. Tierregister logo](custom_components/tasso_tierregister/brand/logo@2x.png)
 
 Find public missing-pet notices from **TASSO e.V.** near a chosen location. This independent
 community integration is not affiliated with TASSO e.V. and does not access private owner data.
@@ -39,7 +39,7 @@ community integration is not affiliated with TASSO e.V. and does not access priv
 
 Add `https://github.com/seb5594/hass-tasso_tierregister-integration` as a
 **custom integration repository** in HACS, download it and restart Home Assistant.
-Then open **Settings → Devices & services → Add integration → TASSO Tierregister**.
+Then open **Settings → Devices & services → Add integration → TASSO e.V. Tierregister**.
 HACS default-catalog inclusion is a separate review and is not claimed here.
 
 For manual installation, copy `custom_components/tasso_tierregister` to your config directory
@@ -167,7 +167,7 @@ removes this integration's stored baseline; it does not delete Recorder history.
 **No manual Dashboard resource entry is required.** After the integration loads, Home
 Assistant registers the included card as a frontend module. Reload an already open browser
 tab after installing or upgrading. Add a card to any dashboard, search for
-**TASSO Tierregister** in the card picker and use its visual editor, or paste this YAML:
+**TASSO e.V. Tierregister** in the card picker and use its visual editor, or paste this YAML:
 
 ```yaml
 type: custom:tasso-tierregister-card
@@ -230,7 +230,7 @@ remain available independently of whether a dashboard is open. See
 
 ## Custom notification actions
 
-In **Settings → Devices & services → TASSO Tierregister → Configure**, `notify_services`
+In **Settings → Devices & services → TASSO e.V. Tierregister → Configure**, `notify_services`
 accepts multiple services such as `notify.mobile_app_phone, notify.mobile_app_tablet`.
 `notification_actions` uses Home Assistant's visual action selector on HA 2022.8 and newer.
 On HA 2021.11 through 2022.4, enter the same action list as JSON. Each action names a

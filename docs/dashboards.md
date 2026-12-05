@@ -33,7 +33,7 @@ parent device.
 
 The integration registers `/tasso-tierregister-card.js` automatically as a versioned
 frontend module when the first search area loads. Refresh an open browser tab after
-installing or upgrading, then choose **TASSO Tierregister** in the card picker. A manual
+installing or upgrading, then choose **TASSO e.V. Tierregister** in the card picker. A manual
 Dashboard resource entry is unnecessary. The card uses Home Assistant's authenticated
 connection and updates when notices refresh.
 
