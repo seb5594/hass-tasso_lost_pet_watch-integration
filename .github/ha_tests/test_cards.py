@@ -58,7 +58,8 @@ async def test_card_reports_and_selected_detail(hass, client):
     hass.data[DOMAIN] = {
         "area": SimpleNamespace(
             entry=SimpleNamespace(data={"latitude": 50.1, "longitude": 8.7}, title="Home"),
-            data=SimpleNamespace(reports=(report,)), monitor=SimpleNamespace(gateway=client)
+            data=SimpleNamespace(reports=(report,)),
+            monitor=SimpleNamespace(gateway=client),
         )
     }
     connection = Mock()
@@ -67,7 +68,11 @@ async def test_card_reports_and_selected_detail(hass, client):
     assert listing[0]["snr"] == report.snr
     assert listing[0]["reporting_links"]["hotline"].startswith("tel:")
     assert listing[0]["distance_km"] == 1.2
-    assert listing[0]["search_center"] == {"latitude": 50.1, "longitude": 8.7, "name": "Home"}
+    assert listing[0]["search_center"] == {
+        "latitude": 50.1,
+        "longitude": 8.7,
+        "name": "Home",
+    }
 
     await websocket_detail(hass, connection, {"id": 2, "snr": report.snr})
     detail = connection.send_result.call_args.args[1]

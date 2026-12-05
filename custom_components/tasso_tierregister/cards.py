@@ -83,8 +83,10 @@ def websocket_reports(hass, connection, msg):
             item = _card_report(report, coordinator)
             current = reports.get(report.snr)
             distance, current_distance = item.get("distance_km"), (current or {}).get("distance_km")
-            if current is None or current_distance is None or (
-                distance is not None and distance < current_distance
+            if (
+                current is None
+                or current_distance is None
+                or (distance is not None and distance < current_distance)
             ):
                 reports[report.snr] = item
     connection.send_result(msg["id"], list(reports.values()))
@@ -113,8 +115,6 @@ async def websocket_detail(hass, connection, msg):
             distance_km=report.distance_km,
         )
         item = _card_report(detail, coordinator)
-        connection.send_result(
-            msg["id"], item
-        )
+        connection.send_result(msg["id"], item)
         return
     connection.send_error(msg["id"], "not_found", "Notice not found")
