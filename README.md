@@ -190,17 +190,28 @@ loads it through the frontend module registry.
 | Card option | Meaning | Default |
 | --- | --- | --- |
 | `title` | Heading shown above the results | `Vermisste Tiere` |
-| `layout` | `horizontal` (side by side), `vertical` (stacked), `triangle`, or `square` | `horizontal` |
+| `layout` | `horizontal` (side by side), `vertical` (stacked), or `featured` (one featured photo above the result grid) | `horizontal` |
 | `species` | Public TASSO species labels, for example `Katze` and `Hund`; multiple values are allowed | All species |
 | `max_age_days` | Maximum days since the reported **loss date**, not the publication date; `0` disables this card filter | `0` |
 | `max_distance_km` | Maximum calculated distance from the configured search center; `0` disables this card filter | `0` |
+| `show_direction` | Show a compass direction from the search center when both TASSO coordinates are available | `true` |
+| `show_location` | Show the public loss location on each result card | `true` |
 
 The card combines reports from all configured search areas and sorts known distances from
 nearest to farthest. Reports without coordinates follow those with known distances; a
 positive distance limit hides them because their distance cannot be verified. The nearest
-matching animal is outlined. The layout changes how many photos fit beside each other,
-including a two-column square and a triangle with the first photo above the others.
+matching animal is highlighted. The **Featured + grid** layout puts the closest result in a
+larger card above the remaining results. The old `triangle` value is still accepted as an
+alias for `featured`; the redundant square choice was removed.
 The card's filters affect only its display, not which notices the integration fetches.
+
+Each result shows its public TASSO loss location and loss date when available. It also shows
+the compass direction from the selected search area's center to the published notice
+coordinates, alongside the calculated distance. The direction is omitted when either
+coordinate is unavailable. The detailed view includes the public profile fields the library
+parses: species, breed, sex, color, birth date, loss date and location, special features,
+identification hint, description, all available photos and the poster link. TASSO may publish
+only a locality instead of a street; the card does not invent or look up a more precise address.
 
 Select an animal to open its public profile. The detail view loads the available photos
 on demand and provides previous/next gallery buttons, the last public loss location,

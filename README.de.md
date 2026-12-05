@@ -103,17 +103,29 @@ max_distance_km: 25
 | Kartenoption | Wirkung | Standard |
 | --- | --- | --- |
 | `title` | Überschrift über den Treffern | `Vermisste Tiere` |
-| `layout` | `horizontal` (nebeneinander), `vertical` (untereinander), `triangle` (Dreieck) oder `square` (Viereck) | `horizontal` |
+| `layout` | `horizontal` (nebeneinander), `vertical` (untereinander) oder `featured` (Fokuskarte über dem Treffer-Raster) | `horizontal` |
 | `species` | Eine oder mehrere Tierarten mit den öffentlichen TASSO-Bezeichnungen, etwa `Katze` und `Hund` | Alle Arten |
 | `max_age_days` | Höchstens so viele Tage seit dem **Verlustdatum**, nicht seit Veröffentlichung der Anzeige; `0` bedeutet ohne Kartenfilter | `0` |
 | `max_distance_km` | Höchstens diese Entfernung vom jeweiligen Suchzentrum; `0` bedeutet ohne Kartenfilter | `0` |
+| `show_direction` | Himmelsrichtung ab Suchzentrum anzeigen, wenn TASSO Koordinaten bereitstellt | `true` |
+| `show_location` | Den öffentlichen Verlustort auf jeder Tierkarte zeigen | `true` |
 
 Die Karte bündelt Treffer aller eingerichteten Suchgebiete. Tiere mit bekannter Entfernung
 erscheinen vom nächsten bis zum weitesten; Treffer ohne Koordinaten folgen am Ende. Setzt
 du eine maximale Entfernung, verschwinden Treffer ohne Koordinaten aus dieser Karte, weil
-ihre Entfernung unbekannt ist. Das nächste passende Tier wird hervorgehoben. Die Anordnung
-bestimmt, wie die Bilder nebeneinander oder untereinander Platz finden. Die Kartenfilter
+ihre Entfernung unbekannt ist. Das nächste passende Tier wird hervorgehoben. **Fokuskarte + Raster**
+zeigt den nächsten Treffer größer über den übrigen Karten. Das frühere `triangle` bleibt als
+YAML-Alias für `featured` gültig; die überflüssige Auswahl `square` wurde entfernt. Die Kartenfilter
 ändern nur die Ansicht, nicht die Abfrage bei TASSO.
+
+Auf jeder Trefferkarte stehen der öffentliche Verlustort und das Verlustdatum, falls TASSO
+sie meldet. Bei echten Koordinaten zeigt die Karte außerdem die Himmelsrichtung vom jeweiligen
+Suchzentrum zusammen mit der berechneten Entfernung. Ohne Koordinaten wird keine Richtung
+angezeigt. Der Steckbrief verwendet die von der Bibliothek aus dem öffentlichen TASSO-Profil
+geparsten Angaben: Tierart, Rasse, Geschlecht, Farbe, Geburtsdatum, Verlustdatum und -ort,
+besondere Kennzeichen, Kennzeichnungshinweis, Beschreibung, verfügbare Fotos und Plakatlink.
+TASSO veröffentlicht möglicherweise nur einen Ort statt einer Straße; die Karte erfindet
+keine genauere Adresse und fragt sie nicht extern ab.
 
 Ein Klick auf ein Tier öffnet den öffentlichen Steckbrief. Die Detailansicht lädt weitere
 Fotos erst bei Bedarf; mit den Pfeiltasten blätterst du durch die Galerie. Angezeigt werden

@@ -5,6 +5,7 @@ import importlib
 import logging
 from dataclasses import replace
 from pathlib import Path
+from typing import Any
 
 import voluptuous as vol
 from aiotasso_tierregister import TassoError, get_reporting_links
@@ -17,6 +18,22 @@ from .const import DOMAIN
 
 CARD_PATH = "/tasso-tierregister-card.js"
 _LOGGER = logging.getLogger(__name__)
+
+
+def _card_report(report, coordinator):
+    """Add the search center needed to describe a notice's direction."""
+    item = report.to_dict()
+    entry = getattr(coordinator, "entry", None)
+    latitude = entry.data.get("latitude") if entry is not None else None
+    longitude = entry.data.get("longitude") if entry is not None else None
+    if latitude is not None and longitude is not None:
+        item["search_center"] = {
+            "latitude": latitude,
+            "longitude": longitude,
+            "name": getattr(entry, "title", ""),
+        }
+    item["reporting_links"] = get_reporting_links(report.snr)
+    return item
 
 
 async def async_register_card(hass):
@@ -59,14 +76,20 @@ async def async_register_card(hass):
 @callback
 def websocket_reports(hass, connection, msg):
     """Return current full public reports from all configured search areas."""
-    reports = {}
+    reports: dict[str, dict[str, Any]] = {}
     for coordinator in hass.data.get(DOMAIN, {}).values():
         if coordinator.data is None:
             continue
         for report in coordinator.data.reports:
-            item = report.to_dict()
-            item["reporting_links"] = get_reporting_links(report.snr)
-            reports[report.snr] = item
+            item = _card_report(report, coordinator)
+            current = reports.get(report.snr)
+            distance, current_distance = item.get("distance_km"), (current or {}).get("distance_km")
+            if (
+                current is None
+                or current_distance is None
+                or (distance is not None and distance < current_distance)
+            ):
+                reports[report.snr] = item
     connection.send_result(msg["id"], list(reports.values()))
 
 
@@ -92,8 +115,7 @@ async def websocket_detail(hass, connection, msg):
             longitude=report.longitude,
             distance_km=report.distance_km,
         )
-        connection.send_result(
-            msg["id"], {**detail.to_dict(), "reporting_links": get_reporting_links(report.snr)}
-        )
+        item = _card_report(detail, coordinator)
+        connection.send_result(msg["id"], item)
         return
     connection.send_error(msg["id"], "not_found", "Notice not found")

@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2026.12.05
+
+- Refresh the Lovelace card and visual editor with responsive, theme-aware styling, concise field guidance and explicit defaults.
+- Show public loss locations, loss dates and calculated compass directions beside each pet. Direction is derived from TASSO's published coordinates and the matching configured search center.
+- Rename the former triangle layout to "Featured + grid" / "Fokuskarte + Raster", remove the redundant square choice and retain legacy `triangle` YAML support.
+- Expose the search-center coordinates only on the authenticated frontend report response to calculate direction consistently with distance.
+
 ## 2026.12.04.2
 
 - Zone choices now show their configured address or a cached, rate-limited reverse-geocoded street, postcode and locality when available. Invalid coordinates and lookup failures keep the setup form usable.
