@@ -8,8 +8,8 @@
 <p align="center">
   <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-tasso_tierregister-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.11.5&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases/tag/2026.12.05.1"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.1&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/2026.12.05.1/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases/tag/2026.12.05.3"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.05.3&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_tierregister-integration/2026.12.05.3/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-tasso_tierregister-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=2%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
   <a href="https://github.com/seb5594/hass-tasso_tierregister-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-tasso_tierregister-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
@@ -171,11 +171,11 @@ tab after installing or upgrading. Add a card to any dashboard, search for
 
 ```yaml
 type: custom:tasso-tierregister-card
-title: Missing pets near me
 layout: horizontal
 species:
-  - Katze
-  - Hund
+  - cats
+  - dogs
+sort_by: distance
 max_age_days: 30
 max_distance_km: 25
 ```
@@ -189,16 +189,18 @@ loads it through the frontend module registry.
 
 | Card option | Meaning | Default |
 | --- | --- | --- |
-| `title` | Heading shown above the results | `Vermisste Tiere` |
+| `title` | Optional heading above the results. Blank uses `TASSO e.V. • Missing pets`; exactly one selected species changes this to `TASSO e.V. • Missing cats`, `TASSO e.V. • Missing dogs` or `TASSO e.V. • Other missing pets`. | Automatic |
 | `layout` | `horizontal` (side by side), `vertical` (stacked), or `featured` (one featured photo above the result grid) | `horizontal` |
-| `species` | Public species labels from TASSO e.V., for example `Katze` and `Hund`; multiple values are allowed | All species |
+| `species` | Select `cats`, `dogs` and/or `other`; the visual editor offers Cats, Dogs and Other. Existing public labels such as `Katze` and `Hund` remain supported. | All species |
+| `sort_by` | `distance` (nearest first) or `loss_date` (newest loss date first) | `distance` |
 | `max_age_days` | Maximum days since the reported **loss date**, not the publication date; `0` disables this card filter | `0` |
 | `max_distance_km` | Maximum calculated distance from the configured search center; `0` disables this card filter | `0` |
 | `show_direction` | Show a compass direction from the search center when TASSO e.V. provides coordinates | `true` |
 | `show_location` | Show the public loss location on each result card | `true` |
 
-The card combines reports from all configured search areas and sorts known distances from
-nearest to farthest. Reports without coordinates follow those with known distances; a
+The card combines reports from all configured search areas and sorts by distance by default.
+Choose `loss_date` to put the newest loss date first; ties and notices without a loss date are
+ordered by distance. Reports without coordinates follow those with known distances; a
 positive distance limit hides them because their distance cannot be verified. The nearest
 matching animal is highlighted. The **Featured + grid** layout puts the closest result in a
 larger card above the remaining results. The old `triangle` value is still accepted as an
@@ -213,12 +215,14 @@ parses: species, breed, sex, color, birth date, loss date and location, special 
 identification hint, description, all available photos and the poster link. TASSO e.V. may publish
 only a locality instead of a street; the card does not invent or look up a more precise address.
 
-Select an animal to open its public profile. The detail view loads the available photos
-on demand and provides previous/next gallery buttons, the last public loss location,
-description, markings, official notice and the hotline of TASSO e.V. **Report a found animal**
-opens the official reporting page of TASSO e.V.; the notice button opens the original notice.
-The `tel:` button calls the hotline on devices that support phone links. There is no
-documented app-specific deep link, and this integration never sends a sighting itself.
+Click a pet photo or name to open its official TASSO e.V. missing notice. The operating system
+may hand that HTTPS link to MeinTASSO when the app is installed and configured to handle it;
+otherwise it opens in the browser. No app-specific deep link for individual notices is
+documented. Use the separate **View profile** button to open the card's detailed view, which
+loads the available photos on demand and provides previous/next gallery buttons, the last public
+loss location, description, markings, official notice and hotline. **Report a found animal**
+opens the official reporting page of TASSO e.V. The `tel:` button calls the hotline on devices
+that support phone links. This integration never submits a sighting itself.
 TASSO e.V. may publish only a locality rather than a street address or named contact person;
 the card displays the information available in the public notice.
 
