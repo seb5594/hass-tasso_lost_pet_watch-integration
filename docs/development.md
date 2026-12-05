@@ -12,7 +12,7 @@ The engine installs the manifest's exact requirement. `UV_FIND_LINKS` supplies t
 local wheel during development, without altering production requirements or bypassing dependency
 resolution. After publishing, omit it. For a specific version use the engine's frozen target
 or one of its curated release numbers. Tests use offline gateway doubles and genuine HA;
-they never query live TASSO pages. Pure baseline tests also run inside that harness.
+they never query live TASSO e.V. pages. Pure baseline tests also run inside that harness.
 
 `ruff check custom_components .github/ha_tests` and `ruff format --check` enforce formatting.
 Run mypy in the 2024.6.4 HA environment. The additional quality workflow reuses the engine to

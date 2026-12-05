@@ -4,7 +4,7 @@
     "step": {
       "user": {
         "title": "Suchgebiet",
-        "description": "Durchsucht öffentliche TASSO-Suchmeldungen standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
+        "description": "Durchsucht öffentliche Suchmeldungen des TASSO e.V. standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
         "data": {
           "zone_entity_id": "Suchzone",
           "radius_km": "Umkreis (km, in 5er-Schritten)"
@@ -27,7 +27,7 @@
     "step": {
       "init": {
         "title": "Suchgebiet",
-        "description": "Durchsucht öffentliche TASSO-Suchmeldungen standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
+        "description": "Durchsucht öffentliche Suchmeldungen des TASSO e.V. standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
         "data": {
           "latitude": "Breitengrad",
           "longitude": "Längengrad",
@@ -76,7 +76,7 @@
         },
         "kind": {
           "name": "Kennzeichnungstyp",
-          "description": "transponder für Chipnummern oder tkn für TASSO-Kenn-Nummern."
+          "description": "transponder für Chipnummern oder tkn für Kenn-Nummern des TASSO e.V."
         }
       }
     },

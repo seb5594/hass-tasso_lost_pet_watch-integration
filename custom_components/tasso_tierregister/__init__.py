@@ -1,4 +1,4 @@
-"""Compose the TASSO integration using HA's shared HTTP session."""
+"""Compose the integration for TASSO e.V. using HA's shared HTTP session."""
 
 from aiotasso_tierregister import TassoClient
 from homeassistant.helpers.aiohttp_client import async_get_clientsession

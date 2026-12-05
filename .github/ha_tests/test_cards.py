@@ -93,7 +93,7 @@ async def test_card_detail_handles_provider_failure(hass, client):
     client.get_report.side_effect = TassoConnectionError("offline")
     connection = Mock()
     await websocket_detail(hass, connection, {"id": 4, "snr": report.snr})
-    connection.send_error.assert_called_with(4, "unavailable", "TASSO details are unavailable")
+    connection.send_error.assert_called_with(4, "unavailable", "TASSO e.V. details are unavailable")
 
 
 @pytest.mark.parametrize(
@@ -142,5 +142,5 @@ async def test_multiple_notify_services_and_script_action(hass, client):
         ("notify", "tablet"),
         ("script", "turn_on"),
     ]
-    assert calls[-1][2]["variables"]["title"].startswith("TASSO:")
-    assert "TASSO hotline" in calls[-1][2]["variables"]["message"]
+    assert calls[-1][2]["variables"]["title"].startswith("TASSO e.V.:")
+    assert "TASSO e.V. hotline" in calls[-1][2]["variables"]["message"]
