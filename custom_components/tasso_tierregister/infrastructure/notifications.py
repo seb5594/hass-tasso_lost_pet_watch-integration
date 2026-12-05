@@ -105,4 +105,6 @@ async def notify(
         try:
             await hass.services.async_call(domain, service, data, blocking=True)
         except (HomeAssistantError, ValueError):
-            _LOGGER.warning("Could not deliver a TASSO e.V. notification via %s.%s", domain, service)
+            _LOGGER.warning(
+                "Could not deliver a TASSO e.V. notification via %s.%s", domain, service
+            )
