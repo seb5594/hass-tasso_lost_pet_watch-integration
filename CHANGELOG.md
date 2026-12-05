@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 2026.12.05.2
+
+- Rename the Home Assistant and HACS integration display name to **TASSO e.V. Tierregister** in the manifest, translations, card picker and guides.
+
 ## 2026.12.05.1
 
 - Use the full organization name, TASSO e.V., consistently in public-facing card actions, notifications, search-area titles, setup text and documentation.
