@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2026.12.05.3
+
+- Replace the free-text species filter in the card editor with multi-select options for cats, dogs and other animals.
+- Add distance and newest-loss-date sort orders, and generate a species-aware heading when the title is blank.
+- Open the official TASSO e.V. notice when a pet photo or name is clicked; keep the in-card profile and photo gallery on a separate button.
+
 ## 2026.12.05.2
 
 - Rename the Home Assistant and HACS integration display name to **TASSO e.V. Tierregister** in the manifest, translations, card picker and guides.

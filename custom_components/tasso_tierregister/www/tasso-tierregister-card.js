@@ -42,17 +42,72 @@ function displayDate(value, language) {
   return Number.isNaN(date.getTime()) ? String(value) : new Intl.DateTimeFormat(language, { dateStyle: "medium" }).format(date);
 }
 
+function normalizedSpecies(value) {
+  const species = String(value || "").trim();
+  const key = species.toLocaleLowerCase();
+  if (["cat", "cats", "katze", "katzen"].includes(key)) return "cats";
+  if (["dog", "dogs", "hund", "hunde"].includes(key)) return "dogs";
+  if (["other", "others", "andere", "sonstige", "sonstiges"].includes(key)) return "other";
+  return species;
+}
+
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, character => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", "\"": "&quot;", "'": "&#39;" })[character]);
+}
+
+function speciesCategory(value) {
+  const species = String(value || "").trim().toLocaleLowerCase();
+  if (["cat", "cats", "katze", "katzen"].includes(species) || species.includes("katze")) return "cats";
+  if (["dog", "dogs", "hund", "hunde"].includes(species) || species.includes("hund")) return "dogs";
+  return "other";
+}
+
+function speciesMatches(petSpecies, selected) {
+  if (!selected.length) return true;
+  const label = String(petSpecies || "").trim().toLocaleLowerCase();
+  const category = speciesCategory(label);
+  return selected.some(value => {
+    if (["cats", "dogs", "other"].includes(value)) return value === category;
+    return value.toLocaleLowerCase() === label;
+  });
+}
+
+function automaticTitle(config, language) {
+  const selected = config.species || [];
+  if (language === "de") {
+    const subjects = { cats: "Vermisste Katzen", dogs: "Vermisste Hunde", other: "Vermisste Sonstige" };
+    const subject = selected.length === 1 && subjects[selected[0]] ? subjects[selected[0]] : "Vermisste Tiere";
+    return `TASSO e.V. • ${subject}`;
+  }
+  const subjects = { cats: "Missing cats", dogs: "Missing dogs", other: "Other missing pets" };
+  const subject = selected.length === 1 && subjects[selected[0]] ? subjects[selected[0]] : "Missing pets";
+  return `TASSO e.V. • ${subject}`;
+}
+
+function distanceCompare(a, b) {
+  const parsedA = Number(a.distance_km);
+  const parsedB = Number(b.distance_km);
+  const distanceA = a.distance_km == null || !Number.isFinite(parsedA) ? Infinity : parsedA;
+  const distanceB = b.distance_km == null || !Number.isFinite(parsedB) ? Infinity : parsedB;
+  return distanceA - distanceB;
+}
+
 class TassoTierregisterCard extends HTMLElement {
   setConfig(config) {
+    config = config || {};
     const layout = config.layout === "triangle" ? "featured" : config.layout;
     this.config = {
-      title: "Vermisste Tiere", layout: "horizontal", species: [],
+      title: "", layout: "horizontal", species: [], sort_by: "distance",
       max_age_days: 0, max_distance_km: 0, show_direction: true, show_location: true,
       ...config, layout: LAYOUTS.includes(layout) ? layout : "horizontal",
     };
     if (!Array.isArray(this.config.species)) {
       this.config.species = String(this.config.species || "").split(",").map(x => x.trim()).filter(Boolean);
     }
+    this.config.species = [...new Set(this.config.species.map(normalizedSpecies))];
+    if (typeof this.config.title !== "string") this.config.title = "";
+    if (!this.config.title?.trim() || ["Vermisste Tiere", "Missing pets"].includes(this.config.title.trim())) this.config.title = "";
+    if (!['distance', 'loss_date'].includes(this.config.sort_by)) this.config.sort_by = "distance";
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `<style>
       :host { display:block; font-family:var(--primary-font-family, sans-serif); color:var(--primary-text-color); }
@@ -65,12 +120,18 @@ class TassoTierregisterCard extends HTMLElement {
       .featured .pet:first-child { grid-column:1/-1; width:min(100%,420px); justify-self:center; }
       .pet { display:flex; flex-direction:column; min-width:0; border:1px solid var(--divider-color,#0001); border-radius:18px;
         padding:0; text-align:left; overflow:hidden; background:var(--secondary-background-color); color:inherit;
-        cursor:pointer; box-shadow:0 3px 12px #0002; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
-      .pet:hover, .pet:focus-visible { transform:translateY(-2px); box-shadow:0 8px 22px #0003; border-color:var(--primary-color); outline:none; }
+        box-shadow:0 3px 12px #0002; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
+      .pet:hover, .pet:focus-within { transform:translateY(-2px); box-shadow:0 8px 22px #0003; border-color:var(--primary-color); }
       .pet:first-child { border-color:var(--primary-color); box-shadow:0 0 0 1px var(--primary-color),0 5px 16px #0002; }
+      .pet-link { display:flex; flex-direction:column; min-width:0; color:inherit; text-decoration:none; cursor:pointer; }
+      .pet-link:focus-visible { outline:3px solid var(--primary-color); outline-offset:-3px; }
       .photo { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--primary-background-color); }
       .photo-placeholder { display:grid; place-items:center; aspect-ratio:4/3; color:var(--secondary-text-color); font-size:2.5rem; }
       .caption { display:grid; gap:7px; padding:12px 13px 14px; }
+      .pet-actions { display:flex; justify-content:flex-end; padding:0 10px 10px; }
+      .details-button { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 10px; border:0; border-radius:10px;
+        background:var(--primary-background-color); color:var(--primary-color); font:inherit; font-size:.82rem; cursor:pointer; }
+      .details-button:hover, .details-button:focus-visible { outline:2px solid var(--primary-color); outline-offset:1px; }
       .pet-title { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
       .pet-title strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
       .species { color:var(--secondary-text-color); font-size:.82rem; flex:none; }
@@ -130,15 +191,24 @@ class TassoTierregisterCard extends HTMLElement {
   getCardSize() { return Math.max(3, Math.ceil((this.reports?.length || 0) / 2) * 2); }
 
   filtered() {
-    const species = this.config.species.map(x => x.toLocaleLowerCase());
+    const species = this.config.species;
     const limit = Number(this.config.max_distance_km) || 0;
     const age = Number(this.config.max_age_days) || 0;
     const today = Date.now();
-    return (this.reports || []).filter(pet =>
-      (!species.length || species.includes(String(pet.species || "").toLocaleLowerCase())) &&
+    const pets = (this.reports || []).filter(pet =>
+      speciesMatches(pet.species, species) &&
       (!limit || (pet.distance_km != null && Number(pet.distance_km) <= limit)) &&
       (!age || (pet.loss_date && (today - new Date(pet.loss_date).getTime()) / 86400000 <= age))
-    ).sort((a, b) => (a.distance_km ?? Infinity) - (b.distance_km ?? Infinity));
+    );
+    return pets.sort((a, b) => {
+      if (this.config.sort_by === "loss_date") {
+        const dateA = a.loss_date ? Date.parse(a.loss_date) : NaN;
+        const dateB = b.loss_date ? Date.parse(b.loss_date) : NaN;
+        if (Number.isFinite(dateA) && Number.isFinite(dateB) && dateA !== dateB) return dateB - dateA;
+        if (Number.isFinite(dateA) !== Number.isFinite(dateB)) return Number.isFinite(dateA) ? -1 : 1;
+      }
+      return distanceCompare(a, b);
+    });
   }
 
   distanceLabel(pet, language) {
@@ -153,13 +223,15 @@ class TassoTierregisterCard extends HTMLElement {
     const text = language === "de" ? {
       new: "Neu vermisst", noPlace: "Verlustort nicht angegeben", loading: "Suchmeldungen werden geladen …",
       empty: "Keine passenden Suchmeldungen.", unknown: "Tier", direction: "Richtung vom Suchgebiet",
+      details: "Steckbrief ansehen", openNotice: "Offizielle TASSO-Suchmeldung öffnen",
       close: "Schließen", report: "Tier bei TASSO e.V. melden", notice: "Offizielle Suchmeldung", hotline: "TASSO e.V. anrufen · +49 6190 937300",
     } : {
       new: "New missing notice", noPlace: "Loss location not provided", loading: "Loading missing notices …",
       empty: "No matching notices.", unknown: "Pet", direction: "Direction from search area",
+      details: "View profile", openNotice: "Open the official TASSO missing-pet notice",
       close: "Close", report: "Report a found animal to TASSO e.V.", notice: "Official missing notice", hotline: "Call TASSO e.V. · +49 6190 937300",
     };
-    root.querySelector(".title").textContent = this.config.title;
+    root.querySelector(".title").textContent = this.config.title.trim() || automaticTitle(this.config, language);
     const banner = root.querySelector(".new");
     banner.hidden = !this.newReport;
     if (this.newReport) {
@@ -186,18 +258,20 @@ class TassoTierregisterCard extends HTMLElement {
       grid.append(empty);
     }
     for (const pet of pets) {
-      const button = document.createElement("button"); button.className = "pet";
-      button.type = "button";
-      button.setAttribute("aria-label", `${pet.name || pet.species || text.unknown}, ${this.distanceLabel(pet, language)}`);
+      const card = document.createElement("article"); card.className = "pet";
+      const link = document.createElement("a"); link.className = "pet-link";
+      link.href = pet.detail_url || `https://www.tasso.net/Tierregister/Suchmeldungen?snr=${encodeURIComponent(pet.snr)}`;
+      link.target = "_blank"; link.rel = "noopener noreferrer";
+      link.setAttribute("aria-label", `${pet.name || pet.species || text.unknown}, ${text.openNotice}`);
       if (pet.primary_image_url || pet.image_urls?.[0]) {
         const image = document.createElement("img");
         image.className = "photo";
         image.src = pet.primary_image_url || pet.image_urls[0];
         image.alt = pet.name || text.unknown; image.loading = "lazy";
-        button.append(image);
+        link.append(image);
       } else {
         const placeholder = document.createElement("span"); placeholder.className = "photo-placeholder";
-        placeholder.textContent = "🐾"; placeholder.setAttribute("aria-hidden", "true"); button.append(placeholder);
+        placeholder.textContent = "🐾"; placeholder.setAttribute("aria-hidden", "true"); link.append(placeholder);
       }
       const caption = document.createElement("div"); caption.className = "caption";
       const heading = document.createElement("div"); heading.className = "pet-title";
@@ -215,9 +289,15 @@ class TassoTierregisterCard extends HTMLElement {
         facts.textContent = `${language === "de" ? "Vermisst seit" : "Missing since"} ${displayDate(pet.loss_date, language)}`;
         caption.append(facts);
       }
-      button.append(caption);
-      button.onclick = () => this.openDetail(pet);
-      grid.append(button);
+      link.append(caption);
+      const cardActions = document.createElement("div"); cardActions.className = "pet-actions";
+      const detailsButton = document.createElement("button"); detailsButton.className = "details-button";
+      detailsButton.type = "button"; detailsButton.textContent = `ⓘ ${text.details}`;
+      detailsButton.setAttribute("aria-label", `${text.details}: ${pet.name || text.unknown}`);
+      detailsButton.onclick = () => this.openDetail(pet);
+      cardActions.append(detailsButton);
+      card.append(link, cardActions);
+      grid.append(card);
     }
   }
 
@@ -289,13 +369,19 @@ if (!window.customCards.some(card => card.type === "tasso-tierregister-card")) {
 
 class TassoTierregisterCardEditor extends HTMLElement {
   setConfig(config) {
+    config = config || {};
+    this._speciesOpen = this._speciesOpen ?? false;
     const current = config.layout === "triangle" ? "featured" : config.layout;
     this.config = {
-      title: "Vermisste Tiere", layout: "horizontal", species: [], max_age_days: 0, max_distance_km: 0,
+      title: "", layout: "horizontal", species: [], sort_by: "distance", max_age_days: 0, max_distance_km: 0,
       show_direction: true, show_location: true, ...config,
       layout: LAYOUTS.includes(current) ? current : "horizontal",
     };
     if (!Array.isArray(this.config.species)) this.config.species = String(this.config.species || "").split(",").map(x => x.trim()).filter(Boolean);
+    this.config.species = [...new Set(this.config.species.map(normalizedSpecies))];
+    if (typeof this.config.title !== "string") this.config.title = "";
+    if (["Vermisste Tiere", "Missing pets"].includes(this.config.title?.trim())) this.config.title = "";
+    if (!["distance", "loss_date"].includes(this.config.sort_by)) this.config.sort_by = "distance";
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this.render();
   }
@@ -305,23 +391,33 @@ class TassoTierregisterCardEditor extends HTMLElement {
     const de = language === "de";
     const t = de ? {
       title: "Kartenansicht anpassen", intro: "Stelle ein, welche Suchmeldungen du auf einen Blick sehen möchtest.",
-      appearance: "Darstellung", filters: "Treffer filtern", titleLabel: "Überschrift", species: "Tierarten",
-      speciesHelp: "Mehrere Tierart-Bezeichnungen von TASSO e.V. mit Komma trennen, zum Beispiel Katze, Hund.",
+      appearance: "Darstellung", filters: "Treffer filtern", titleLabel: "Überschrift", titleHelp: "Leer lassen für eine passende Überschrift, zum Beispiel „Vermisste Katzen“.", species: "Tierarten",
+      speciesAll: "Alle Tierarten", speciesHelp: "Wähle eine oder mehrere Tierarten aus.", cats: "Katzen", dogs: "Hunde", other: "Andere",
       age: "Maximales Alter der Verlustmeldung", ageHelp: "Tage seit dem Verlustdatum. 0 zeigt alle Meldungen.",
       distance: "Maximale Entfernung", distanceHelp: "Kilometer vom jeweiligen Suchgebiet. 0 zeigt alle Entfernungen.",
+      sort: "Sortierung", sortDistance: "Reichweite / Distanz (nächste zuerst)", sortDate: "Vermisstendatum (neueste zuerst)",
       layout: "Anordnung", horizontal: "Nebeneinander", vertical: "Untereinander", featured: "Fokuskarte + Raster",
       extra: "Zusatzinfos", direction: "Himmelsrichtung ab Suchgebiet anzeigen", location: "Öffentlichen Verlustort anzeigen",
       preview: "Die nächstgelegene Meldung wird hervorgehoben. Entfernung und Richtung erscheinen, wenn TASSO e.V. Koordinaten bereitstellt.",
     } : {
       title: "Customize card", intro: "Choose which missing notices you want to see at a glance.",
-      appearance: "Display", filters: "Filter results", titleLabel: "Heading", species: "Species",
-      speciesHelp: "Separate animal labels published by TASSO e.V. with commas, for example Cat, Dog.",
+      appearance: "Display", filters: "Filter results", titleLabel: "Heading", titleHelp: "Leave blank to use a matching heading, such as “Missing cats”.", species: "Species",
+      speciesAll: "All species", speciesHelp: "Choose one or more animal types.", cats: "Cats", dogs: "Dogs", other: "Other",
       age: "Maximum age of loss notice", ageHelp: "Days since the loss date. 0 shows all notices.",
       distance: "Maximum distance", distanceHelp: "Kilometres from each search area. 0 shows all distances.",
+      sort: "Sort by", sortDistance: "Distance (nearest first)", sortDate: "Loss date (newest first)",
       layout: "Arrangement", horizontal: "Side by side", vertical: "Stacked", featured: "Featured + grid",
       extra: "Extra details", direction: "Show compass direction from search area", location: "Show public loss location",
       preview: "The nearest notice is highlighted. Distance and direction appear when TASSO e.V. provides coordinates.",
     };
+    const categoryLabels = { cats: t.cats, dogs: t.dogs, other: t.other };
+    const selectedSpecies = this.config.species;
+    const legacySpecies = selectedSpecies.filter(value => !categoryLabels[value]);
+    const speciesOptions = ["cats", "dogs", "other", ...legacySpecies].map(value => {
+      const label = categoryLabels[value] || value;
+      const checked = selectedSpecies.includes(value) ? " checked" : "";
+      return `<label class="species-choice"><input type="checkbox" name="species-option" value="${escapeHtml(value)}"${checked}><span>${escapeHtml(label)}</span></label>`;
+    }).join("");
     this.shadowRoot.innerHTML = `<style>
       :host { display:block; color:var(--primary-text-color); font-family:var(--primary-font-family,sans-serif); }
       ha-card { padding:clamp(16px,3vw,24px); }
@@ -338,6 +434,18 @@ class TassoTierregisterCardEditor extends HTMLElement {
       input, select { box-sizing:border-box; width:100%; min-height:46px; padding:10px 12px; border:1px solid var(--input-idle-line-color,var(--divider-color,#8886));
         border-radius:12px; background:var(--input-fill-color,var(--secondary-background-color)); color:var(--primary-text-color); font:inherit; }
       input:focus, select:focus { outline:2px solid var(--primary-color); outline-offset:1px; border-color:transparent; }
+      .species-picker { position:relative; }
+      .species-trigger { display:flex; align-items:center; justify-content:space-between; gap:12px; width:100%; min-height:46px; padding:10px 12px;
+        border:1px solid var(--input-idle-line-color,var(--divider-color,#8886)); border-radius:12px; background:var(--input-fill-color,var(--secondary-background-color));
+        color:var(--primary-text-color); font:inherit; text-align:left; cursor:pointer; }
+      .species-trigger:focus-visible { outline:2px solid var(--primary-color); outline-offset:1px; }
+      .species-options { position:absolute; z-index:2; top:calc(100% + 6px); left:0; right:0; display:grid; gap:4px; padding:8px;
+        border:1px solid var(--divider-color,#8886); border-radius:12px; background:var(--card-background-color,var(--primary-background-color)); box-shadow:0 8px 24px #0004; }
+      .species-options[hidden] { display:none; }
+      .species-choice { display:flex; align-items:center; gap:10px; min-height:42px; padding:0 9px; border-radius:8px; cursor:pointer; }
+      .species-choice:hover { background:var(--secondary-background-color); }
+      .species-choice input { width:18px; min-height:18px; height:18px; accent-color:var(--primary-color); }
+      .help { margin:0; }
       .toggle-list { display:grid; gap:12px; }
       .toggle { display:flex; align-items:center; gap:11px; font-weight:400; cursor:pointer; }
       .toggle input { width:20px; min-height:20px; height:20px; accent-color:var(--primary-color); }
@@ -346,13 +454,17 @@ class TassoTierregisterCardEditor extends HTMLElement {
     </style><ha-card>
       <header><span class="icon" aria-hidden="true">🐾</span><div><h2>${t.title}</h2><p>${t.intro}</p></div></header>
       <section><h3>${t.appearance}</h3><div class="field-grid">
-        <div class="field full"><label for="title">${t.titleLabel}</label><input id="title" name="title" type="text" maxlength="80"></div>
+        <div class="field full"><label for="title">${t.titleLabel}</label><input id="title" name="title" type="text" maxlength="80"><p class="help">${t.titleHelp}</p></div>
         <div class="field full"><label for="layout">${t.layout}</label><select id="layout" name="layout">
           <option value="horizontal">${t.horizontal}</option><option value="vertical">${t.vertical}</option><option value="featured">${t.featured}</option>
         </select></div>
       </div></section>
       <section><h3>${t.filters}</h3><div class="field-grid">
-        <div class="field full"><label for="species">${t.species}</label><input id="species" name="species" type="text" placeholder="${de ? "Katze, Hund" : "Cat, Dog"}"><p class="help">${t.speciesHelp}</p></div>
+        <div class="field full"><label id="species-label">${t.species}</label><div class="species-picker">
+          <button class="species-trigger" type="button" aria-haspopup="listbox" aria-expanded="${this._speciesOpen}" aria-controls="species-options"><span class="species-summary"></span><span aria-hidden="true">▾</span></button>
+          <div class="species-options" id="species-options" role="group" aria-labelledby="species-label" ${this._speciesOpen ? "" : "hidden"}>${speciesOptions}</div>
+        </div><p class="help">${t.speciesHelp}</p></div>
+        <div class="field"><label for="sort_by">${t.sort}</label><select id="sort_by" name="sort_by"><option value="distance">${t.sortDistance}</option><option value="loss_date">${t.sortDate}</option></select></div>
         <div class="field"><label for="max_age_days">${t.age}</label><input id="max_age_days" name="max_age_days" type="number" min="0" step="1"><p class="help">${t.ageHelp}</p></div>
         <div class="field"><label for="max_distance_km">${t.distance}</label><input id="max_distance_km" name="max_distance_km" type="number" min="0" step="1"><p class="help">${t.distanceHelp}</p></div>
       </div></section>
@@ -363,16 +475,34 @@ class TassoTierregisterCardEditor extends HTMLElement {
     </ha-card>`;
     const root = this.shadowRoot;
     root.querySelector('[name="title"]').value = this.config.title || "";
-    root.querySelector('[name="species"]').value = this.config.species.join(", ");
+    const speciesTrigger = root.querySelector(".species-trigger");
+    const speciesOptionsElement = root.querySelector(".species-options");
+    const updateSpeciesSummary = () => {
+      const selected = this.config.species;
+      speciesTrigger.querySelector(".species-summary").textContent = selected.length
+        ? selected.map(value => categoryLabels[value] || value).join(", ")
+        : t.speciesAll;
+    };
+    updateSpeciesSummary();
     root.querySelector('[name="max_age_days"]').value = Number(this.config.max_age_days) || 0;
     root.querySelector('[name="max_distance_km"]').value = Number(this.config.max_distance_km) || 0;
     root.querySelector('[name="layout"]').value = this.config.layout;
+    root.querySelector('[name="sort_by"]').value = this.config.sort_by;
     root.querySelector('[name="show_direction"]').checked = this.config.show_direction !== false;
     root.querySelector('[name="show_location"]').checked = this.config.show_location !== false;
-    root.querySelectorAll("input,select").forEach(input => {
+    speciesTrigger.addEventListener("click", () => {
+      this._speciesOpen = !this._speciesOpen;
+      speciesTrigger.setAttribute("aria-expanded", String(this._speciesOpen));
+      speciesOptionsElement.hidden = !this._speciesOpen;
+    });
+    root.querySelectorAll('[name="species-option"]').forEach(input => input.addEventListener("change", () => {
+      this.config = { ...this.config, species: [...new Set([...root.querySelectorAll('[name="species-option"]:checked')].map(option => normalizedSpecies(option.value)))] };
+      updateSpeciesSummary();
+      this.dispatchEvent(new CustomEvent("config-changed", { detail: { config: this.config }, bubbles: true, composed: true }));
+    }));
+    root.querySelectorAll('input:not([name="species-option"]),select').forEach(input => {
       input.addEventListener("change", () => {
-        const value = input.name === "species" ? input.value.split(",").map(x => x.trim()).filter(Boolean)
-          : input.type === "checkbox" ? input.checked
+        const value = input.type === "checkbox" ? input.checked
           : input.type === "number" ? Math.max(0, Number(input.value) || 0)
           : input.value;
         this.config = { ...this.config, [input.name]: value };
@@ -385,4 +515,4 @@ class TassoTierregisterCardEditor extends HTMLElement {
 if (!customElements.get("tasso-tierregister-card-editor")) customElements.define("tasso-tierregister-card-editor", TassoTierregisterCardEditor);
 const registeredCard = customElements.get("tasso-tierregister-card");
 registeredCard.getConfigElement = () => document.createElement("tasso-tierregister-card-editor");
-registeredCard.getStubConfig = () => ({ title: "Vermisste Tiere", layout: "horizontal", species: [], max_age_days: 0, max_distance_km: 0 });
+registeredCard.getStubConfig = () => ({ title: "", layout: "horizontal", species: [], sort_by: "distance", max_age_days: 0, max_distance_km: 0 });

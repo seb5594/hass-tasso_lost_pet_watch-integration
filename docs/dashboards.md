@@ -39,11 +39,11 @@ connection and updates when notices refresh.
 
 ```yaml
 type: custom:tasso-tierregister-card
-title: Missing pets near me
 layout: featured # horizontal, vertical, featured
 species:
-  - Katze
-  - Hund
+  - cats
+  - dogs
+sort_by: distance # or loss_date
 max_age_days: 30
 max_distance_km: 25
 ```
@@ -52,8 +52,13 @@ The first card is the nearest notice with a known distance. The `featured` layou
 nearest result a larger image above the result grid. Existing `triangle` values continue to
 work as an alias; `square` is no longer offered because it duplicates the side-by-side layout.
 Regional notices with unknown
-distance follow. Select an image to load the full public profile and photo gallery. The
-reporting button opens the official found-animal page of TASSO e.V., and the hotline button calls
+distance follow. Choose `sort_by: loss_date` to show the newest loss dates first; notices with
+equal or unknown dates then follow the distance order. Click a photo or pet name to open its
+official TASSO e.V. missing notice. The operating system may open MeinTASSO for that HTTPS link
+when its app-link handling is enabled; otherwise the notice opens in a browser. No app-specific
+deep link for individual notices is documented. Use the separate **View profile**
+button to load the full public profile and photo gallery. The reporting button opens the official
+found-animal page of TASSO e.V., and the hotline button calls
 +49 6190 937300 on devices that support `tel:` links. The TASSO e.V. page handles the
 sighting report. The integration does not submit a sighting automatically.
 
@@ -63,8 +68,11 @@ the public fields from TASSO e.V. parsed by the library, including markings, des
 poster link. A street address appears only when TASSO e.V. provides it.
 
 The refreshed visual card editor uses theme-aware fields and short descriptions for title,
-layout, species, age, distance and display options. Species
-values match the public text from TASSO e.V. such as `Katze` and `Hund`. Age means days since the
-public loss date, not the notice publication date. A new-report banner appears for notices
+layout, species, sort order, age, distance and display options. Its species dropdown offers
+Katzen/Cats, Hunde/Dogs and Andere/Other, with multiple choices. Leave the title blank for an
+automatic heading: `TASSO e.V. • Missing pets`, or `TASSO e.V. • Missing cats`, `TASSO e.V. • Missing dogs` or
+`TASSO e.V. • Other missing pets` when exactly one species is selected. German Home Assistant
+uses the corresponding `Vermisste Tiere`, `Vermisste Katzen`, `Vermisste Hunde` and `Vermisste Sonstige`
+headings. Age means days since the public loss date, not the notice publication date. A new-report banner appears for notices
 that arrive after the initial search. Its photo is included when available. It is a live
 banner, so it is not replayed after a dashboard reload.

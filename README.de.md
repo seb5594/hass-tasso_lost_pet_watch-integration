@@ -91,29 +91,31 @@ in einem Dashboard an. Eine Beispielkonfiguration:
 
 ```yaml
 type: custom:tasso-tierregister-card
-title: Vermisste Tiere in meiner Nähe
 layout: horizontal
 species:
-  - Katze
-  - Hund
+  - cats
+  - dogs
+sort_by: distance
 max_age_days: 30
 max_distance_km: 25
 ```
 
 | Kartenoption | Wirkung | Standard |
 | --- | --- | --- |
-| `title` | Überschrift über den Treffern | `Vermisste Tiere` |
+| `title` | Optionale Überschrift. Leer erscheint `TASSO e.V. • Vermisste Tiere`; bei genau einer Tierart wird daraus `TASSO e.V. • Vermisste Katzen`, `TASSO e.V. • Vermisste Hunde` oder `TASSO e.V. • Vermisste Sonstige`. | Automatisch |
 | `layout` | `horizontal` (nebeneinander), `vertical` (untereinander) oder `featured` (Fokuskarte über dem Treffer-Raster) | `horizontal` |
-| `species` | Eine oder mehrere öffentliche Tierart-Bezeichnungen des TASSO e.V., etwa `Katze` und `Hund` | Alle Arten |
+| `species` | `cats`, `dogs` und/oder `other`; der visuelle Editor zeigt Katzen, Hunde und Andere. Bestehende öffentliche Bezeichnungen wie `Katze` und `Hund` funktionieren weiterhin. | Alle Arten |
+| `sort_by` | `distance` (nächste zuerst) oder `loss_date` (neueste Verlustmeldung zuerst) | `distance` |
 | `max_age_days` | Höchstens so viele Tage seit dem **Verlustdatum**, nicht seit Veröffentlichung der Anzeige; `0` bedeutet ohne Kartenfilter | `0` |
 | `max_distance_km` | Höchstens diese Entfernung vom jeweiligen Suchzentrum; `0` bedeutet ohne Kartenfilter | `0` |
 | `show_direction` | Himmelsrichtung ab Suchzentrum anzeigen, wenn der TASSO e.V. Koordinaten bereitstellt | `true` |
 | `show_location` | Den öffentlichen Verlustort auf jeder Tierkarte zeigen | `true` |
 
-Die Karte bündelt Treffer aller eingerichteten Suchgebiete. Tiere mit bekannter Entfernung
-erscheinen vom nächsten bis zum weitesten; Treffer ohne Koordinaten folgen am Ende. Setzt
-du eine maximale Entfernung, verschwinden Treffer ohne Koordinaten aus dieser Karte, weil
-ihre Entfernung unbekannt ist. Das nächste passende Tier wird hervorgehoben. **Fokuskarte + Raster**
+Die Karte bündelt Treffer aller eingerichteten Suchgebiete und sortiert standardmäßig nach
+Entfernung. Mit `loss_date` erscheinen die neuesten Verlustdaten zuerst; gleiche Daten und
+Meldungen ohne Datum werden nach Entfernung geordnet. Treffer ohne Koordinaten folgen nach
+den bekannten Entfernungen. Setzt du eine maximale Entfernung, verschwinden Treffer ohne
+Koordinaten aus dieser Karte, weil ihre Entfernung unbekannt ist. Das nächste passende Tier wird hervorgehoben. **Fokuskarte + Raster**
 zeigt den nächsten Treffer größer über den übrigen Karten. Das frühere `triangle` bleibt als
 YAML-Alias für `featured` gültig; die überflüssige Auswahl `square` wurde entfernt. Die Kartenfilter
 ändern nur die Ansicht, nicht die Abfrage beim TASSO e.V.
@@ -127,13 +129,16 @@ besondere Kennzeichen, Kennzeichnungshinweis, Beschreibung, verfügbare Fotos un
 Der TASSO e.V. veröffentlicht möglicherweise nur einen Ort statt einer Straße; die Karte erfindet
 keine genauere Adresse und fragt sie nicht extern ab.
 
-Ein Klick auf ein Tier öffnet den öffentlichen Steckbrief. Die Detailansicht lädt weitere
-Fotos erst bei Bedarf; mit den Pfeiltasten blätterst du durch die Galerie. Angezeigt werden
-der öffentlich genannte Verlustort, Merkmale, Beschreibung, Originalmeldung und verfügbare
-weitere Angaben. **Tier bei TASSO e.V. melden** führt zur offiziellen Meldeseite; ein weiterer
-Button öffnet die Originalmeldung. Über den Telefon-Button lässt sich die
+Ein Klick auf Tierfoto oder Namen öffnet die offizielle Vermisstenanzeige des TASSO e.V.
+Das Betriebssystem kann den HTTPS-Link an MeinTASSO übergeben, wenn die App installiert ist
+und solche Links verarbeitet; andernfalls öffnet sich die Anzeige im Browser. Ein eigener
+App-Deep-Link für einzelne Vermisstenanzeigen ist nicht dokumentiert. Über den separaten
+Button **Steckbrief ansehen** öffnest du die Detailansicht. Sie lädt weitere Fotos erst bei
+Bedarf; mit den Pfeiltasten blätterst du durch die Galerie. Angezeigt werden der öffentlich
+genannte Verlustort, Merkmale, Beschreibung, Originalmeldung und verfügbare weitere Angaben.
+**Tier bei TASSO e.V. melden** führt zur offiziellen Meldeseite. Über den Telefon-Button lässt sich die
 Hotline des TASSO e.V. **+49 6190 937300** auf geeigneten Geräten anrufen. Die Integration sendet
-selbst keine Sichtung. Ein dokumentierter App-spezifischer Deep Link liegt nicht vor.
+selbst keine Sichtung.
 Der TASSO e.V. veröffentlicht möglicherweise nur einen Ort statt einer Straße oder keine namentliche
 Ansprechperson; die Karte zeigt nur öffentlich vorhandene Angaben.
 
