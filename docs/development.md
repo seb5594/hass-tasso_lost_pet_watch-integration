@@ -1,10 +1,10 @@
 # Development and release
 
-Clone this repository, `lost-pet-watch-api` and `hass-workflows`. Build the library wheel
+Clone this repository, `aiotasso_lost-pet-watch-api` and `hass-workflows`. Build the library wheel
 with `python -m build --wheel`. From this repository:
 
 ```sh
-UV_FIND_LINKS=../lost-pet-watch-api/dist \
+UV_FIND_LINKS=../aiotasso_lost-pet-watch-api/dist \
   python ../hass-workflows/.scripts/ha_matrix.py run --live
 ```
 
@@ -27,19 +27,22 @@ until the first failure. On the default branch, the tested boundary can lower th
 to the oldest passing Home Assistant release. Old fixture packages can emit their own
 deprecation warnings.
 
-## Publishing order when switching back to PyPI
+## Publishing order for PyPI and HACS
 
-1. Merge the `hass-workflows` tag-only release opt-in for this repository.
-2. Configure the library's PyPI Trusted Publisher for `lost-pet-watch-api`, review and publish
-   `lost-pet-watch-api==2026.12.06`.
-3. Verify a clean install from PyPI, then merge and rerun this repository's checks.
-4. Tag the next integration version; the shared engine builds the HACS ZIP and GitHub release.
-5. Test HACS custom-repository installation. Default-catalog submission is a separate,
-   manually triggered workflow and review.
+The PyPI distribution is `lost-pet-watch-api`; its source repository is
+`seb5594/aiotasso_lost-pet-watch-api`. Set up its PyPI Trusted Publisher for owner `seb5594`,
+workflow `publish.yml` and environment `pypi`, then publish the version documented in the
+library release guide. Verify a clean PyPI install before changing this integration's manifest
+from the immutable API GitHub archive to the exact published package version.
 
-Do not tag the integration before its pinned Python dependency exists. The shared engine's
-main-branch release path is intentionally disabled for this project by the tag-only opt-in.
-The integration source remains Apache-2.0 and the separate library MIT.
+After the API version is available, merge the integration changes and run its workflows on the
+default branch. Tag the integration version only after its declared dependency installs cleanly;
+the shared `hass-workflows` engine builds the HACS ZIP and GitHub release. Then follow
+[`docs/marketplace.md`](marketplace.md) to validate and submit the released repository to
+`hacs/default`. HACS catalog submission is a separate, manually triggered step.
+
+The shared engine's main-branch release path is intentionally disabled for this project by the
+tag-only opt-in. The integration source remains Apache-2.0 and the separate library MIT.
 
 
 ## Configuration-flow installation fix (0.1.1)

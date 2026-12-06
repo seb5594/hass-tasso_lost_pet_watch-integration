@@ -1,21 +1,21 @@
 <!-- header:begin (generated from project metadata) -->
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/seb5594/lost-pet-watch-home-assistant/main/custom_components/tasso_tierregister/brand/logo@2x.png" alt="Lost Pet Watch" width="327" height="160">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-tasso_lost_pet_watch-integration/main/custom_components/tasso_tierregister/brand/logo@2x.png" alt="Lost Pet Watch" width="327" height="160">
   <br>
   Lost Pet Watch
 </h1>
 
 <p align="center">
-  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=lost-pet-watch-home-assistant&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS%20%C2%B7%20Marketplace&amp;message=Add%20integration&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS · Marketplace" height="28"></a>
-  <a href="https://github.com/seb5594/lost-pet-watch-home-assistant/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.10.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
-  <a href="https://github.com/seb5594/lost-pet-watch-home-assistant/releases/tag/2026.12.06.2"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.2&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
-  <a href="https://github.com/seb5594/lost-pet-watch-home-assistant/releases"><img src="https://img.shields.io/github/downloads/seb5594/lost-pet-watch-home-assistant/2026.12.06.2/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
-  <a href="https://github.com/seb5594/lost-pet-watch-home-assistant/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/lost-pet-watch-home-assistant/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
+  <a href="https://my.home-assistant.io/redirect/hacs_repository/?owner=seb5594&amp;repository=hass-tasso_lost_pet_watch-integration&amp;category=integration"><img src="https://img.shields.io/static/v1?label=HACS&amp;message=Custom%20repository&amp;color=41BDF5&amp;logo=homeassistantcommunitystore&amp;logoColor=white&amp;style=for-the-badge" alt="HACS custom repository" height="28"></a>
+  <a href="https://github.com/seb5594/hass-tasso_lost_pet_watch-integration/actions/workflows/compat.yml"><img src="https://img.shields.io/static/v1?label=home%20assistant&amp;message=%E2%89%A5%202021.10.0&amp;color=1877A5&amp;style=for-the-badge" alt="home assistant" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-tasso_lost_pet_watch-integration/releases/tag/2026.12.06.2"><img src="https://img.shields.io/static/v1?label=integration%20version&amp;message=2026.12.06.2&amp;color=1877A5&amp;style=for-the-badge" alt="integration version" height="28"></a>
+  <a href="https://github.com/seb5594/hass-tasso_lost_pet_watch-integration/releases"><img src="https://img.shields.io/github/downloads/seb5594/hass-tasso_lost_pet_watch-integration/2026.12.06.2/total?label=downloads&amp;color=1877A5&amp;style=for-the-badge" alt="downloads" height="28"></a><br>
+  <a href="https://github.com/seb5594/hass-tasso_lost_pet_watch-integration/actions/workflows/ci.yml"><img src="https://img.shields.io/github/actions/workflow/status/seb5594/hass-tasso_lost_pet_watch-integration/ci.yml?branch=main&amp;label=checks&amp;style=flat" alt="checks" height="20"></a>
   <img src="https://img.shields.io/static/v1?label=tests&amp;message=82%20passed&amp;color=2F855A&amp;style=flat" alt="tests" height="20">
-  <a href="https://github.com/seb5594/lost-pet-watch-home-assistant/issues"><img src="https://img.shields.io/github/issues/seb5594/lost-pet-watch-home-assistant?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
+  <a href="https://github.com/seb5594/hass-tasso_lost_pet_watch-integration/issues"><img src="https://img.shields.io/github/issues/seb5594/hass-tasso_lost_pet_watch-integration?label=issues&amp;style=flat" alt="issues" height="20"></a><br>
   <a href="https://paypal.me/seb5594"><img src="https://img.shields.io/static/v1?label=Support&amp;message=PayPal&amp;color=0070BA&amp;logo=paypal&amp;logoColor=white&amp;style=for-the-badge" alt="PayPal" height="24"></a>
   <a href="https://buymeacoffee.com/seb5594"><img src="https://raw.githubusercontent.com/seb5594/Home-Assistant-Apps/473dc258f963096745aac327df54950eb9b59066/.github/assets/support-beer.svg" alt="Buy me a beer" height="24"></a><br>
-  <a href="https://github.com/seb5594/lost-pet-watch-home-assistant#license"><img src="https://img.shields.io/github/license/seb5594/lost-pet-watch-home-assistant?label=license&amp;style=flat" alt="license" height="20"></a>
+  <a href="https://github.com/seb5594/hass-tasso_lost_pet_watch-integration#license"><img src="https://img.shields.io/github/license/seb5594/hass-tasso_lost_pet_watch-integration?label=license&amp;style=flat" alt="license" height="20"></a>
 </p>
 <!-- header:end -->
 
@@ -24,7 +24,7 @@
 Find public missing-pet notices from **TASSO e.V.** near a chosen location. This independent
 community integration is not affiliated with TASSO e.V. and does not access private owner data.
 
-[Deutsch](README.de.md) · [Python library](https://github.com/seb5594/lost-pet-watch-api)
+[Deutsch](README.de.md) · [Lost Pet Watch API](https://github.com/seb5594/aiotasso_lost-pet-watch-api)
 
 > [!WARNING]
 > **A personal message to anyone who believes black cats bring bad luck:**
@@ -37,10 +37,11 @@ community integration is not affiliated with TASSO e.V. and does not access priv
 
 ## Installation
 
-Add `https://github.com/seb5594/lost-pet-watch-home-assistant` as a
+Add `https://github.com/seb5594/hass-tasso_lost_pet_watch-integration` as a
 **custom integration repository** in HACS, download it and restart Home Assistant.
 Then open **Settings → Devices & services → Add integration → Lost Pet Watch**.
-HACS default-catalog inclusion is a separate review and is not claimed here.
+HACS default-catalog submission is prepared in [`docs/marketplace.md`](docs/marketplace.md) and
+will follow a public release and successful HACS and Hassfest checks.
 
 Existing installations keep their Home Assistant domain, entity and service IDs, and YAML card
 type for compatibility. The visible integration name, setup flow, notifications and card headings
@@ -49,7 +50,7 @@ use **Lost Pet Watch**.
 For manual installation, copy `custom_components/tasso_tierregister` to your config directory
 and restart. The manifest installs the Python library from an immutable GitHub commit archive,
 so GitHub must be reachable during installation. This repository contains the Home Assistant
-integration and card; the [Python library](https://github.com/seb5594/lost-pet-watch-api)
+integration and card; the [Lost Pet Watch API](https://github.com/seb5594/aiotasso_lost-pet-watch-api)
 contains the website adapter. No account with TASSO e.V. or API token is needed.
 
 Setup uses a short two-field form. Select a Home Assistant zone (Home is preselected) and a
@@ -153,7 +154,7 @@ that directive; this is not permission or endorsement from TASSO e.V. Keep polli
 A search is limited to 100 pages by default; if that cannot cover the selected date window,
 increase the budget or narrow the search. Incomplete scans are not silently accepted.
 
-The [protocol analysis](https://github.com/seb5594/lost-pet-watch-api/blob/main/docs/protocol.md)
+The [protocol analysis](https://github.com/seb5594/aiotasso_lost-pet-watch-api/blob/main/docs/protocol.md)
 describes observed parameters, placeholders, pagination and error handling.
 [Architecture](docs/architecture.md), [development and release](docs/development.md), and
 [dashboard examples](docs/dashboards.md) explain the implementation.

@@ -16,16 +16,17 @@ Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff 
 
 ## Installation und erste Einrichtung
 
-Füge `https://github.com/seb5594/lost-pet-watch-home-assistant` in HACS als
+Füge `https://github.com/seb5594/hass-tasso_lost_pet_watch-integration` in HACS als
 **benutzerdefiniertes Integrations-Repository** hinzu. Lade die Integration herunter und
 starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste →
 Integration hinzufügen → Lost Pet Watch**. Für eine manuelle Installation kopierst du
 `custom_components/tasso_tierregister` in dein HA-Konfigurationsverzeichnis und startest HA
-neu. Die Abhängigkeit [lost-pet-watch-api](https://github.com/seb5594/lost-pet-watch-api)
+neu. Die Abhängigkeit [Lost Pet Watch API](https://github.com/seb5594/aiotasso_lost-pet-watch-api)
 wird aus einem unveränderlichen GitHub-Commit-Archiv installiert; dafür muss GitHub während
 der Installation erreichbar sein. Ein Konto beim TASSO e.V. oder ein API-Schlüssel ist nicht erforderlich.
-Eine Aufnahme in den HACS-Standardkatalog ist ein eigener Prüfschritt und wird hier nicht
-behauptet.
+Die HACS-Standardkatalog-Einreichung ist in [`docs/marketplace.md`](docs/marketplace.md)
+vorbereitet und folgt nach einer öffentlichen Veröffentlichung und erfolgreichen HACS- und
+Hassfest-Prüfungen.
 
 Bei bestehenden Installationen bleiben Home-Assistant-Domain, Entitäts- und Dienst-IDs sowie
 der YAML-Kartentyp aus Kompatibilitätsgründen erhalten. Sichtbare Namen, Einrichtungsdialog,
