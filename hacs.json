@@ -1,6 +1,6 @@
 {
   "name": "TASSO e.V. Tierregister",
-  "homeassistant": "2021.11.5",
+  "homeassistant": "2021.10.0",
   "render_readme": true,
   "zip_release": true,
   "filename": "tasso_tierregister.zip"
