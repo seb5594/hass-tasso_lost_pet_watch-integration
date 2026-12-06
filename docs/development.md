@@ -35,14 +35,16 @@ workflow `publish.yml` and environment `pypi`, then publish the version document
 library release guide. Verify a clean PyPI install before changing this integration's manifest
 from the immutable API GitHub archive to the exact published package version.
 
-After the API version is available, merge the integration changes and run its workflows on the
-default branch. Tag the integration version only after its declared dependency installs cleanly;
-the shared `hass-workflows` engine builds the HACS ZIP and GitHub release. Then follow
-[`docs/marketplace.md`](marketplace.md) to validate and submit the released repository to
-`hacs/default`. HACS catalog submission is a separate, manually triggered step.
+The integration release `2026.12.06.2` already exists. After PyPI publication, update its manifest
+to the verified package pin and set the next build to `2026.12.06.3`. Merge only after the
+manifest requirement installs cleanly and the HACS Action, Hassfest and Home Assistant checks pass.
+The shared `hass-workflows` engine automatically creates the GitHub release and HACS ZIP from the
+default branch after those checks pass; do not create the tag or release manually.
 
-The shared engine's main-branch release path is intentionally disabled for this project by the
-tag-only opt-in. The integration source remains Apache-2.0 and the separate library MIT.
+Then follow [`docs/marketplace.md`](marketplace.md): run the marketplace workflow on the PR before
+merging and on the exact release commit after publication, submit the missing brand entry to
+`home-assistant/brands`, and finally dispatch the guarded HACS catalog submission. The integration
+source remains Apache-2.0 and the separate library MIT.
 
 
 ## Configuration-flow installation fix (0.1.1)

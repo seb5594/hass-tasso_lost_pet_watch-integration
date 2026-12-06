@@ -30,21 +30,28 @@ brand entries accept PNG variants only; the original SVG source is kept at
 
 ## Submission steps for the next stable release
 
+The current integration release is `2026.12.06.2`. The next build on this date is
+`2026.12.06.3`. The Home Assistant release engine publishes a GitHub release and ZIP automatically
+from the default branch after its required checks pass. The HACS catalog should target the next
+release, after a successful HACS Action and Hassfest run.
+
 1. Publish the Python library to PyPI through its Trusted Publisher and verify a clean install.
-   The integration can then move from the immutable GitHub archive requirement to the published
-   `lost-pet-watch-api` version before its stable release.
-2. Merge the integration and create its next public stable release after HACS Action and Hassfest
-   pass. Run **Marketplace catalog** validation on that exact release commit as well.
-3. In GitHub Actions, dispatch **Marketplace catalog** on the default branch for that release commit
-   with `submit` disabled first. Review the `marketplace-submission` artifact and confirm it targets
+2. Update the integration manifest to pin the exact PyPI package version and set the next
+   integration version to `2026.12.06.3`. Keep the immutable GitHub archive pin until the PyPI
+   version installs successfully.
+3. Before merging that integration change, dispatch **Marketplace catalog** on its PR branch with
+   `submit` disabled. Confirm HACS Action and Hassfest pass. Merge the PR after the required checks
+   pass; the shared release engine will create the stable GitHub release and HACS ZIP.
+4. Dispatch **Marketplace catalog** on the exact release commit with `submit` disabled. Review the
+   `marketplace-submission` artifact and verify it targets
    `seb5594/hass-tasso_lost_pet_watch-integration`.
-4. Submit the `tasso_tierregister` brand assets to `home-assistant/brands` as a separate PR.
-5. Configure the `CATALOG_SUBMISSION_TOKEN` repository secret with the repository owner's classic
+5. Submit the `tasso_tierregister` PNG brand assets to `home-assistant/brands` as a separate PR.
+6. Configure the `CATALOG_SUBMISSION_TOKEN` repository secret with the repository owner's classic
    GitHub token and `public_repo` scope. The token must be able to create a public fork and PR in
    `hacs/default`.
-6. Dispatch **Marketplace catalog** again with `submit` and `publishing_docs_read` enabled. The
-   workflow verifies the stable release and successful validation run on its commit before opening
-   the catalog PR.
+7. Dispatch **Marketplace catalog** again on the default branch with `submit` and
+   `publishing_docs_read` enabled. The workflow verifies the stable release and successful
+   validation run on its commit before opening the catalog PR.
 
 Official guidance: [HACS integration requirements](https://hacs.dev/docs/publish/integration/),
 [default-catalog submission](https://hacs.dev/docs/publish/include/), and
