@@ -4,11 +4,11 @@
   "after_dependencies": [
     "http"
   ],
-  "codeowners": [
-    "@seb5594"
-  ],
   "categories": [
     "pets"
+  ],
+  "codeowners": [
+    "@seb5594"
   ],
   "config_flow": true,
   "documentation": "https://github.com/seb5594/hass-tasso_tierregister-integration",
