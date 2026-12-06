@@ -141,6 +141,8 @@ recovered animals and the hotline of TASSO e.V.
 
 ## Maintenance and compatibility
 
+Home Assistant lists this integration under the **Pets** category.
+
 This adapter reads HTML; there is no supported public search API from TASSO e.V. The site's robots.txt
 excludes these paths. The project owner explicitly chose the read-only HTML adapter despite
 that directive; this is not permission or endorsement from TASSO e.V. Keep polling conservative.
@@ -152,10 +154,13 @@ describes observed parameters, placeholders, pagination and error handling.
 [Architecture](docs/architecture.md), [development and release](docs/development.md), and
 [dashboard examples](docs/dashboards.md) explain the implementation.
 
-The shared `seb5594/hass-workflows` engine supplies packaging, HACS validation and the
-rolling five-year HA test matrix, including current stable and preview releases. Additional
-checks cover Ruff, mypy, ≥95% runtime coverage and hassfest. Compatibility claims are based
-on executed tests; they do not imply every intervening patch version has been tested.
+The shared `seb5594/hass-workflows` engine supplies packaging, HACS validation and an
+expanded compatibility matrix. This integration tests every stable HA release month in the
+rolling five-year window, the latest stable and available previews. On `main`, it also tests
+older releases month by month until it finds the first failing version, then records the
+oldest verified passing minimum in `hacs.json`. Additional checks cover Ruff, mypy, ≥95%
+runtime coverage and hassfest. Monthly targets broaden coverage, but do not mean every patch
+release has been tested.
 
 Diagnostics export only operational counts and limits. Public notice data and image links
 appear in entity states and may therefore be retained by HA Recorder. For shorter retention,

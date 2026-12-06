@@ -211,6 +211,8 @@ möchte, kann die betreffenden Entitäten vom Recorder ausschließen.
 
 ## Technik und Grenzen
 
+Home Assistant ordnet die Integration der Kategorie **Haustiere (Pets)** zu.
+
 Die Integration liest öffentliches HTML. Der TASSO e.V. bietet dafür keine offiziell unterstützte
 Such-API und schließt die Suchpfade in `robots.txt` aus. Der Projektinhaber hat den lesenden
 Adapter ausdrücklich gewünscht; das ist keine Freigabe oder Unterstützung durch den TASSO e.V.
@@ -220,10 +222,12 @@ als vollständige Ergebnisse übernommen.
 
 Der Code trennt Domäne, Anwendungslogik, Infrastruktur und Home-Assistant-Anbindung. Die
 eigene Python-Bibliothek enthält HTTP- und HTML-Verarbeitung. Der gemeinsame Workflow aus
-`seb5594/hass-workflows` baut das HACS-ZIP und prüft Versionen aus der Home-Assistant-Matrix.
-Auch Ruff, mypy, hassfest und Tests mit echter HA-Laufzeit gehören zu den Prüfungen. Die
-Kompatibilitätsangabe beruht auf ausgeführten Tests; nicht jede Patchversion dazwischen
-wurde einzeln getestet.
+`seb5594/hass-workflows` baut das HACS-ZIP und prüft jeden stabilen HA-Veröffentlichungsmonat
+des rollierenden Fünfjahreszeitraums sowie aktuelle stabile und verfügbare Vorschauversionen.
+Auf `main` testet der Workflow außerdem ältere Versionen Monat für Monat bis zur ersten
+Fehlergrenze und trägt die älteste nachgewiesen funktionierende Version in `hacs.json` ein.
+Zusätzlich laufen Ruff, mypy, hassfest und Tests mit echter HA-Laufzeit. Die Matrix prüft
+monatliche Stichproben, nicht jede einzelne Patchversion.
 
 [Englische Anleitung und Automationen](README.md) · [Dashboard-Beispiele](docs/dashboards.md) ·
 [Architektur](docs/architecture.md) · [Entwicklung und Veröffentlichung](docs/development.md)
