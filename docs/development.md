@@ -20,8 +20,12 @@ prepare that environment and requires at least 95% branch-inclusive coverage of 
 On minimal hosts without Python development headers, use `UV_MANAGED_PYTHON=1` so uv
 selects complete Python installations when compiling historical HA dependencies.
 
-The shared compatibility workflow separately discovers stable and preview versions and the
-five-year support window. Old fixture packages can emit their own deprecation warnings.
+The shared compatibility workflow tests every stable release month in the rolling five-year
+window, plus the latest stable release and published previews. `.github/ha-compatibility.json`
+enables that full monthly matrix and a backward probe that tests older releases month by month
+until the first failure. On the default branch, the tested boundary can lower the HACS minimum
+to the oldest passing Home Assistant release. Old fixture packages can emit their own
+deprecation warnings.
 
 ## Publishing order when switching back to PyPI
 

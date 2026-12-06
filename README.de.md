@@ -129,14 +129,16 @@ besondere Kennzeichen, Kennzeichnungshinweis, Beschreibung, verfügbare Fotos un
 Der TASSO e.V. veröffentlicht möglicherweise nur einen Ort statt einer Straße; die Karte erfindet
 keine genauere Adresse und fragt sie nicht extern ab.
 
-Ein Klick auf Tierfoto oder Namen öffnet die offizielle Vermisstenanzeige des TASSO e.V.
-Das Betriebssystem kann den HTTPS-Link an MeinTASSO übergeben, wenn die App installiert ist
-und solche Links verarbeitet; andernfalls öffnet sich die Anzeige im Browser. Ein eigener
-App-Deep-Link für einzelne Vermisstenanzeigen ist nicht dokumentiert. Über den separaten
-Button **Steckbrief ansehen** öffnest du die Detailansicht. Sie lädt weitere Fotos erst bei
-Bedarf; mit den Pfeiltasten blätterst du durch die Galerie. Angezeigt werden der öffentlich
-genannte Verlustort, Merkmale, Beschreibung, Originalmeldung und verfügbare weitere Angaben.
-**Tier bei TASSO e.V. melden** führt zur offiziellen Meldeseite. Über den Telefon-Button lässt sich die
+Ein Klick auf das Tierfoto öffnet eine Vollbild-Galerie mit allen verfügbaren TASSO-Fotos.
+Über den Zähler siehst du die aktuelle Bildnummer; bei mehreren Bildern blätterst du mit den
+Pfeilen am Bild oder den Pfeiltasten links/rechts. Escape schließt die Galerie. Der Button
+**Steckbrief öffnen** führt zur offiziellen Vermisstenanzeige des TASSO e.V. Das Betriebssystem
+kann den HTTPS-Link an MeinTASSO übergeben, wenn die App installiert ist und solche Links
+verarbeitet; andernfalls öffnet sich die Anzeige im Browser. Ein eigener App-Deep-Link für
+einzelne Vermisstenanzeigen ist nicht dokumentiert. Der separate Button **Weitere Details**
+öffnet den ausführlichen Steckbrief in der Karte mit Verlustort, Merkmalen, Beschreibung,
+Originalmeldung und verfügbaren weiteren Angaben. **Tier bei TASSO e.V. melden** führt zur
+offiziellen Meldeseite. Über den Telefon-Button lässt sich die
 Hotline des TASSO e.V. **+49 6190 937300** auf geeigneten Geräten anrufen. Die Integration sendet
 selbst keine Sichtung.
 Der TASSO e.V. veröffentlicht möglicherweise nur einen Ort statt einer Straße oder keine namentliche
@@ -211,6 +213,8 @@ möchte, kann die betreffenden Entitäten vom Recorder ausschließen.
 
 ## Technik und Grenzen
 
+Home Assistant ordnet die Integration der Kategorie **Haustiere (Pets)** zu.
+
 Die Integration liest öffentliches HTML. Der TASSO e.V. bietet dafür keine offiziell unterstützte
 Such-API und schließt die Suchpfade in `robots.txt` aus. Der Projektinhaber hat den lesenden
 Adapter ausdrücklich gewünscht; das ist keine Freigabe oder Unterstützung durch den TASSO e.V.
@@ -220,10 +224,12 @@ als vollständige Ergebnisse übernommen.
 
 Der Code trennt Domäne, Anwendungslogik, Infrastruktur und Home-Assistant-Anbindung. Die
 eigene Python-Bibliothek enthält HTTP- und HTML-Verarbeitung. Der gemeinsame Workflow aus
-`seb5594/hass-workflows` baut das HACS-ZIP und prüft Versionen aus der Home-Assistant-Matrix.
-Auch Ruff, mypy, hassfest und Tests mit echter HA-Laufzeit gehören zu den Prüfungen. Die
-Kompatibilitätsangabe beruht auf ausgeführten Tests; nicht jede Patchversion dazwischen
-wurde einzeln getestet.
+`seb5594/hass-workflows` baut das HACS-ZIP und prüft jeden stabilen HA-Veröffentlichungsmonat
+des rollierenden Fünfjahreszeitraums sowie aktuelle stabile und verfügbare Vorschauversionen.
+Auf `main` testet der Workflow außerdem ältere Versionen Monat für Monat bis zur ersten
+Fehlergrenze und trägt die älteste nachgewiesen funktionierende Version in `hacs.json` ein.
+Zusätzlich laufen Ruff, mypy, hassfest und Tests mit echter HA-Laufzeit. Die Matrix prüft
+monatliche Stichproben, nicht jede einzelne Patchversion.
 
 [Englische Anleitung und Automationen](README.md) · [Dashboard-Beispiele](docs/dashboards.md) ·
 [Architektur](docs/architecture.md) · [Entwicklung und Veröffentlichung](docs/development.md)

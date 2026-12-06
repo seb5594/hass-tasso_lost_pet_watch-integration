@@ -4,6 +4,9 @@
   "after_dependencies": [
     "http"
   ],
+  "categories": [
+    "pets"
+  ],
   "codeowners": [
     "@seb5594"
   ],
@@ -15,5 +18,5 @@
   "requirements": [
     "aiotasso-tierregister@https://github.com/seb5594/aiotasso_tierregister/archive/1ad9ac37c2e359aa879f6fef743f36c7e96fa06f.zip"
   ],
-  "version": "2026.12.05.3"
+  "version": "2026.12.06"
 }

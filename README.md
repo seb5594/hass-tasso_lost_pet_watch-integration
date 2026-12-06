@@ -141,6 +141,8 @@ recovered animals and the hotline of TASSO e.V.
 
 ## Maintenance and compatibility
 
+Home Assistant lists this integration under the **Pets** category.
+
 This adapter reads HTML; there is no supported public search API from TASSO e.V. The site's robots.txt
 excludes these paths. The project owner explicitly chose the read-only HTML adapter despite
 that directive; this is not permission or endorsement from TASSO e.V. Keep polling conservative.
@@ -152,10 +154,13 @@ describes observed parameters, placeholders, pagination and error handling.
 [Architecture](docs/architecture.md), [development and release](docs/development.md), and
 [dashboard examples](docs/dashboards.md) explain the implementation.
 
-The shared `seb5594/hass-workflows` engine supplies packaging, HACS validation and the
-rolling five-year HA test matrix, including current stable and preview releases. Additional
-checks cover Ruff, mypy, ≥95% runtime coverage and hassfest. Compatibility claims are based
-on executed tests; they do not imply every intervening patch version has been tested.
+The shared `seb5594/hass-workflows` engine supplies packaging, HACS validation and an
+expanded compatibility matrix. This integration tests every stable HA release month in the
+rolling five-year window, the latest stable and available previews. On `main`, it also tests
+older releases month by month until it finds the first failing version, then records the
+oldest verified passing minimum in `hacs.json`. Additional checks cover Ruff, mypy, ≥95%
+runtime coverage and hassfest. Monthly targets broaden coverage, but do not mean every patch
+release has been tested.
 
 Diagnostics export only operational counts and limits. Public notice data and image links
 appear in entity states and may therefore be retained by HA Recorder. For shorter retention,
@@ -215,14 +220,16 @@ parses: species, breed, sex, color, birth date, loss date and location, special 
 identification hint, description, all available photos and the poster link. TASSO e.V. may publish
 only a locality instead of a street; the card does not invent or look up a more precise address.
 
-Click a pet photo or name to open its official TASSO e.V. missing notice. The operating system
-may hand that HTTPS link to MeinTASSO when the app is installed and configured to handle it;
-otherwise it opens in the browser. No app-specific deep link for individual notices is
-documented. Use the separate **View profile** button to open the card's detailed view, which
-loads the available photos on demand and provides previous/next gallery buttons, the last public
-loss location, description, markings, official notice and hotline. **Report a found animal**
-opens the official reporting page of TASSO e.V. The `tel:` button calls the hotline on devices
-that support phone links. This integration never submits a sighting itself.
+Click a pet photo to open a full-screen gallery. It loads all photos available in the TASSO e.V.
+notice, shows the current photo number, and offers previous/next controls when there is more than
+one image; left/right arrow keys and Escape also work. The **Open TASSO e.V. profile** button opens
+the official notice. The operating system may hand that HTTPS link to MeinTASSO when the app is
+installed and configured to handle it; otherwise it opens in the browser. No app-specific deep
+link for individual notices is documented. The separate **More details** button opens the
+integration's detailed view, with public profile fields, photo gallery, loss location, markings,
+official notice and hotline. **Report a found animal** opens the official reporting page of
+TASSO e.V. The `tel:` button calls the hotline on devices that support phone links. This
+integration never submits a sighting itself.
 TASSO e.V. may publish only a locality rather than a street address or named contact person;
 the card displays the information available in the public notice.
 

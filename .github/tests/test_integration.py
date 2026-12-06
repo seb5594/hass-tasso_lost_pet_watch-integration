@@ -13,6 +13,15 @@ class IntegrationLayout(unittest.TestCase):
         self.assertEqual(manifest["domain"], COMPONENT.name)
         self.assertIn(f'DOMAIN = "{COMPONENT.name}"', (COMPONENT / "const.py").read_text())
 
+    def test_manifest_uses_the_home_assistant_pets_category(self):
+        manifest = json.loads((COMPONENT / "manifest.json").read_text())
+        self.assertEqual(manifest["categories"], ["pets"])
+
+    def test_compatibility_matrix_covers_five_years_and_probes_older_releases(self):
+        settings = json.loads((ROOT / ".github" / "ha-compatibility.json").read_text())
+        self.assertIs(settings["five_year"], True)
+        self.assertIs(settings["probe_backwards"], True)
+
     def test_translations_mirror_strings(self):
         strings = json.loads((COMPONENT / "strings.json").read_text())
         english = json.loads((COMPONENT / "translations/en.json").read_text())
