@@ -5,6 +5,7 @@ from homeassistant.helpers.update_coordinator import CoordinatorEntity
 
 from .coordinator import TassoCoordinator
 from .devices import area_device_info
+from .identity import entity_identity
 from .infrastructure.compat import runtime
 
 
@@ -18,7 +19,7 @@ class TassoImage(CoordinatorEntity[TassoCoordinator], ImageEntity):
         ImageEntity.__init__(self, coordinator.hass, verify_ssl=True)
         self._last_url = self.image_url
         self._updated_at = coordinator.data.fetched_at
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_image"
+        self._attr_unique_id = f"{entity_identity(coordinator.entry)}_image"
         self._attr_name = f"{coordinator.entry.title} Latest pet image"
 
     @property

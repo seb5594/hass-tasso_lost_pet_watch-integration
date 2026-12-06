@@ -7,14 +7,14 @@ select = ["E", "F", "I", "B", "ASYNC"]
 asyncio_mode = "auto"
 [tool.coverage.run]
 branch = true
-source = ["custom_components.tasso_tierregister"]
+source = ["custom_components.lost_pet_watch"]
 [tool.coverage.report]
 fail_under = 95
 show_missing = true
 
 [tool.mypy]
 python_version = "3.12"
-files = ["custom_components/tasso_tierregister"]
+files = ["custom_components/lost_pet_watch"]
 follow_imports = "silent"
 ignore_missing_imports = true
 check_untyped_defs = true

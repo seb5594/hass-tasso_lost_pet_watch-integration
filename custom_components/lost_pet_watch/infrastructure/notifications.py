@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from lost_pet_watch_api import MissingPetReport, get_reporting_links
 
-from ..const import DOMAIN, EVENT_NEW_REPORT
+from ..const import EVENT_NEW_REPORT, LEGACY_DOMAIN, LEGACY_EVENT_NEW_REPORT
 from ..domain.profile import SearchProfile
 
 _LOGGER = logging.getLogger(__name__)
@@ -32,6 +32,7 @@ async def notify(
     links = get_reporting_links(report.snr)
     payload = {"entry_id": entry_id, **report.to_dict(), "reporting_links": links}
     hass.bus.async_fire(EVENT_NEW_REPORT, payload)
+    hass.bus.async_fire(LEGACY_EVENT_NEW_REPORT, payload)
     title = f"Lost Pet Watch: {report.name} ({report.snr})"
     lines = [
         f"{key}: {value}"
@@ -56,7 +57,8 @@ async def notify(
         if value is not None
     ]
     message = "\n".join([*lines, report.detail_url])
-    identifier = f"{DOMAIN}_{entry_id}_{report.snr}"
+    # Keep persistent notification IDs stable across the domain migration.
+    identifier = f"{LEGACY_DOMAIN}_{entry_id}_{report.snr}"
     calls: list[tuple[str, str, dict[str, Any]]] = []
     if (
         profile.persistent_notifications

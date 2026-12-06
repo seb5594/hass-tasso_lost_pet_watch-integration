@@ -7,7 +7,7 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from lost_pet_watch_api import MissingPetReport
 
-from .const import DOMAIN
+from .identity import device_identity
 
 _LEGACY_TITLE = re.compile(r"TASSO -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?")
 
@@ -42,20 +42,21 @@ def async_update_legacy_entry_title(hass, entry) -> None:
             return
 
 
-def area_identifier(entry_id: str) -> tuple[str, str]:
+def area_identifier(entry) -> tuple[str, str]:
     """Use the config entry as the stable parent device identity."""
-    return DOMAIN, entry_id
+    return device_identity(entry)
 
 
-def pet_identifier(entry_id: str, snr: str) -> tuple[str, str]:
+def pet_identifier(entry, snr: str) -> tuple[str, str]:
     """Keep the same notice separate in independently configured search areas."""
-    return DOMAIN, f"{entry_id}:{snr}"
+    domain, stable_id = device_identity(entry)
+    return domain, f"{stable_id}:{snr}"
 
 
 def area_device_info(entry) -> dict:
     """Describe the logical parent of all notices in one search area."""
     return {
-        "identifiers": {area_identifier(entry.entry_id)},
+        "identifiers": {area_identifier(entry)},
         "name": entry.title,
         "model": "Missing-pet search area",
     }
@@ -63,13 +64,13 @@ def area_device_info(entry) -> dict:
 
 def pet_device_info(hass, entry, report: MissingPetReport) -> dict:
     """Associate every notice entity with its own child device."""
-    identifier = pet_identifier(entry.entry_id, report.snr)
+    identifier = pet_identifier(entry, report.snr)
     name = f"{report.name or report.species or 'Animal'} ({report.snr})"
     registry = dr.async_get(hass)
     if hasattr(registry, "async_get_or_create_child"):
         # HA 2026.8+ has actual lightweight child devices rather than via_device links.
         parent = cast(Any, registry).async_get_device_by_identifier(
-            area_identifier(entry.entry_id), entry.entry_id
+            area_identifier(entry), entry.entry_id
         )
         if parent is not None:
             return {
@@ -79,7 +80,7 @@ def pet_device_info(hass, entry, report: MissingPetReport) -> dict:
             }
     return {
         "identifiers": {identifier},
-        "via_device": area_identifier(entry.entry_id),
+        "via_device": area_identifier(entry),
         "name": name,
         "model": "Public missing-pet notice",
         "configuration_url": report.detail_url,
@@ -94,12 +95,12 @@ def async_register_area_device(hass, entry) -> None:
     )
 
 
-def async_remove_pet_device_if_empty(hass, entry_id: str, snr: str) -> None:
+def async_remove_pet_device_if_empty(hass, entry, snr: str) -> None:
     """Remove a notice device after its last sensor or map marker has gone."""
     registry = dr.async_get(hass)
-    identifier = pet_identifier(entry_id, snr)
+    identifier = pet_identifier(entry, snr)
     if hasattr(registry, "async_get_child_device_by_identifier"):
-        device = registry.async_get_child_device_by_identifier(identifier, entry_id)
+        device = registry.async_get_child_device_by_identifier(identifier, entry.entry_id)
     else:
         device = registry.async_get_device({identifier})
     if device and not er.async_entries_for_device(er.async_get(hass), device.id, True):

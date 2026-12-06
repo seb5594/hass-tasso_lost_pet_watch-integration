@@ -5,9 +5,10 @@ from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
 from lost_pet_watch_api import distance_km
 
-from .const import DOMAIN
+from .const import LEGACY_DOMAIN
 from .coordinator import TassoCoordinator
 from .devices import async_remove_pet_device_if_empty, pet_device_info
+from .identity import entity_identity
 from .infrastructure.compat import runtime
 
 
@@ -31,7 +32,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         registry = er.async_get(hass)
         if entity.entity_id and registry.async_get(entity.entity_id):
             registry.async_remove(entity.entity_id)
-        async_remove_pet_device_if_empty(hass, entry.entry_id, entity.snr)
+        async_remove_pet_device_if_empty(hass, entry, entity.snr)
 
     entry.async_on_unload(coordinator.async_add_listener(update))
     update()
@@ -40,7 +41,8 @@ async def async_setup_entry(hass, entry, async_add_entities):
 class TassoLocation(CoordinatorEntity[TassoCoordinator], GeolocationEvent):
     @property
     def source(self):
-        return DOMAIN
+        # Keep the geo-location source so existing map cards stay connected.
+        return LEGACY_DOMAIN
 
     _attr_unit_of_measurement = "km"
     _attr_icon = "mdi:paw"
@@ -48,7 +50,7 @@ class TassoLocation(CoordinatorEntity[TassoCoordinator], GeolocationEvent):
     def __init__(self, coordinator, snr):
         super().__init__(coordinator)
         self.snr = snr
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_{snr}"
+        self._attr_unique_id = f"{entity_identity(coordinator.entry)}_{snr}"
         self._report = coordinator.data.by_snr[snr]
 
     @property

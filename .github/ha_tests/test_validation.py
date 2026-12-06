@@ -8,10 +8,10 @@ import voluptuous as vol
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 
-from custom_components.tasso_tierregister.domain.profile import SearchProfile
-from custom_components.tasso_tierregister.services import async_register_services
+from custom_components.lost_pet_watch.domain.profile import SearchProfile
+from custom_components.lost_pet_watch.services import async_register_services
 
-DOMAIN = "tasso_tierregister"
+DOMAIN = "lost_pet_watch"
 
 
 async def test_frontend_flow_is_json_serializable(hass, hass_client):
@@ -96,7 +96,7 @@ async def test_services_after_last_area_removed(hass):
 
 
 async def test_geocoding_returns_postcode_and_zone_address(hass, monkeypatch):
-    from custom_components.tasso_tierregister.infrastructure import geocoding
+    from custom_components.lost_pet_watch.infrastructure import geocoding
 
     class Response:
         async def __aenter__(self):
@@ -136,7 +136,7 @@ async def test_geocoding_returns_postcode_and_zone_address(hass, monkeypatch):
 
 
 async def test_geocoding_provider_failure_does_not_block_setup(hass, monkeypatch):
-    from custom_components.tasso_tierregister.infrastructure import geocoding
+    from custom_components.lost_pet_watch.infrastructure import geocoding
 
     class Session:
         def get(self, *args, **kwargs):
@@ -147,7 +147,7 @@ async def test_geocoding_provider_failure_does_not_block_setup(hass, monkeypatch
 
 
 async def test_geocoding_without_postcode_or_locality_returns_empty(hass, monkeypatch):
-    from custom_components.tasso_tierregister.infrastructure import geocoding
+    from custom_components.lost_pet_watch.infrastructure import geocoding
 
     class Response:
         async def __aenter__(self):
@@ -171,7 +171,7 @@ async def test_geocoding_without_postcode_or_locality_returns_empty(hass, monkey
 
 
 async def test_geocoding_ignores_malformed_provider_data(hass, monkeypatch):
-    from custom_components.tasso_tierregister.infrastructure import geocoding
+    from custom_components.lost_pet_watch.infrastructure import geocoding
 
     class Response:
         async def __aenter__(self):
@@ -195,7 +195,7 @@ async def test_geocoding_ignores_malformed_provider_data(hass, monkeypatch):
 
 
 async def test_failed_address_lookup_can_retry_after_its_cache_expires(hass, monkeypatch):
-    from custom_components.tasso_tierregister.infrastructure import geocoding
+    from custom_components.lost_pet_watch.infrastructure import geocoding
 
     class Response:
         async def __aenter__(self):
@@ -222,8 +222,84 @@ async def test_failed_address_lookup_can_retry_after_its_cache_expires(hass, mon
     session = Session()
     monkeypatch.setattr(geocoding, "async_get_clientsession", lambda _: session)
     assert await geocoding.async_place_label(hass, 50.1, 8.7) == ""
-    cache = hass.data["tasso_tierregister_geocoding"]
+    cache = hass.data["lost_pet_watch_geocoding"]
     cache["cache"][(50.1, 8.7)] = ({}, 0)
     cache["next_at"] = 0
     assert await geocoding.async_place_label(hass, 50.1, 8.7) == "63067 Offenbach"
     assert session.calls == 2
+
+
+def test_setup_schema_falls_back_to_first_available_zone_and_exposes_lookup():
+    from custom_components.lost_pet_watch.config_flow import schema, setup_schema
+
+    fallback = setup_schema(
+        {"zone_entity_id": "zone.deleted", "radius_km": 25}, {"zone.work": "Office"}
+    )
+    fields = {marker.schema: marker for marker in fallback.schema}
+    assert fields["zone_entity_id"].default() == "zone.work"
+    assert fields["radius_km"].default() == 25
+    extended = schema({}, offer_lookup=True)
+    assert "lookup_place" in {marker.schema for marker in extended.schema}
+
+
+@pytest.mark.parametrize(
+    "values,expected",
+    [
+        ({"latitude": "bad", "longitude": 0}, {"latitude": "invalid_coordinates"}),
+        ({"latitude": 0, "longitude": 181}, {"longitude": "invalid_coordinates"}),
+        ({"latitude": 0, "longitude": 0, "radius_km": 13}, {"radius_km": "invalid_radius"}),
+        (
+            {"latitude": 0, "longitude": 0, "transponder": "123"},
+            {"transponder": "invalid_transponder"},
+        ),
+        (
+            {"latitude": 0, "longitude": 0, "notify_service": "notify.Bad"},
+            {"notify_service": "invalid_notify"},
+        ),
+    ],
+)
+def test_field_errors_name_the_rejected_setup_values(values, expected):
+    from custom_components.lost_pet_watch.config_flow import field_errors
+
+    assert field_errors(values) == expected
+
+
+async def test_zone_address_lookup_handles_zone_removed_during_form_load(hass, monkeypatch):
+    from custom_components.lost_pet_watch import config_flow
+
+    hass.states.async_set(
+        "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
+    )
+    monkeypatch.setattr(config_flow, "zone_options", lambda _: {"zone.work": "Office"})
+    monkeypatch.setattr(type(hass.states), "get", lambda _states, _entity_id: None)
+
+    assert await config_flow.async_zone_options(hass) == {"zone.work": "Office"}
+
+
+async def test_zone_address_lookup_skips_malformed_and_non_finite_coordinates(hass, monkeypatch):
+    from types import SimpleNamespace
+
+    from custom_components.lost_pet_watch import config_flow
+
+    monkeypatch.setattr(
+        config_flow,
+        "zone_options",
+        lambda _: {"zone.bad": "Bad", "zone.nan": "NaN"},
+    )
+    states = {
+        "zone.bad": SimpleNamespace(
+            name="Bad", entity_id="zone.bad", attributes={"latitude": "oops", "longitude": 1}
+        ),
+        "zone.nan": SimpleNamespace(
+            name="NaN", entity_id="zone.nan", attributes={"latitude": "nan", "longitude": 1}
+        ),
+    }
+    monkeypatch.setattr(type(hass.states), "get", lambda _states, entity_id: states.get(entity_id))
+    lookup = AsyncMock()
+    monkeypatch.setattr(config_flow, "async_address_label", lookup)
+
+    assert await config_flow.async_zone_options(hass) == {
+        "zone.bad": "Bad",
+        "zone.nan": "NaN",
+    }
+    lookup.assert_not_awaited()

@@ -1,5 +1,5 @@
 {
-  "domain": "tasso_tierregister",
+  "domain": "lost_pet_watch",
   "name": "Lost Pet Watch",
   "after_dependencies": [
     "http"
@@ -18,5 +18,5 @@
   "requirements": [
     "lost-pet-watch-api@https://github.com/seb5594/aiotasso_lost-pet-watch-api/archive/40065c6361d027581a90d908c35f16249ee27afb.zip"
   ],
-  "version": "2026.12.06.2"
+  "version": "2026.12.06.3"
 }

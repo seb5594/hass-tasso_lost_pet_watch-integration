@@ -14,9 +14,10 @@ from homeassistant.loader import async_get_integration
 from homeassistant.setup import async_setup_component
 from lost_pet_watch_api import TassoError, get_reporting_links
 
-from .const import DOMAIN
+from .const import DOMAIN, LEGACY_DOMAIN
 
-CARD_PATH = "/tasso-tierregister-card.js"
+CARD_PATH = "/lost-pet-watch-card.js"
+LEGACY_CARD_PATH = "/tasso-tierregister-card.js"
 _LOGGER = logging.getLogger(__name__)
 
 
@@ -44,18 +45,26 @@ async def async_register_card(hass):
             if hass.http is None and not await async_setup_component(hass, "http", {}):
                 _LOGGER.warning("Could not register the TASSO e.V. card: HTTP is unavailable")
                 return
-            path = str(Path(__file__).parent / "www" / "tasso-tierregister-card.js")
+            path = str(Path(__file__).parent / "www" / "lost-pet-watch-card.js")
+            # An already loaded old integration owns this URL in the current HA session.
+            # Its file remains available until the next restart, so don't register it twice.
+            static_paths = [CARD_PATH]
+            if not hass.data.get(f"{LEGACY_DOMAIN}_card_registered"):
+                static_paths.append(LEGACY_CARD_PATH)
             if hasattr(hass.http, "async_register_static_paths"):
                 static_path_config = importlib.import_module(
                     "homeassistant.components.http"
                 ).StaticPathConfig
                 await hass.http.async_register_static_paths(
-                    [static_path_config(CARD_PATH, path, True)]
+                    [static_path_config(url, path, True) for url in static_paths]
                 )
             else:
-                hass.http.register_static_path(CARD_PATH, path, cache_headers=True)
+                for url in static_paths:
+                    hass.http.register_static_path(url, path, cache_headers=True)
             websocket_api.async_register_command(hass, websocket_reports)
+            websocket_api.async_register_command(hass, websocket_legacy_reports)
             websocket_api.async_register_command(hass, websocket_detail)
+            websocket_api.async_register_command(hass, websocket_legacy_detail)
             hass.data[f"{DOMAIN}_card_registered"] = True
 
         if hass.data.get(f"{DOMAIN}_card_frontend_registered"):
@@ -93,8 +102,18 @@ def websocket_reports(hass, connection, msg):
     connection.send_result(msg["id"], list(reports.values()))
 
 
+@websocket_api.websocket_command({vol.Required("type"): f"{LEGACY_DOMAIN}/reports"})
+@callback
+def websocket_legacy_reports(hass, connection, msg):
+    """Keep old cards working after their search areas move to the new domain."""
+    websocket_reports(hass, connection, msg)
+
+
 @websocket_api.websocket_command(
-    {vol.Required("type"): f"{DOMAIN}/detail", vol.Required("snr"): str}
+    {
+        vol.Required("type"): f"{DOMAIN}/detail",
+        vol.Required("snr"): str,
+    }
 )
 async def websocket_detail(hass, connection, msg):
     """Enrich one selected public notice without bloating sensor attributes."""
@@ -119,3 +138,14 @@ async def websocket_detail(hass, connection, msg):
         connection.send_result(msg["id"], item)
         return
     connection.send_error(msg["id"], "not_found", "Notice not found")
+
+
+@websocket_api.websocket_command(
+    {
+        vol.Required("type"): f"{LEGACY_DOMAIN}/detail",
+        vol.Required("snr"): str,
+    }
+)
+async def websocket_legacy_detail(hass, connection, msg):
+    """Keep legacy detail links connected to the migrated public notice data."""
+    await websocket_detail(hass, connection, msg)

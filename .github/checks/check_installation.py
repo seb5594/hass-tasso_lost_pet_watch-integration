@@ -8,7 +8,7 @@ from pathlib import Path
 
 
 def main():
-    manifest = Path("custom_components/tasso_tierregister/manifest.json")
+    manifest = Path("custom_components/lost_pet_watch/manifest.json")
     requirements = json.loads(manifest.read_text())["requirements"]
     with tempfile.TemporaryDirectory(prefix="tasso-dependency-") as destination:
         subprocess.run(

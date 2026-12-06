@@ -10,11 +10,20 @@ from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .const import DOMAIN
+from .const import DOMAIN, LEGACY_DOMAIN, LEGACY_ENTRY_ID
 from .domain.profile import SearchProfile
 from .infrastructure.geocoding import async_address_label, async_place_label
+from .migration import unmigrated_entries
 
 _ZONE_LABEL_BUDGET_SECONDS = 10
+
+
+def _entry_fingerprint(entry):
+    """Return a configured search fingerprint, skipping malformed legacy records."""
+    try:
+        return SearchProfile.from_mapping({**entry.data, **entry.options}).fingerprint
+    except (ValueError, KeyError, TypeError):
+        return None
 
 
 def schema(defaults, *, offer_lookup=False):
@@ -184,57 +193,150 @@ def field_errors(data):
     return errors
 
 
-class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
+class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call-arg]
     VERSION = 1
 
     async def async_step_user(self, user_input=None):
-        errors: dict[str, str] = {}
-        if user_input is not None:
-            data = dict(user_input)
-            zone_id = data.pop("zone_entity_id", "")
-            latitude: float | None = None
-            longitude: float | None = None
-            zone_name = ""
-            if zone_id == "__home__":
-                latitude = self.hass.config.latitude
-                longitude = self.hass.config.longitude
-                zone_name = self.hass.config.location_name or "Home"
-            else:
-                zone = self.hass.states.get(zone_id)
-                if zone:
-                    latitude = zone.attributes.get("latitude")
-                    longitude = zone.attributes.get("longitude")
-                    zone_name = zone.name or zone.entity_id.removeprefix("zone.")
-            if latitude is None or longitude is None:
-                errors = {"zone_entity_id": "invalid_zone"}
-            else:
-                data["latitude"] = latitude
-                data["longitude"] = longitude
-                try:
-                    profile = SearchProfile.from_mapping(data)
-                except (ValueError, KeyError, TypeError):
-                    errors = field_errors(data) or {"base": "invalid_config"}
-                else:
-                    label = await async_place_label(self.hass, latitude, longitude)
-                    if label and not data.get("postal_code_or_city", "").strip():
-                        data["postal_code_or_city"] = label
-                        profile = SearchProfile.from_mapping(data)
-                    # Options can change a search area; compare its current configuration.
-                    if any(
-                        SearchProfile.from_mapping({**entry.data, **entry.options}).fingerprint
-                        == profile.fingerprint
-                        for entry in self._async_current_entries()
-                    ):
-                        return self.async_abort(reason="already_configured")
-                    return self.async_create_entry(
-                        title=f"Lost Pet Watch · {zone_name}" + (f" · {label}" if label else ""),
-                        data=data,
+        if user_input is not None and "setup_mode" in user_input:
+            if user_input["setup_mode"] == "import_legacy":
+                return await self.async_step_import_legacy()
+            return await self._show_new_search_form("new_search")
+
+        legacy_entries = unmigrated_entries(self.hass)
+        if legacy_entries:
+            if hasattr(self, "async_show_menu"):
+                if user_input is None:
+                    return self.async_show_menu(
+                        step_id="user",
+                        menu_options=["import_legacy", "new_search"],
                     )
-        defaults = user_input or {}
+            elif user_input is None:
+                # The menu flow helper was added after the oldest HA releases we support.
+                return self.async_show_form(
+                    step_id="user",
+                    data_schema=vol.Schema(
+                        {
+                            vol.Required("setup_mode", default="import_legacy"): vol.In(
+                                {
+                                    "import_legacy": "Import an existing search",
+                                    "new_search": "Set up a new search",
+                                }
+                            )
+                        }
+                    ),
+                )
+        elif user_input is None:
+            return await self._show_new_search_form("user")
+        if user_input is None:
+            return await self._show_new_search_form("user")
+
+        return await self._create_new_search(user_input)
+
+    async def async_step_new_search(self, user_input=None):
+        if user_input is None:
+            return await self._show_new_search_form("new_search")
+        return await self._create_new_search(user_input)
+
+    async def _show_new_search_form(self, step_id):
         return self.async_show_form(
-            step_id="user",
-            data_schema=setup_schema(defaults, await async_zone_options(self.hass)),
+            step_id=step_id,
+            data_schema=setup_schema({}, await async_zone_options(self.hass)),
+        )
+
+    async def _create_new_search(self, user_input):
+        errors: dict[str, str] = {}
+        data = dict(user_input)
+        zone_id = data.pop("zone_entity_id", "")
+        latitude: float | None = None
+        longitude: float | None = None
+        zone_name = ""
+        if zone_id == "__home__":
+            latitude = self.hass.config.latitude
+            longitude = self.hass.config.longitude
+            zone_name = self.hass.config.location_name or "Home"
+        else:
+            zone = self.hass.states.get(zone_id)
+            if zone:
+                latitude = zone.attributes.get("latitude")
+                longitude = zone.attributes.get("longitude")
+                zone_name = zone.name or zone.entity_id.removeprefix("zone.")
+        if latitude is None or longitude is None:
+            errors = {"zone_entity_id": "invalid_zone"}
+        else:
+            data["latitude"] = latitude
+            data["longitude"] = longitude
+            try:
+                profile = SearchProfile.from_mapping(data)
+            except (ValueError, KeyError, TypeError):
+                errors = field_errors(data) or {"base": "invalid_config"}
+            else:
+                label = await async_place_label(self.hass, latitude, longitude)
+                if label and not data.get("postal_code_or_city", "").strip():
+                    data["postal_code_or_city"] = label
+                    profile = SearchProfile.from_mapping(data)
+                # Imported legacy entries count too, so normal setup cannot duplicate them.
+                current_entries = [
+                    *self._async_current_entries(),
+                    *self.hass.config_entries.async_entries(LEGACY_DOMAIN),
+                ]
+                if any(
+                    _entry_fingerprint(entry) == profile.fingerprint for entry in current_entries
+                ):
+                    return self.async_abort(reason="already_configured")
+                return self.async_create_entry(
+                    title=f"Lost Pet Watch · {zone_name}" + (f" · {label}" if label else ""),
+                    data=data,
+                )
+        return self.async_show_form(
+            step_id="new_search" if unmigrated_entries(self.hass) else "user",
+            data_schema=setup_schema(user_input, await async_zone_options(self.hass)),
             errors=errors,
+        )
+
+    async def async_step_import_legacy(self, user_input=None):
+        """Import one old search area without asking the user to enter it again."""
+        choices = {
+            entry.entry_id: f"{entry.title} ({entry.entry_id[:8]})"
+            for entry in unmigrated_entries(self.hass)
+        }
+        if not choices:
+            return self.async_abort(reason="legacy_not_found")
+        if user_input is None:
+            return self.async_show_form(
+                step_id="import_legacy",
+                data_schema=vol.Schema({vol.Required("legacy_entry_id"): vol.In(choices)}),
+            )
+
+        legacy_entry = self.hass.config_entries.async_get_entry(user_input.get("legacy_entry_id"))
+        if legacy_entry is None or legacy_entry.entry_id not in choices:
+            return self.async_show_form(
+                step_id="import_legacy",
+                data_schema=vol.Schema({vol.Required("legacy_entry_id"): vol.In(choices)}),
+                errors={"legacy_entry_id": "legacy_not_found"},
+            )
+
+        if any(
+            entry.data.get(LEGACY_ENTRY_ID) == legacy_entry.entry_id
+            for entry in self._async_current_entries()
+        ):
+            return self.async_abort(reason="already_imported")
+
+        try:
+            SearchProfile.from_mapping({**legacy_entry.data, **legacy_entry.options})
+        except (ValueError, KeyError, TypeError):
+            return self.async_abort(reason="legacy_invalid")
+
+        await self.async_set_unique_id(f"{LEGACY_DOMAIN}:{legacy_entry.entry_id}")
+        self._abort_if_unique_id_configured()
+        data = dict(legacy_entry.data)
+        data[LEGACY_ENTRY_ID] = legacy_entry.entry_id
+        title = legacy_entry.title or "Lost Pet Watch"
+        if title.startswith("TASSO e.V. · "):
+            title = title.replace("TASSO e.V. · ", "Lost Pet Watch · ", 1)
+        return self.async_create_entry(
+            title=title,
+            data=data,
+            options=dict(legacy_entry.options),
         )
 
     @staticmethod

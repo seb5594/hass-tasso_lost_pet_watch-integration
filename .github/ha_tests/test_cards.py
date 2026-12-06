@@ -10,15 +10,15 @@ from homeassistant.components import frontend
 from homeassistant.setup import async_setup_component
 from lost_pet_watch_api import TassoConnectionError
 
-from custom_components.tasso_tierregister import cards
-from custom_components.tasso_tierregister.cards import websocket_detail, websocket_reports
-from custom_components.tasso_tierregister.domain.profile import SearchProfile
-from custom_components.tasso_tierregister.infrastructure.notifications import (
+from custom_components.lost_pet_watch import cards
+from custom_components.lost_pet_watch.cards import websocket_detail, websocket_reports
+from custom_components.lost_pet_watch.domain.profile import SearchProfile
+from custom_components.lost_pet_watch.infrastructure.notifications import (
     notify,
     render_action_data,
 )
 
-DOMAIN = "tasso_tierregister"
+DOMAIN = "lost_pet_watch"
 
 
 async def test_card_module_is_loaded_once_even_for_parallel_search_areas(monkeypatch):
@@ -26,18 +26,91 @@ async def test_card_module_is_loaded_once_even_for_parallel_search_areas(monkeyp
     http = SimpleNamespace(register_static_path=Mock())
     hass = SimpleNamespace(data={frontend.DATA_EXTRA_MODULE_URL: set()}, http=http)
     register_command = Mock()
-    get_integration = AsyncMock(return_value=SimpleNamespace(manifest={"version": "2026.12.04.1"}))
+    get_integration = AsyncMock(return_value=SimpleNamespace(manifest={"version": "2026.12.06.3"}))
     monkeypatch.setattr(cards.websocket_api, "async_register_command", register_command)
     monkeypatch.setattr(cards, "async_get_integration", get_integration)
 
     await asyncio.gather(cards.async_register_card(hass), cards.async_register_card(hass))
 
-    http.register_static_path.assert_called_once()
-    assert register_command.call_count == 2
-    assert hass.data[frontend.DATA_EXTRA_MODULE_URL] == {
-        "/tasso-tierregister-card.js?v=2026.12.04.1"
+    assert [call.args[0] for call in http.register_static_path.call_args_list] == [
+        "/lost-pet-watch-card.js",
+        "/tasso-tierregister-card.js",
+    ]
+    assert register_command.call_count == 4
+    assert {call.args[1]._ws_command for call in register_command.call_args_list} == {
+        "lost_pet_watch/reports",
+        "lost_pet_watch/detail",
+        "tasso_tierregister/reports",
+        "tasso_tierregister/detail",
     }
+    assert hass.data[frontend.DATA_EXTRA_MODULE_URL] == {"/lost-pet-watch-card.js?v=2026.12.06.3"}
     get_integration.assert_awaited_once()
+
+
+async def test_card_can_register_static_paths_asynchronously(monkeypatch):
+    """Newer HA static path APIs get both current and compatibility URLs."""
+    static_paths = AsyncMock()
+    hass = SimpleNamespace(
+        data={frontend.DATA_EXTRA_MODULE_URL: set()},
+        http=SimpleNamespace(async_register_static_paths=static_paths),
+    )
+    register_command = Mock()
+    monkeypatch.setattr(cards.websocket_api, "async_register_command", register_command)
+    monkeypatch.setattr(
+        cards.importlib,
+        "import_module",
+        lambda _: SimpleNamespace(StaticPathConfig=lambda url, path, cache: (url, path, cache)),
+    )
+    monkeypatch.setattr(
+        cards,
+        "async_get_integration",
+        AsyncMock(return_value=SimpleNamespace(manifest={"version": "2026.12.06.3"})),
+    )
+
+    await cards.async_register_card(hass)
+
+    registered = static_paths.await_args.args[0]
+    assert [item[0] for item in registered] == [
+        "/lost-pet-watch-card.js",
+        "/tasso-tierregister-card.js",
+    ]
+
+
+async def test_card_setup_handles_missing_http_component(monkeypatch):
+    """A missing HTTP service skips registration without blocking integration setup."""
+    hass = SimpleNamespace(data={}, http=None)
+    setup_http = AsyncMock(return_value=False)
+    monkeypatch.setattr(cards, "async_setup_component", setup_http)
+
+    await cards.async_register_card(hass)
+
+    setup_http.assert_awaited_once_with(hass, "http", {})
+    assert not hass.data.get(f"{DOMAIN}_card_registered")
+
+
+async def test_card_registration_preserves_existing_legacy_static_route(monkeypatch):
+    """An active old component keeps its registered URL until Home Assistant restarts."""
+    http = SimpleNamespace(register_static_path=Mock())
+    hass = SimpleNamespace(
+        data={
+            frontend.DATA_EXTRA_MODULE_URL: set(),
+            "tasso_tierregister_card_registered": True,
+        },
+        http=http,
+    )
+    register_command = Mock()
+    monkeypatch.setattr(cards.websocket_api, "async_register_command", register_command)
+    monkeypatch.setattr(
+        cards,
+        "async_get_integration",
+        AsyncMock(return_value=SimpleNamespace(manifest={"version": "2026.12.06.3"})),
+    )
+
+    await cards.async_register_card(hass)
+
+    http.register_static_path.assert_called_once()
+    assert http.register_static_path.call_args.args[0] == "/lost-pet-watch-card.js"
+    assert register_command.call_count == 4
 
 
 async def test_card_is_available_without_a_manual_lovelace_resource(hass, monkeypatch):
@@ -50,7 +123,7 @@ async def test_card_is_available_without_a_manual_lovelace_resource(hass, monkey
 
     await cards.async_register_card(hass)
 
-    assert "/tasso-tierregister-card.js?v=2026.12.04.1" in hass.data[frontend.DATA_EXTRA_MODULE_URL]
+    assert "/lost-pet-watch-card.js?v=2026.12.04.1" in hass.data[frontend.DATA_EXTRA_MODULE_URL]
 
 
 async def test_card_reports_and_selected_detail(hass, client):
@@ -89,6 +162,32 @@ async def test_card_reports_and_selected_detail(hass, client):
     client.get_report.assert_awaited_once_with(report.snr)
     await websocket_detail(hass, connection, {"id": 3, "snr": "missing"})
     connection.send_error.assert_called_with(3, "not_found", "Notice not found")
+
+
+async def test_legacy_card_websocket_commands_use_new_data_and_nearest_duplicate(hass, client):
+    from custom_components.lost_pet_watch.cards import (
+        websocket_legacy_detail,
+        websocket_legacy_reports,
+    )
+
+    report = client.get_report.return_value
+    farther = replace(report, distance_km=8.2)
+    nearer = replace(report, distance_km=1.4)
+    hass.data[DOMAIN] = {
+        "empty": SimpleNamespace(data=None),
+        "far": SimpleNamespace(data=SimpleNamespace(reports=(farther,)), entry=None),
+        "near": SimpleNamespace(data=SimpleNamespace(reports=(nearer,)), entry=None),
+    }
+    connection = Mock()
+
+    websocket_legacy_reports(hass, connection, {"id": 5})
+
+    rows = connection.send_result.call_args.args[1]
+    assert len(rows) == 1
+    assert rows[0]["distance_km"] == 1.4
+    assert "search_center" not in rows[0]
+    await websocket_legacy_detail(hass, connection, {"id": 6, "snr": "missing"})
+    connection.send_error.assert_called_with(6, "not_found", "Notice not found")
 
 
 async def test_card_detail_handles_provider_failure(hass, client):

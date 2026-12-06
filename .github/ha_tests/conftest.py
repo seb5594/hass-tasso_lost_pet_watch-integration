@@ -24,7 +24,7 @@ def client():
         (report,), datetime.now(timezone.utc), 1, True, 1
     )
     gateway.get_report.return_value = report
-    with patch("custom_components.tasso_tierregister.TassoClient", return_value=gateway):
+    with patch("custom_components.lost_pet_watch.TassoClient", return_value=gateway):
         yield gateway
 
 

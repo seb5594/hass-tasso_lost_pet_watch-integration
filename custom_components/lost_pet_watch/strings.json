@@ -6,8 +6,28 @@
         "title": "Search area",
         "description": "Searches public missing-pet notices from TASSO e.V. every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
         "data": {
+        "setup_mode": "Setup choice",
           "zone_entity_id": "Search zone",
           "radius_km": "Radius (km, steps of 5)"
+        },
+        "menu_options": {
+          "import_legacy": "Import an existing search",
+          "new_search": "Set up a new search"
+        }
+      },
+      "new_search": {
+        "title": "Search area",
+        "description": "Searches public missing-pet notices from TASSO e.V. every 6 hours by default. Coordinates are used as the search center. No initial notifications unless enabled. This is an independent, unofficial integration.",
+        "data": {
+          "zone_entity_id": "Search zone",
+          "radius_km": "Radius (km, steps of 5)"
+        }
+      },
+      "import_legacy": {
+        "title": "Import an existing search",
+        "description": "Choose a previous TASSO search area. Its filters, notifications, history and entity IDs will be carried over.",
+        "data": {
+          "legacy_entry_id": "Existing search area"
         }
       }
     },
@@ -17,10 +37,14 @@
       "invalid_radius": "Choose 5 to 100 km in steps of 5.",
       "invalid_transponder": "Leave blank or enter 10, 12 or 15 ASCII digits.",
       "invalid_notify": "Leave blank or enter a service such as notify.mobile_app_phone.",
-      "invalid_zone": "This zone has no valid coordinates."
+      "invalid_zone": "This zone has no valid coordinates.",
+      "legacy_not_found": "The previous search could not be found. Start the import again."
     },
     "abort": {
-      "already_configured": "This search is already configured."
+      "already_configured": "This search is already configured.",
+      "legacy_not_found": "There is no previous search left to import.",
+      "already_imported": "This previous search has already been imported.",
+      "legacy_invalid": "The saved search settings are invalid and could not be imported."
     }
   },
   "options": {
