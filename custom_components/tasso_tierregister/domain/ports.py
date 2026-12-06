@@ -5,7 +5,7 @@ from __future__ import annotations
 from datetime import date
 from typing import Any, Optional, Protocol
 
-from aiotasso_tierregister import MissingPetReport, SearchFilter, SearchSnapshot
+from lost_pet_watch_api import MissingPetReport, SearchFilter, SearchSnapshot
 
 
 class Gateway(Protocol):

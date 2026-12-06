@@ -6,9 +6,9 @@ from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
 
 import pytest
-from aiotasso_tierregister import TassoConnectionError
 from homeassistant.components import frontend
 from homeassistant.setup import async_setup_component
+from lost_pet_watch_api import TassoConnectionError
 
 from custom_components.tasso_tierregister import cards
 from custom_components.tasso_tierregister.cards import websocket_detail, websocket_reports
@@ -150,5 +150,5 @@ async def test_multiple_notify_services_and_script_action(hass, client):
         ("notify", "tablet"),
         ("script", "turn_on"),
     ]
-    assert calls[-1][2]["variables"]["title"].startswith("TASSO e.V.:")
+    assert calls[-1][2]["variables"]["title"].startswith("Lost Pet Watch:")
     assert "TASSO e.V. hotline" in calls[-1][2]["variables"]["message"]

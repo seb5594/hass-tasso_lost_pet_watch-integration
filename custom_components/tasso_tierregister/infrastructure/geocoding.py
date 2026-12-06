@@ -10,8 +10,7 @@ from ..const import DOMAIN
 _GEOCODING_KEY = f"{DOMAIN}_geocoding"
 _REVERSE_URL = "https://nominatim.openstreetmap.org/reverse"
 _USER_AGENT = (
-    "TASSO-Tierregister-Home-Assistant "
-    "(https://github.com/seb5594/hass-tasso_tierregister-integration)"
+    "Lost-Pet-Watch-Home-Assistant (https://github.com/seb5594/lost-pet-watch-home-assistant)"
 )
 
 

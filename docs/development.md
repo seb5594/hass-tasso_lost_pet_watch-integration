@@ -1,10 +1,10 @@
 # Development and release
 
-Clone this repository, `aiotasso_tierregister` and `hass-workflows`. Build the library wheel
+Clone this repository, `lost-pet-watch-api` and `hass-workflows`. Build the library wheel
 with `python -m build --wheel`. From this repository:
 
 ```sh
-UV_FIND_LINKS=../aiotasso_tierregister/dist \
+UV_FIND_LINKS=../lost-pet-watch-api/dist \
   python ../hass-workflows/.scripts/ha_matrix.py run --live
 ```
 
@@ -30,7 +30,8 @@ deprecation warnings.
 ## Publishing order when switching back to PyPI
 
 1. Merge the `hass-workflows` tag-only release opt-in for this repository.
-2. Configure the library's PyPI Trusted Publisher, review and publish `aiotasso-tierregister==0.1.0`.
+2. Configure the library's PyPI Trusted Publisher for `lost-pet-watch-api`, review and publish
+   `lost-pet-watch-api==2026.12.06`.
 3. Verify a clean install from PyPI, then merge and rerun this repository's checks.
 4. Tag the next integration version; the shared engine builds the HACS ZIP and GitHub release.
 5. Test HACS custom-repository installation. Default-catalog submission is a separate,

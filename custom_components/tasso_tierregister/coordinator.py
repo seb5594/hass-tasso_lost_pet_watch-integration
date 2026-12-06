@@ -3,11 +3,11 @@
 import logging
 from datetime import timedelta
 
-from aiotasso_tierregister import TassoError
 from homeassistant.config_entries import ConfigEntry
 from homeassistant.core import HomeAssistant
 from homeassistant.helpers.update_coordinator import DataUpdateCoordinator, UpdateFailed
 from homeassistant.util import dt as dt_util
+from lost_pet_watch_api import TassoError
 
 from .application.monitor import MonitorState, SearchMonitor
 from .const import DOMAIN

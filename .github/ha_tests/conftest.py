@@ -4,7 +4,7 @@ from datetime import date, datetime, timezone
 from unittest.mock import AsyncMock, patch
 
 import pytest
-from aiotasso_tierregister import MissingPetReport, SearchSnapshot
+from lost_pet_watch_api import MissingPetReport, SearchSnapshot
 
 
 @pytest.fixture

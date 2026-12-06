@@ -1,6 +1,6 @@
-# TASSO e.V. Tierregister für Home Assistant
+# Lost Pet Watch für Home Assistant
 
-![Logo der TASSO-e.V.-Tierregister-Integration](custom_components/tasso_tierregister/brand/logo@2x.png)
+![Logo der Lost-Pet-Watch-Integration](custom_components/tasso_tierregister/brand/logo@2x.png)
 
 Öffentliche Suchmeldungen vermisster Tiere von TASSO e.V. im eigenen Umkreis anzeigen.
 Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff auf private Halterdaten.
@@ -16,16 +16,20 @@ Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff 
 
 ## Installation und erste Einrichtung
 
-Füge `https://github.com/seb5594/hass-tasso_tierregister-integration` in HACS als
+Füge `https://github.com/seb5594/lost-pet-watch-home-assistant` in HACS als
 **benutzerdefiniertes Integrations-Repository** hinzu. Lade die Integration herunter und
 starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste →
-Integration hinzufügen → TASSO e.V. Tierregister**. Für eine manuelle Installation kopierst du
+Integration hinzufügen → Lost Pet Watch**. Für eine manuelle Installation kopierst du
 `custom_components/tasso_tierregister` in dein HA-Konfigurationsverzeichnis und startest HA
-neu. Die Abhängigkeit [aiotasso_tierregister](https://github.com/seb5594/aiotasso_tierregister)
+neu. Die Abhängigkeit [lost-pet-watch-api](https://github.com/seb5594/lost-pet-watch-api)
 wird aus einem unveränderlichen GitHub-Commit-Archiv installiert; dafür muss GitHub während
 der Installation erreichbar sein. Ein Konto beim TASSO e.V. oder ein API-Schlüssel ist nicht erforderlich.
 Eine Aufnahme in den HACS-Standardkatalog ist ein eigener Prüfschritt und wird hier nicht
 behauptet.
+
+Bei bestehenden Installationen bleiben Home-Assistant-Domain, Entitäts- und Dienst-IDs sowie
+der YAML-Kartentyp aus Kompatibilitätsgründen erhalten. Sichtbare Namen, Einrichtungsdialog,
+Benachrichtigungen und Kartenüberschriften heißen **Lost Pet Watch**.
 
 Der Einrichtungsdialog hat nur zwei Felder: **Zone** und **Suchradius**. Die Home-Zone ist
 vorausgewählt. Das Dropdown zeigt eine in HA hinterlegte Adresse oder nach Möglichkeit
@@ -79,7 +83,7 @@ ihre Entitäten und das leere untergeordnete Gerät entfernt.
 **Du musst `/tasso-tierregister-card.js` nicht mehr unter Dashboard-Ressourcen eintragen.**
 Nach dem Laden der Integration registriert Home Assistant die Karte automatisch als
 Frontend-Modul. Lade einen bereits geöffneten Browser-Tab nach Installation oder Update
-vollständig neu. Wähle im Dashboard **Karte hinzufügen → TASSO e.V. Tierregister** und stelle
+vollständig neu. Wähle im Dashboard **Karte hinzufügen → Lost Pet Watch** und stelle
 die Anzeige im visuellen Editor ein. Eine bisher manuell eingetragene Ressource darfst du
 entfernen. Falls sie noch vorhanden ist, bleibt ein doppeltes Laden des Skripts harmlos.
 Der automatische Modul-Link enthält die Integrationsversion, damit der Browser nach einem
@@ -102,7 +106,7 @@ max_distance_km: 25
 
 | Kartenoption | Wirkung | Standard |
 | --- | --- | --- |
-| `title` | Optionale Überschrift. Leer erscheint `TASSO e.V. • Vermisste Tiere`; bei genau einer Tierart wird daraus `TASSO e.V. • Vermisste Katzen`, `TASSO e.V. • Vermisste Hunde` oder `TASSO e.V. • Vermisste Sonstige`. | Automatisch |
+| `title` | Optionale Überschrift. Leer erscheint `Lost Pet Watch • Vermisste Tiere`; bei genau einer Tierart wird daraus `Lost Pet Watch • Vermisste Katzen`, `Lost Pet Watch • Vermisste Hunde` oder `Lost Pet Watch • Vermisste Sonstige`. | Automatisch |
 | `layout` | `horizontal` (nebeneinander), `vertical` (untereinander) oder `featured` (Fokuskarte über dem Treffer-Raster) | `horizontal` |
 | `species` | `cats`, `dogs` und/oder `other`; der visuelle Editor zeigt Katzen, Hunde und Andere. Bestehende öffentliche Bezeichnungen wie `Katze` und `Hund` funktionieren weiterhin. | Alle Arten |
 | `sort_by` | `distance` (nächste zuerst) oder `loss_date` (neueste Verlustmeldung zuerst) | `distance` |
@@ -161,7 +165,7 @@ lösen neue Suchdienstnummern `tasso_tierregister_new_report` mit Suchgebiets-ID
 öffentlichem Tierprofil aus. Bekannte Meldungen werden nach einem Neustart nicht erneut
 verschickt. Änderst du Suchfilter, wird eine neue Ausgangsbasis erstellt.
 
-Unter **Einstellungen → Geräte & Dienste → TASSO e.V. Tierregister → Konfigurieren** kannst du
+Unter **Einstellungen → Geräte & Dienste → Lost Pet Watch → Konfigurieren** kannst du
 einen bisherigen Dienst in `notify_service`, mehrere durch Kommas getrennte Dienste in
 `notify_services` oder eigene `notification_actions` eintragen. Zum Beispiel:
 
