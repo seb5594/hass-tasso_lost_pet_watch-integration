@@ -103,6 +103,17 @@ function officialNoticeUrl(pet) {
   return pet.detail_url || `https://www.tasso.net/Tierregister/Suchmeldungen?snr=${encodeURIComponent(pet.snr || "")}`;
 }
 
+function mergeReportDetails(summary, details) {
+  const profile = { ...summary, ...(details && typeof details === "object" ? details : {}) };
+  for (const [field] of REPORT_FIELDS) {
+    if (profile[field] == null || profile[field] === "") profile[field] = summary[field];
+  }
+  profile.image_urls = [...new Set([...uniqueImageUrls(details), ...uniqueImageUrls(summary)])];
+  profile.primary_image_url = profile.image_urls[0] || summary.primary_image_url || null;
+  profile.reporting_links = { ...summary.reporting_links, ...details?.reporting_links };
+  return profile;
+}
+
 class TassoTierregisterCard extends HTMLElement {
   setConfig(config) {
     config = config || {};
@@ -156,7 +167,9 @@ class TassoTierregisterCard extends HTMLElement {
       .new[hidden] { display:none; }
       .new img { width:100%; max-height:320px; object-fit:cover; border-radius:12px; display:block; margin-bottom:12px; }
       .image-overlay { position:fixed; inset:0; z-index:10000; display:grid; grid-template-rows:auto minmax(0,1fr); gap:8px;
-        padding:12px clamp(8px,2vw,24px); box-sizing:border-box; background:#000e; color:#fff; }
+        padding:max(12px,env(safe-area-inset-top,0px)) max(8px,env(safe-area-inset-right,0px))
+          max(16px,env(safe-area-inset-bottom,0px)) max(8px,env(safe-area-inset-left,0px));
+        box-sizing:border-box; background:#000e; color:#fff; }
       .image-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:10px; min-height:48px; }
       .image-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.95rem; }
       .image-count { justify-self:center; font-variant-numeric:tabular-nums; font-weight:600; }
@@ -164,7 +177,11 @@ class TassoTierregisterCard extends HTMLElement {
       .image-frame { position:relative; display:grid; place-items:center; min-width:0; min-height:0; }
       .full-image { display:block; max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; }
       .image-empty { color:#fff; text-align:center; }
+      .image-load-status { position:absolute; left:50%; bottom:10px; transform:translateX(-50%); max-width:80%;
+        margin:0; padding:7px 11px; border-radius:999px; background:#111d; color:#fff; text-align:center; font-size:.82rem; }
+      .image-load-status[data-state="error"] { background:#7b2929e8; }
       .full-image[hidden], .image-empty[hidden] { display:none; }
+      .image-load-status[hidden], .sheet-status[hidden] { display:none; }
       .image-nav { position:absolute; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:48px; height:58px;
         border:0; border-radius:14px; background:#111c; color:#fff; font-size:2rem; cursor:pointer; }
       .image-nav:hover, .image-nav:focus-visible, .image-close:focus-visible { outline:2px solid #fff; outline-offset:2px; }
@@ -176,6 +193,9 @@ class TassoTierregisterCard extends HTMLElement {
         box-sizing:border-box; position:relative; box-shadow:0 18px 50px #0006; }
       .sheet h2 { padding-right:42px; margin:0 0 8px; }
       .sheet-subtitle { color:var(--secondary-text-color); margin:0 0 16px; }
+      .sheet-status { margin:0 0 14px; padding:10px 12px; border-radius:12px;
+        background:var(--secondary-background-color); color:var(--secondary-text-color); font-size:.9rem; }
+      .sheet-status[data-state="error"] { background:var(--error-color,#b3261e); color:var(--text-primary-color,#fff); }
       .sheet img { width:100%; max-height:50vh; object-fit:contain; background:#111; border-radius:14px; }
       .close { position:absolute; right:14px; top:12px; width:42px; height:42px; background:var(--secondary-background-color); border:0;
         color:inherit; border-radius:50%; font-size:1.7rem; cursor:pointer; }
@@ -191,6 +211,14 @@ class TassoTierregisterCard extends HTMLElement {
       @media(max-width:480px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
         .caption { padding:10px; } .featured .pet:first-child { width:min(100%,360px); } .image-nav { width:40px; height:48px; } dl { grid-template-columns:1fr; gap:3px; }
         dd { margin-bottom:8px; } }
+      @media(max-width:600px) {
+        .image-overlay { padding-top:max(56px,env(safe-area-inset-top,56px)); padding-bottom:max(64px,env(safe-area-inset-bottom,64px)); }
+        .image-toolbar { grid-template-columns:minmax(0,1fr) 42px; grid-template-areas:"title close" "count close";
+          min-height:64px; align-items:center; column-gap:10px; row-gap:2px; }
+        .image-title { grid-area:title; align-self:end; }
+        .image-count { grid-area:count; justify-self:start; align-self:start; padding:3px 9px; border-radius:999px; background:#ffffff20; font-size:.84rem; }
+        .image-close { grid-area:close; align-self:center; }
+      }
       @media(prefers-reduced-motion:reduce) { .pet { transition:none; } }
     </style><ha-card><h2 class="heading"><span class="title"></span><span class="count"></span></h2><div class="new" hidden></div><div class="grid"></div></ha-card>`;
   }
@@ -327,7 +355,7 @@ class TassoTierregisterCard extends HTMLElement {
       const detailsButton = document.createElement("button"); detailsButton.className = "details-button";
       detailsButton.type = "button"; detailsButton.textContent = `ⓘ ${text.details}`;
       detailsButton.setAttribute("aria-label", `${text.details}: ${pet.name || text.unknown}`);
-      detailsButton.onclick = () => this.openDetail(pet);
+      detailsButton.onclick = () => this.openDetail(pet, detailsButton);
       cardActions.append(profileLink, detailsButton);
       card.append(photoButton, caption, cardActions);
       grid.append(card);
@@ -337,8 +365,10 @@ class TassoTierregisterCard extends HTMLElement {
   async openGallery(pet, trigger) {
     const language = cardLanguage(this._hass);
     const text = language === "de"
-      ? { close: "Schließen", previous: "Vorheriges Foto", next: "Nächstes Foto", noPhoto: "Keine Fotos verfügbar" }
-      : { close: "Close", previous: "Previous photo", next: "Next photo", noPhoto: "No photos available" };
+      ? { close: "Schließen", previous: "Vorheriges Foto", next: "Nächstes Foto", noPhoto: "Keine Fotos verfügbar",
+        loading: "Weitere Fotos werden geladen …", failed: "Weitere Fotos konnten nicht geladen werden" }
+      : { close: "Close", previous: "Previous photo", next: "Next photo", noPhoto: "No photos available",
+        loading: "Loading additional photos …", failed: "Additional photos could not be loaded" };
     let images = uniqueImageUrls(pet);
     let index = 0;
     const overlay = document.createElement("div"); overlay.className = "image-overlay";
@@ -348,6 +378,7 @@ class TassoTierregisterCard extends HTMLElement {
     const toolbar = document.createElement("div"); toolbar.className = "image-toolbar";
     const title = document.createElement("strong"); title.className = "image-title"; title.textContent = pet.name || (language === "de" ? "Vermisstes Tier" : "Missing pet");
     const count = document.createElement("span"); count.className = "image-count";
+    count.setAttribute("aria-live", "polite");
     const close = document.createElement("button"); close.type = "button"; close.className = "image-close";
     close.textContent = "×"; close.setAttribute("aria-label", text.close);
     const frame = document.createElement("div"); frame.className = "image-frame";
@@ -357,6 +388,8 @@ class TassoTierregisterCard extends HTMLElement {
     previous.textContent = "‹"; previous.setAttribute("aria-label", text.previous);
     const next = document.createElement("button"); next.type = "button"; next.className = "image-nav image-next";
     next.textContent = "›"; next.setAttribute("aria-label", text.next);
+    const loadStatus = document.createElement("p"); loadStatus.className = "image-load-status";
+    loadStatus.setAttribute("role", "status"); loadStatus.textContent = text.loading;
     const show = () => {
       const hasImages = images.length > 0;
       image.hidden = !hasImages; empty.hidden = hasImages;
@@ -382,7 +415,7 @@ class TassoTierregisterCard extends HTMLElement {
       else if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
       else if (event.key === "ArrowRight") { event.preventDefault(); move(1); }
     };
-    toolbar.append(title, count, close); frame.append(image, empty, previous, next);
+    toolbar.append(title, count, close); frame.append(image, empty, previous, next, loadStatus);
     overlay.append(toolbar, frame); this.shadowRoot.append(overlay);
     show(); close.focus();
 
@@ -392,68 +425,113 @@ class TassoTierregisterCard extends HTMLElement {
       const currentImage = images[index];
       images = [...new Set([...uniqueImageUrls(details), ...images])];
       index = Math.max(0, images.indexOf(currentImage));
+      loadStatus.hidden = true;
       show();
-    } catch { /* The available report images remain usable if detail loading fails. */ }
+    } catch {
+      if (overlay.isConnected) {
+        loadStatus.textContent = text.failed;
+        loadStatus.dataset.state = "error";
+      }
+    }
   }
 
-  async openDetail(pet) {
-    try { pet = await this._hass.callWS({ type: "tasso_tierregister/detail", snr: pet.snr }); }
-    catch { /* The cached public summary still links to the official notice. */ }
+  async openDetail(summary, trigger) {
     const language = cardLanguage(this._hass);
     const labels = new Map(REPORT_FIELDS.map(([key, de, en]) => [key, language === "de" ? de : en]));
-    const text = language === "de" ? { close: "Schließen", report: "Tier bei TASSO e.V. melden", notice: "Offizielle Suchmeldung", call: "TASSO e.V. anrufen · +49 6190 937300" }
-      : { close: "Close", report: "Report a found animal to TASSO e.V.", notice: "Official missing notice", call: "Call TASSO e.V. · +49 6190 937300" };
-    const bearing = compassDirection(pet, language);
-    if (bearing) pet.direction = `${bearing.arrow} ${bearing.name}`;
-    if (pet.distance_km != null) pet.distance_km = `${Number(pet.distance_km).toFixed(1)} km`;
-    if (pet.loss_date) pet.loss_date = displayDate(pet.loss_date, language);
+    const text = language === "de" ? {
+      close: "Schließen", report: "Tier bei TASSO e.V. melden", notice: "Offizielle Suchmeldung",
+      call: "TASSO e.V. anrufen · +49 6190 937300", loading: "Weitere Angaben und Fotos werden geladen …",
+      failed: "Zusatzangaben konnten nicht geladen werden. Angezeigt werden die verfügbaren Suchdaten.",
+      poster: "Suchplakat öffnen", unknown: "Vermisstes Tier", previous: "Vorheriges Foto", next: "Nächstes Foto",
+    } : {
+      close: "Close", report: "Report a found animal to TASSO e.V.", notice: "Official missing notice",
+      call: "Call TASSO e.V. · +49 6190 937300", loading: "Loading additional details and photos …",
+      failed: "Additional details could not be loaded. Showing the available search information.",
+      poster: "Open poster", unknown: "Missing pet", previous: "Previous photo", next: "Next photo",
+    };
     const overlay = document.createElement("div"); overlay.className = "overlay";
+    overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true"); overlay.tabIndex = -1;
     const sheet = document.createElement("div"); sheet.className = "sheet";
     const close = document.createElement("button"); close.className = "close"; close.textContent = "×"; close.setAttribute("aria-label", text.close);
-    close.onclick = () => overlay.remove();
-    overlay.onclick = event => { if (event.target === overlay) overlay.remove(); };
-    const title = document.createElement("h2"); title.textContent = `${pet.name || (language === "de" ? "Vermisstes Tier" : "Missing pet")} · ${pet.snr}`;
-    sheet.append(close, title);
-    if (pet.species || pet.breed) {
-      const subtitle = document.createElement("p"); subtitle.className = "sheet-subtitle";
-      subtitle.textContent = [pet.species, pet.breed].filter(Boolean).join(" · "); sheet.append(subtitle);
-    }
-    const images = uniqueImageUrls(pet);
-    if (images.length) {
-      let index = 0; const gallery = document.createElement("div"); gallery.className = "gallery";
-      const img = document.createElement("img"); img.alt = pet.name || (language === "de" ? "Tierfoto" : "Pet photo");
-      const count = document.createElement("span"); count.className = "gallery-count";
-      const show = () => { img.src = images[index]; count.textContent = `${index + 1} / ${images.length}`; };
-      const prev = document.createElement("button"); prev.textContent = "‹"; prev.setAttribute("aria-label", language === "de" ? "Vorheriges Foto" : "Previous photo");
-      const next = document.createElement("button"); next.textContent = "›"; next.setAttribute("aria-label", language === "de" ? "Nächstes Foto" : "Next photo");
-      prev.hidden = images.length < 2; next.hidden = images.length < 2;
-      prev.onclick = () => { index = (index - 1 + images.length) % images.length; show(); };
-      next.onclick = () => { index = (index + 1) % images.length; show(); };
-      show(); gallery.append(count, prev, img, next); sheet.append(gallery);
-    }
-    const details = document.createElement("dl");
-    for (const [field] of REPORT_FIELDS) {
-      if (pet[field] == null || pet[field] === "") continue;
-      const key = document.createElement("dt"); key.textContent = labels.get(field);
-      const value = document.createElement("dd");
-      if (field === "poster_url") {
-        const link = document.createElement("a"); link.href = pet[field]; link.target = "_blank"; link.rel = "noopener noreferrer";
-        link.textContent = language === "de" ? "Suchplakat öffnen" : "Open poster"; value.append(link);
-      } else value.textContent = String(pet[field]);
-      details.append(key, value);
-    }
-    sheet.append(details);
-    const actions = document.createElement("div"); actions.className = "actions";
-    for (const [label, url] of [
-      [text.report, pet.reporting_links?.found_animal || pet.detail_url],
-      [text.notice, pet.detail_url], [text.call, pet.reporting_links?.hotline || "tel:+496190937300"],
-    ]) {
-      if (!url) continue;
-      const link = document.createElement("a"); link.href = url; link.textContent = label;
-      link.target = url.startsWith("tel:") ? "_self" : "_blank"; link.rel = "noopener noreferrer"; actions.append(link);
-    }
-    sheet.append(actions); overlay.append(sheet); this.shadowRoot.append(overlay);
+    const status = document.createElement("p"); status.className = "sheet-status";
+    status.setAttribute("role", "status"); status.textContent = text.loading;
+    const content = document.createElement("div");
+    const closeDetail = () => {
+      overlay.remove();
+      if (trigger?.isConnected) trigger.focus();
+    };
+    close.onclick = closeDetail;
+    overlay.onclick = event => { if (event.target === overlay) closeDetail(); };
+    overlay.onkeydown = event => {
+      if (event.key === "Escape") { event.preventDefault(); closeDetail(); }
+    };
+    const renderProfile = pet => {
+      content.replaceChildren();
+      const title = document.createElement("h2");
+      title.textContent = [pet.name || text.unknown, pet.snr].filter(Boolean).join(" · ");
+      content.append(title);
+      if (pet.species || pet.breed) {
+        const subtitle = document.createElement("p"); subtitle.className = "sheet-subtitle";
+        subtitle.textContent = [pet.species, pet.breed].filter(Boolean).join(" · "); content.append(subtitle);
+      }
+      const images = uniqueImageUrls(pet);
+      if (images.length) {
+        let index = 0; const gallery = document.createElement("div"); gallery.className = "gallery";
+        const img = document.createElement("img"); img.alt = pet.name || (language === "de" ? "Tierfoto" : "Pet photo");
+        const count = document.createElement("span"); count.className = "gallery-count";
+        count.setAttribute("aria-live", "polite");
+        const show = () => { img.src = images[index]; count.textContent = `${index + 1} / ${images.length}`; };
+        const prev = document.createElement("button"); prev.textContent = "‹"; prev.setAttribute("aria-label", text.previous);
+        const next = document.createElement("button"); next.textContent = "›"; next.setAttribute("aria-label", text.next);
+        prev.hidden = images.length < 2; next.hidden = images.length < 2;
+        prev.onclick = () => { index = (index - 1 + images.length) % images.length; show(); };
+        next.onclick = () => { index = (index + 1) % images.length; show(); };
+        show(); gallery.append(count, prev, img, next); content.append(gallery);
+      }
+      const details = document.createElement("dl");
+      for (const [field] of REPORT_FIELDS) {
+        let valueText = pet[field];
+        if (field === "direction" && !valueText && pet.search_center && pet.latitude != null && pet.longitude != null) {
+          const bearing = compassDirection(pet, language);
+          if (bearing) valueText = `${bearing.arrow} ${bearing.name}`;
+        }
+        if (valueText == null || valueText === "") continue;
+        if (field === "distance_km" && Number.isFinite(Number(valueText))) valueText = `${Number(valueText).toFixed(1)} km`;
+        if (field === "loss_date") valueText = displayDate(valueText, language);
+        const key = document.createElement("dt"); key.textContent = labels.get(field);
+        const value = document.createElement("dd");
+        if (field === "poster_url") {
+          const link = document.createElement("a"); link.href = valueText; link.target = "_blank"; link.rel = "noopener noreferrer";
+          link.textContent = text.poster; value.append(link);
+        } else value.textContent = String(valueText);
+        details.append(key, value);
+      }
+      content.append(details);
+      const actions = document.createElement("div"); actions.className = "actions";
+      const noticeUrl = pet.detail_url || officialNoticeUrl(pet);
+      for (const [label, url] of [
+        [text.report, pet.reporting_links?.found_animal || noticeUrl],
+        [text.notice, noticeUrl], [text.call, pet.reporting_links?.hotline || "tel:+496190937300"],
+      ]) {
+        if (!url) continue;
+        const link = document.createElement("a"); link.href = url; link.textContent = label;
+        link.target = url.startsWith("tel:") ? "_self" : "_blank"; link.rel = "noopener noreferrer"; actions.append(link);
+      }
+      content.append(actions);
+    };
+    renderProfile(summary);
+    sheet.append(close, status, content); overlay.append(sheet); this.shadowRoot.append(overlay);
     close.focus();
+    try {
+      const details = await this._hass.callWS({ type: "tasso_tierregister/detail", snr: summary.snr });
+      if (!overlay.isConnected) return;
+      renderProfile(mergeReportDetails(summary, details));
+      status.hidden = true;
+    } catch {
+      if (!overlay.isConnected) return;
+      status.textContent = text.failed;
+      status.dataset.state = "error";
+    }
   }
 }
 

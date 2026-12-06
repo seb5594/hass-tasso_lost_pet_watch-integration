@@ -54,7 +54,12 @@ async def test_card_is_available_without_a_manual_lovelace_resource(hass, monkey
 
 
 async def test_card_reports_and_selected_detail(hass, client):
-    report = replace(client.get_report.return_value, distance_km=1.2)
+    image_urls = (
+        "https://www.tasso.net/photo-one.png",
+        "https://www.tasso.net/photo-two.png",
+    )
+    report = replace(client.get_report.return_value, distance_km=1.2, image_urls=image_urls)
+    client.get_report.return_value = report
     hass.data[DOMAIN] = {
         "area": SimpleNamespace(
             entry=SimpleNamespace(data={"latitude": 50.1, "longitude": 8.7}, title="Home"),
@@ -68,6 +73,7 @@ async def test_card_reports_and_selected_detail(hass, client):
     assert listing[0]["snr"] == report.snr
     assert listing[0]["reporting_links"]["hotline"].startswith("tel:")
     assert listing[0]["distance_km"] == 1.2
+    assert listing[0]["image_urls"] == list(image_urls)
     assert listing[0]["search_center"] == {
         "latitude": 50.1,
         "longitude": 8.7,
@@ -77,6 +83,8 @@ async def test_card_reports_and_selected_detail(hass, client):
     await websocket_detail(hass, connection, {"id": 2, "snr": report.snr})
     detail = connection.send_result.call_args.args[1]
     assert detail["snr"] == report.snr
+    assert detail["image_urls"] == list(image_urls)
+    assert detail["primary_image_url"] == image_urls[0]
     assert detail["search_center"]["name"] == "Home"
     client.get_report.assert_awaited_once_with(report.snr)
     await websocket_detail(hass, connection, {"id": 3, "snr": "missing"})

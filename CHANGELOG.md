@@ -2,6 +2,12 @@
 
 ## Unreleased
 
+## 2026.12.06.1
+
+- Show a pet's available summary immediately when **Weitere Details** is opened, then enrich it with the full public profile and photos. Report loading failures in the detail view instead of appearing unresponsive.
+- Keep all photos from both the search summary and the loaded profile in the gallery, and show photo-loading status so a single-image result can be distinguished from an unfinished request.
+- Move the fullscreen photo title and counter below the mobile status area, and keep the close control and image away from system safe areas.
+
 ## 2026.12.06
 
 - Add the Home Assistant `pets` integration category.

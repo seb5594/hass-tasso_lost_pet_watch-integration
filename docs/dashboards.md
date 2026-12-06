@@ -55,11 +55,13 @@ Regional notices with unknown
 distance follow. Choose `sort_by: loss_date` to show the newest loss dates first; notices with
 equal or unknown dates then follow the distance order. Click a photo to open the full-screen
 gallery. It loads all photos available to the integration, shows the current image count and
-offers previous/next buttons when multiple photos exist. **Open TASSO e.V. profile** opens the
-official missing notice. The operating system may open MeinTASSO for that HTTPS link when its
+offers previous/next buttons when multiple photos exist. A status message makes lazy photo
+loading or a failure visible. **Open TASSO e.V. profile** opens the official missing notice.
+**More details** opens immediately with the data already available and adds the full public profile
+and photos when they load. The status shows a loading or error message while more information is
+requested. The operating system may open MeinTASSO for that HTTPS link when its
 app-link handling is enabled; otherwise the notice opens in a browser. No app-specific deep link
-for individual notices is documented. **More details** opens the profile details within the card.
-The reporting button opens the official
+for individual notices is documented. The reporting button opens the official
 found-animal page of TASSO e.V., and the hotline button calls
 +49 6190 937300 on devices that support `tel:` links. The TASSO e.V. page handles the
 sighting report. The integration does not submit a sighting automatically.

@@ -131,13 +131,16 @@ keine genauere Adresse und fragt sie nicht extern ab.
 
 Ein Klick auf das Tierfoto öffnet eine Vollbild-Galerie mit allen verfügbaren TASSO-Fotos.
 Über den Zähler siehst du die aktuelle Bildnummer; bei mehreren Bildern blätterst du mit den
-Pfeilen am Bild oder den Pfeiltasten links/rechts. Escape schließt die Galerie. Der Button
+Pfeilen am Bild oder den Pfeiltasten links/rechts. Während weitere Fotos laden, erscheint ein
+Statushinweis; bei einem Fehler bleibt die Galerie bedienbar und nennt das Problem. Escape
+schließt die Galerie. Der Button
 **Steckbrief öffnen** führt zur offiziellen Vermisstenanzeige des TASSO e.V. Das Betriebssystem
 kann den HTTPS-Link an MeinTASSO übergeben, wenn die App installiert ist und solche Links
 verarbeitet; andernfalls öffnet sich die Anzeige im Browser. Ein eigener App-Deep-Link für
-einzelne Vermisstenanzeigen ist nicht dokumentiert. Der separate Button **Weitere Details**
-öffnet den ausführlichen Steckbrief in der Karte mit Verlustort, Merkmalen, Beschreibung,
-Originalmeldung und verfügbaren weiteren Angaben. **Tier bei TASSO e.V. melden** führt zur
+einzelne Vermisstenanzeigen ist nicht dokumentiert. Der separate Button **Weitere Details** zeigt
+sofort die verfügbaren Suchdaten und ergänzt sie nach dem Laden um den ausführlichen Steckbrief
+und alle verfügbaren Fotos. Ein Statushinweis zeigt, wenn zusätzliche Angaben noch laden oder
+nicht abgerufen werden konnten. **Tier bei TASSO e.V. melden** führt zur
 offiziellen Meldeseite. Über den Telefon-Button lässt sich die
 Hotline des TASSO e.V. **+49 6190 937300** auf geeigneten Geräten anrufen. Die Integration sendet
 selbst keine Sichtung.
