@@ -109,13 +109,7 @@ def websocket_legacy_reports(hass, connection, msg):
     websocket_reports(hass, connection, msg)
 
 
-@websocket_api.websocket_command(
-    {
-        vol.Required("type"): f"{DOMAIN}/detail",
-        vol.Required("snr"): str,
-    }
-)
-async def websocket_detail(hass, connection, msg):
+async def _async_send_detail(hass, connection, msg) -> None:
     """Enrich one selected public notice without bloating sensor attributes."""
     for coordinator in hass.data.get(DOMAIN, {}).values():
         if coordinator.data is None:
@@ -142,10 +136,21 @@ async def websocket_detail(hass, connection, msg):
 
 @websocket_api.websocket_command(
     {
+        vol.Required("type"): f"{DOMAIN}/detail",
+        vol.Required("snr"): str,
+    }
+)
+async def websocket_detail(hass, connection, msg):
+    """Serve detail requests for the current card protocol."""
+    await _async_send_detail(hass, connection, msg)
+
+
+@websocket_api.websocket_command(
+    {
         vol.Required("type"): f"{LEGACY_DOMAIN}/detail",
         vol.Required("snr"): str,
     }
 )
 async def websocket_legacy_detail(hass, connection, msg):
     """Keep legacy detail links connected to the migrated public notice data."""
-    await websocket_detail(hass, connection, msg)
+    await _async_send_detail(hass, connection, msg)

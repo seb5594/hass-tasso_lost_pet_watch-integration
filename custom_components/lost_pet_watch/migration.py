@@ -8,6 +8,7 @@ import logging
 import shutil
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Any, TypedDict
 
 from homeassistant.config_entries import ConfigEntry, ConfigEntryState
 from homeassistant.helpers import entity_registry as er
@@ -28,12 +29,21 @@ _REGISTRY_FIELDS = (
 )
 
 
+class EntitySnapshot(TypedDict):
+    """Registry identity and user settings captured before replacing an entry."""
+
+    entity_id: str
+    domain: str
+    unique_id: str
+    attributes: dict[str, Any]
+
+
 @dataclass(frozen=True)
 class LegacyMigration:
     """Registry state needed to finish or roll back one imported search."""
 
     entry: ConfigEntry
-    entities: tuple[dict, ...]
+    entities: tuple[EntitySnapshot, ...]
 
 
 def unmigrated_entries(hass):
@@ -65,11 +75,11 @@ async def async_prepare_migration(hass, entry):
             raise RuntimeError("The existing Lost Pet Watch search could not be unloaded")
 
     registry = er.async_get(hass)
-    snapshots = tuple(
+    snapshots: tuple[EntitySnapshot, ...] = tuple(
         {
-            "entity_id": entity.entity_id,
-            "domain": entity.domain,
-            "unique_id": entity.unique_id,
+            "entity_id": str(entity.entity_id),
+            "domain": str(entity.domain),
+            "unique_id": str(entity.unique_id),
             "attributes": {
                 field: getattr(entity, field)
                 for field in _REGISTRY_FIELDS
@@ -91,7 +101,9 @@ async def async_prepare_migration(hass, entry):
     return LegacyMigration(legacy_entry, snapshots)
 
 
-async def _restore_entity_settings(hass, owner_id: str, snapshots: tuple[dict, ...]) -> None:
+async def _restore_entity_settings(
+    hass, owner_id: str, snapshots: tuple[EntitySnapshot, ...]
+) -> None:
     """Restore IDs and user customizations onto entities registered by one domain."""
     registry = er.async_get(hass)
     current = {
@@ -113,7 +125,9 @@ async def _restore_entity_settings(hass, owner_id: str, snapshots: tuple[dict, .
             )
 
 
-async def async_rollback_migration(hass, entry, legacy_entry, snapshots=()) -> None:
+async def async_rollback_migration(
+    hass, entry, legacy_entry, snapshots: tuple[EntitySnapshot, ...] = ()
+) -> None:
     """Recreate old registry entries and restart the old setup after a failed import."""
     if legacy_entry is None:
         return
