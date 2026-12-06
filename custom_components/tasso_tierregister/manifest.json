@@ -16,7 +16,7 @@
   "iot_class": "cloud_polling",
   "issue_tracker": "https://github.com/seb5594/hass-tasso_lost_pet_watch-integration/issues",
   "requirements": [
-    "lost-pet-watch-api@https://github.com/seb5594/aiotasso_lost-pet-watch-api/archive/85032c4dc642ff5d4828e78cda4411ba8a013b75.zip"
+    "lost-pet-watch-api@https://github.com/seb5594/aiotasso_lost-pet-watch-api/archive/40065c6361d027581a90d908c35f16249ee27afb.zip"
   ],
   "version": "2026.12.06.2"
 }
