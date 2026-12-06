@@ -7,6 +7,8 @@
 - Add the Home Assistant `pets` integration category.
 - Run compatibility checks against every stable Home Assistant release in the rolling five-year window and probe older releases to find the verified minimum.
 - Sync the compatibility workflow with the current shared `hass-workflows` template.
+- Open a full-screen photo gallery from each pet image, load all available TASSO e.V. photos, and show navigation and the image count when multiple photos exist.
+- Move the official TASSO e.V. profile link to the clearly labeled **Steckbrief öffnen** button.
 
 ## 2026.12.05.3
 

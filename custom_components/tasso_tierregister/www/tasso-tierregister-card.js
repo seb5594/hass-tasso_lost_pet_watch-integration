@@ -92,6 +92,17 @@ function distanceCompare(a, b) {
   return distanceA - distanceB;
 }
 
+function uniqueImageUrls(pet) {
+  return [...new Set([
+    pet?.primary_image_url,
+    ...(Array.isArray(pet?.image_urls) ? pet.image_urls : []),
+  ].filter(url => typeof url === "string" && url.trim()).map(url => url.trim()))];
+}
+
+function officialNoticeUrl(pet) {
+  return pet.detail_url || `https://www.tasso.net/Tierregister/Suchmeldungen?snr=${encodeURIComponent(pet.snr || "")}`;
+}
+
 class TassoTierregisterCard extends HTMLElement {
   setConfig(config) {
     config = config || {};
@@ -123,17 +134,19 @@ class TassoTierregisterCard extends HTMLElement {
         box-shadow:0 3px 12px #0002; transition:transform .18s ease, box-shadow .18s ease, border-color .18s ease; }
       .pet:hover, .pet:focus-within { transform:translateY(-2px); box-shadow:0 8px 22px #0003; border-color:var(--primary-color); }
       .pet:first-child { border-color:var(--primary-color); box-shadow:0 0 0 1px var(--primary-color),0 5px 16px #0002; }
-      .pet-link { display:flex; flex-direction:column; min-width:0; color:inherit; text-decoration:none; cursor:pointer; }
-      .pet-link:focus-visible { outline:3px solid var(--primary-color); outline-offset:-3px; }
+      .photo-button { display:block; position:relative; width:100%; padding:0; border:0; background:transparent; color:inherit; text-align:left; cursor:zoom-in; }
+      .photo-button:focus-visible { outline:3px solid var(--primary-color); outline-offset:-3px; }
       .photo { width:100%; aspect-ratio:4/3; object-fit:cover; display:block; background:var(--primary-background-color); }
       .photo-placeholder { display:grid; place-items:center; aspect-ratio:4/3; color:var(--secondary-text-color); font-size:2.5rem; }
       .caption { display:grid; gap:7px; padding:12px 13px 14px; }
-      .pet-actions { display:flex; justify-content:flex-end; padding:0 10px 10px; }
+      .pet-actions { display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; padding:0 10px 10px; }
       .details-button { display:inline-flex; align-items:center; gap:6px; min-height:34px; padding:0 10px; border:0; border-radius:10px;
-        background:var(--primary-background-color); color:var(--primary-color); font:inherit; font-size:.82rem; cursor:pointer; }
+        background:var(--primary-background-color); color:var(--primary-color); font:inherit; font-size:.82rem; text-decoration:none; cursor:pointer; }
       .details-button:hover, .details-button:focus-visible { outline:2px solid var(--primary-color); outline-offset:1px; }
+      .profile-link { font-weight:600; }
       .pet-title { display:flex; align-items:baseline; justify-content:space-between; gap:8px; }
-      .pet-title strong { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      .pet-name { overflow:hidden; padding:0; border:0; background:transparent; color:inherit; font:inherit; font-weight:600; text-align:left; text-overflow:ellipsis; white-space:nowrap; cursor:zoom-in; }
+      .pet-name:focus-visible { outline:2px solid var(--primary-color); outline-offset:2px; }
       .species { color:var(--secondary-text-color); font-size:.82rem; flex:none; }
       .distance { color:var(--primary-color); font-weight:600; font-size:.92rem; }
       .place { color:var(--secondary-text-color); font-size:.84rem; line-height:1.3; overflow-wrap:anywhere; }
@@ -142,6 +155,21 @@ class TassoTierregisterCard extends HTMLElement {
       .new { padding:14px; margin-bottom:16px; border-radius:16px; background:var(--primary-color); color:var(--text-primary-color,#fff); }
       .new[hidden] { display:none; }
       .new img { width:100%; max-height:320px; object-fit:cover; border-radius:12px; display:block; margin-bottom:12px; }
+      .image-overlay { position:fixed; inset:0; z-index:10000; display:grid; grid-template-rows:auto minmax(0,1fr); gap:8px;
+        padding:12px clamp(8px,2vw,24px); box-sizing:border-box; background:#000e; color:#fff; }
+      .image-toolbar { display:grid; grid-template-columns:minmax(0,1fr) auto minmax(0,1fr); align-items:center; gap:10px; min-height:48px; }
+      .image-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:.95rem; }
+      .image-count { justify-self:center; font-variant-numeric:tabular-nums; font-weight:600; }
+      .image-close { justify-self:end; width:42px; height:42px; border:0; border-radius:50%; background:#ffffff22; color:#fff; font-size:1.6rem; cursor:pointer; }
+      .image-frame { position:relative; display:grid; place-items:center; min-width:0; min-height:0; }
+      .full-image { display:block; max-width:100%; max-height:100%; object-fit:contain; border-radius:8px; }
+      .image-empty { color:#fff; text-align:center; }
+      .full-image[hidden], .image-empty[hidden] { display:none; }
+      .image-nav { position:absolute; top:50%; transform:translateY(-50%); display:grid; place-items:center; width:48px; height:58px;
+        border:0; border-radius:14px; background:#111c; color:#fff; font-size:2rem; cursor:pointer; }
+      .image-nav:hover, .image-nav:focus-visible, .image-close:focus-visible { outline:2px solid #fff; outline-offset:2px; }
+      .image-prev { left:8px; } .image-next { right:8px; }
+      .image-nav[hidden] { display:none; }
       .overlay { position:fixed; inset:0; z-index:9999; background:#000a; display:flex; align-items:center; justify-content:center; padding:12px; box-sizing:border-box; }
       .sheet { background:var(--card-background-color,var(--primary-background-color,#fff)); color:var(--primary-text-color);
         width:min(720px,100%); max-height:92vh; overflow:auto; border-radius:22px; padding:clamp(16px,4vw,26px);
@@ -153,14 +181,15 @@ class TassoTierregisterCard extends HTMLElement {
         color:inherit; border-radius:50%; font-size:1.7rem; cursor:pointer; }
       .gallery { display:grid; grid-template-columns:44px minmax(0,1fr) 44px; align-items:center; gap:8px; }
       .gallery button { border:0; background:var(--secondary-background-color); color:var(--primary-text-color); border-radius:50%; width:42px; height:42px; font-size:1.4rem; cursor:pointer; }
-      .gallery-count { grid-column:1/-1; text-align:center; color:var(--secondary-text-color); font-size:.82rem; }
+      .gallery-count { grid-column:1/-1; grid-row:1; text-align:center; color:var(--secondary-text-color); font-size:.82rem; }
+      .gallery button[hidden] { display:none; }
       dl { display:grid; grid-template-columns:minmax(135px,36%) 1fr; gap:10px 14px; margin:20px 0 0; }
       dt { color:var(--secondary-text-color); } dd { margin:0; overflow-wrap:anywhere; }
       .actions { display:flex; flex-wrap:wrap; gap:10px; margin-top:20px; }
       .actions a { display:inline-flex; align-items:center; justify-content:center; min-height:42px; background:var(--primary-color); color:var(--text-primary-color,#fff);
         padding:0 15px; border-radius:12px; text-decoration:none; font-weight:600; }
       @media(max-width:480px) { .grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
-        .caption { padding:10px; } .featured .pet:first-child { width:min(100%,360px); } dl { grid-template-columns:1fr; gap:3px; }
+        .caption { padding:10px; } .featured .pet:first-child { width:min(100%,360px); } .image-nav { width:40px; height:48px; } dl { grid-template-columns:1fr; gap:3px; }
         dd { margin-bottom:8px; } }
       @media(prefers-reduced-motion:reduce) { .pet { transition:none; } }
     </style><ha-card><h2 class="heading"><span class="title"></span><span class="count"></span></h2><div class="new" hidden></div><div class="grid"></div></ha-card>`;
@@ -223,12 +252,12 @@ class TassoTierregisterCard extends HTMLElement {
     const text = language === "de" ? {
       new: "Neu vermisst", noPlace: "Verlustort nicht angegeben", loading: "Suchmeldungen werden geladen …",
       empty: "Keine passenden Suchmeldungen.", unknown: "Tier", direction: "Richtung vom Suchgebiet",
-      details: "Steckbrief ansehen", openNotice: "Offizielle TASSO-Suchmeldung öffnen",
+      profile: "Steckbrief öffnen", details: "Weitere Details", openPhoto: "Foto groß anzeigen",
       close: "Schließen", report: "Tier bei TASSO e.V. melden", notice: "Offizielle Suchmeldung", hotline: "TASSO e.V. anrufen · +49 6190 937300",
     } : {
       new: "New missing notice", noPlace: "Loss location not provided", loading: "Loading missing notices …",
       empty: "No matching notices.", unknown: "Pet", direction: "Direction from search area",
-      details: "View profile", openNotice: "Open the official TASSO missing-pet notice",
+      profile: "Open TASSO e.V. profile", details: "More details", openPhoto: "View photo full screen",
       close: "Close", report: "Report a found animal to TASSO e.V.", notice: "Official missing notice", hotline: "Call TASSO e.V. · +49 6190 937300",
     };
     root.querySelector(".title").textContent = this.config.title.trim() || automaticTitle(this.config, language);
@@ -259,23 +288,24 @@ class TassoTierregisterCard extends HTMLElement {
     }
     for (const pet of pets) {
       const card = document.createElement("article"); card.className = "pet";
-      const link = document.createElement("a"); link.className = "pet-link";
-      link.href = pet.detail_url || `https://www.tasso.net/Tierregister/Suchmeldungen?snr=${encodeURIComponent(pet.snr)}`;
-      link.target = "_blank"; link.rel = "noopener noreferrer";
-      link.setAttribute("aria-label", `${pet.name || pet.species || text.unknown}, ${text.openNotice}`);
+      const photoButton = document.createElement("button"); photoButton.className = "photo-button";
+      photoButton.type = "button";
+      photoButton.setAttribute("aria-label", `${text.openPhoto}: ${pet.name || pet.species || text.unknown}`);
       if (pet.primary_image_url || pet.image_urls?.[0]) {
         const image = document.createElement("img");
         image.className = "photo";
         image.src = pet.primary_image_url || pet.image_urls[0];
         image.alt = pet.name || text.unknown; image.loading = "lazy";
-        link.append(image);
+        photoButton.append(image);
       } else {
         const placeholder = document.createElement("span"); placeholder.className = "photo-placeholder";
-        placeholder.textContent = "🐾"; placeholder.setAttribute("aria-hidden", "true"); link.append(placeholder);
+        placeholder.textContent = "🐾"; placeholder.setAttribute("aria-hidden", "true"); photoButton.append(placeholder);
       }
+      photoButton.onclick = () => this.openGallery(pet, photoButton);
       const caption = document.createElement("div"); caption.className = "caption";
       const heading = document.createElement("div"); heading.className = "pet-title";
-      const title = document.createElement("strong"); title.textContent = pet.name || text.unknown;
+      const title = document.createElement("button"); title.className = "pet-name"; title.type = "button";
+      title.textContent = pet.name || text.unknown; title.onclick = () => this.openGallery(pet, title);
       heading.append(title);
       if (pet.species) { const species = document.createElement("span"); species.className = "species"; species.textContent = pet.species; heading.append(species); }
       const distance = document.createElement("span"); distance.className = "distance";
@@ -289,16 +319,81 @@ class TassoTierregisterCard extends HTMLElement {
         facts.textContent = `${language === "de" ? "Vermisst seit" : "Missing since"} ${displayDate(pet.loss_date, language)}`;
         caption.append(facts);
       }
-      link.append(caption);
       const cardActions = document.createElement("div"); cardActions.className = "pet-actions";
+      const profileLink = document.createElement("a"); profileLink.className = "details-button profile-link";
+      profileLink.href = officialNoticeUrl(pet); profileLink.target = "_blank"; profileLink.rel = "noopener noreferrer";
+      profileLink.textContent = `↗ ${text.profile}`;
+      profileLink.setAttribute("aria-label", `${text.profile}: ${pet.name || text.unknown}`);
       const detailsButton = document.createElement("button"); detailsButton.className = "details-button";
       detailsButton.type = "button"; detailsButton.textContent = `ⓘ ${text.details}`;
       detailsButton.setAttribute("aria-label", `${text.details}: ${pet.name || text.unknown}`);
       detailsButton.onclick = () => this.openDetail(pet);
-      cardActions.append(detailsButton);
-      card.append(link, cardActions);
+      cardActions.append(profileLink, detailsButton);
+      card.append(photoButton, caption, cardActions);
       grid.append(card);
     }
+  }
+
+  async openGallery(pet, trigger) {
+    const language = cardLanguage(this._hass);
+    const text = language === "de"
+      ? { close: "Schließen", previous: "Vorheriges Foto", next: "Nächstes Foto", noPhoto: "Keine Fotos verfügbar" }
+      : { close: "Close", previous: "Previous photo", next: "Next photo", noPhoto: "No photos available" };
+    let images = uniqueImageUrls(pet);
+    let index = 0;
+    const overlay = document.createElement("div"); overlay.className = "image-overlay";
+    overlay.setAttribute("role", "dialog"); overlay.setAttribute("aria-modal", "true");
+    overlay.setAttribute("aria-label", pet.name || (language === "de" ? "Tierfotos" : "Pet photos"));
+    overlay.tabIndex = -1;
+    const toolbar = document.createElement("div"); toolbar.className = "image-toolbar";
+    const title = document.createElement("strong"); title.className = "image-title"; title.textContent = pet.name || (language === "de" ? "Vermisstes Tier" : "Missing pet");
+    const count = document.createElement("span"); count.className = "image-count";
+    const close = document.createElement("button"); close.type = "button"; close.className = "image-close";
+    close.textContent = "×"; close.setAttribute("aria-label", text.close);
+    const frame = document.createElement("div"); frame.className = "image-frame";
+    const image = document.createElement("img"); image.className = "full-image"; image.alt = pet.name || (language === "de" ? "Tierfoto" : "Pet photo");
+    const empty = document.createElement("p"); empty.className = "image-empty"; empty.textContent = text.noPhoto;
+    const previous = document.createElement("button"); previous.type = "button"; previous.className = "image-nav image-prev";
+    previous.textContent = "‹"; previous.setAttribute("aria-label", text.previous);
+    const next = document.createElement("button"); next.type = "button"; next.className = "image-nav image-next";
+    next.textContent = "›"; next.setAttribute("aria-label", text.next);
+    const show = () => {
+      const hasImages = images.length > 0;
+      image.hidden = !hasImages; empty.hidden = hasImages;
+      previous.hidden = images.length < 2; next.hidden = images.length < 2;
+      count.textContent = hasImages ? `${index + 1} / ${images.length}` : "0 / 0";
+      if (hasImages) image.src = images[index];
+    };
+    const move = amount => {
+      if (images.length < 2) return;
+      index = (index + amount + images.length) % images.length;
+      show();
+    };
+    const closeGallery = () => {
+      overlay.remove();
+      if (trigger?.isConnected) trigger.focus();
+    };
+    close.onclick = closeGallery;
+    previous.onclick = () => move(-1);
+    next.onclick = () => move(1);
+    overlay.onclick = event => { if (event.target === overlay) closeGallery(); };
+    overlay.onkeydown = event => {
+      if (event.key === "Escape") { event.preventDefault(); closeGallery(); }
+      else if (event.key === "ArrowLeft") { event.preventDefault(); move(-1); }
+      else if (event.key === "ArrowRight") { event.preventDefault(); move(1); }
+    };
+    toolbar.append(title, count, close); frame.append(image, empty, previous, next);
+    overlay.append(toolbar, frame); this.shadowRoot.append(overlay);
+    show(); close.focus();
+
+    try {
+      const details = await this._hass.callWS({ type: "tasso_tierregister/detail", snr: pet.snr });
+      if (!overlay.isConnected) return;
+      const currentImage = images[index];
+      images = [...new Set([...uniqueImageUrls(details), ...images])];
+      index = Math.max(0, images.indexOf(currentImage));
+      show();
+    } catch { /* The available report images remain usable if detail loading fails. */ }
   }
 
   async openDetail(pet) {
@@ -323,7 +418,7 @@ class TassoTierregisterCard extends HTMLElement {
       const subtitle = document.createElement("p"); subtitle.className = "sheet-subtitle";
       subtitle.textContent = [pet.species, pet.breed].filter(Boolean).join(" · "); sheet.append(subtitle);
     }
-    const images = pet.image_urls?.length ? pet.image_urls : [pet.primary_image_url].filter(Boolean);
+    const images = uniqueImageUrls(pet);
     if (images.length) {
       let index = 0; const gallery = document.createElement("div"); gallery.className = "gallery";
       const img = document.createElement("img"); img.alt = pet.name || (language === "de" ? "Tierfoto" : "Pet photo");
@@ -331,9 +426,10 @@ class TassoTierregisterCard extends HTMLElement {
       const show = () => { img.src = images[index]; count.textContent = `${index + 1} / ${images.length}`; };
       const prev = document.createElement("button"); prev.textContent = "‹"; prev.setAttribute("aria-label", language === "de" ? "Vorheriges Foto" : "Previous photo");
       const next = document.createElement("button"); next.textContent = "›"; next.setAttribute("aria-label", language === "de" ? "Nächstes Foto" : "Next photo");
+      prev.hidden = images.length < 2; next.hidden = images.length < 2;
       prev.onclick = () => { index = (index - 1 + images.length) % images.length; show(); };
       next.onclick = () => { index = (index + 1) % images.length; show(); };
-      show(); gallery.append(prev, img, next, count); sheet.append(gallery);
+      show(); gallery.append(count, prev, img, next); sheet.append(gallery);
     }
     const details = document.createElement("dl");
     for (const [field] of REPORT_FIELDS) {

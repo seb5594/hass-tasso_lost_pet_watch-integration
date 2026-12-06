@@ -53,11 +53,13 @@ nearest result a larger image above the result grid. Existing `triangle` values 
 work as an alias; `square` is no longer offered because it duplicates the side-by-side layout.
 Regional notices with unknown
 distance follow. Choose `sort_by: loss_date` to show the newest loss dates first; notices with
-equal or unknown dates then follow the distance order. Click a photo or pet name to open its
-official TASSO e.V. missing notice. The operating system may open MeinTASSO for that HTTPS link
-when its app-link handling is enabled; otherwise the notice opens in a browser. No app-specific
-deep link for individual notices is documented. Use the separate **View profile**
-button to load the full public profile and photo gallery. The reporting button opens the official
+equal or unknown dates then follow the distance order. Click a photo to open the full-screen
+gallery. It loads all photos available to the integration, shows the current image count and
+offers previous/next buttons when multiple photos exist. **Open TASSO e.V. profile** opens the
+official missing notice. The operating system may open MeinTASSO for that HTTPS link when its
+app-link handling is enabled; otherwise the notice opens in a browser. No app-specific deep link
+for individual notices is documented. **More details** opens the profile details within the card.
+The reporting button opens the official
 found-animal page of TASSO e.V., and the hotline button calls
 +49 6190 937300 on devices that support `tel:` links. The TASSO e.V. page handles the
 sighting report. The integration does not submit a sighting automatically.
