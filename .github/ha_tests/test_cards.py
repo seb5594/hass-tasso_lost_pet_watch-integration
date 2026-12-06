@@ -58,9 +58,7 @@ async def test_card_reports_and_selected_detail(hass, client):
         "https://www.tasso.net/photo-one.png",
         "https://www.tasso.net/photo-two.png",
     )
-    report = replace(
-        client.get_report.return_value, distance_km=1.2, image_urls=image_urls
-    )
+    report = replace(client.get_report.return_value, distance_km=1.2, image_urls=image_urls)
     client.get_report.return_value = report
     hass.data[DOMAIN] = {
         "area": SimpleNamespace(
