@@ -6,8 +6,28 @@
         "title": "Suchgebiet",
         "description": "Durchsucht öffentliche Suchmeldungen des TASSO e.V. standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
         "data": {
+        "setup_mode": "Einrichtungsart",
           "zone_entity_id": "Suchzone",
           "radius_km": "Umkreis (km, in 5er-Schritten)"
+        },
+        "menu_options": {
+          "import_legacy": "Vorhandenes Suchgebiet übernehmen",
+          "new_search": "Neue Suche einrichten"
+        }
+      },
+      "new_search": {
+        "title": "Suchgebiet",
+        "description": "Durchsucht öffentliche Suchmeldungen des TASSO e.V. standardmäßig alle 6 Stunden. Die Koordinaten bilden das Suchzentrum. Beim ersten Abruf werden nur auf Wunsch Benachrichtigungen erzeugt. Dies ist eine unabhängige, inoffizielle Integration.",
+        "data": {
+          "zone_entity_id": "Suchzone",
+          "radius_km": "Umkreis (km, in 5er-Schritten)"
+        }
+      },
+      "import_legacy": {
+        "title": "Vorhandenes Suchgebiet übernehmen",
+        "description": "Wähle ein bisheriges TASSO-Suchgebiet. Filter, Benachrichtigungen, Suchhistorie und Entitäts-IDs werden übernommen.",
+        "data": {
+          "legacy_entry_id": "Vorhandenes Suchgebiet"
         }
       }
     },
@@ -17,10 +37,14 @@
       "invalid_radius": "Wähle 5 bis 100 km in 5-km-Schritten.",
       "invalid_transponder": "Leer lassen oder 10, 12 oder 15 ASCII-Ziffern eingeben.",
       "invalid_notify": "Leer lassen oder z. B. notify.mobile_app_phone eingeben.",
-      "invalid_zone": "Diese Zone hat keine gültigen Koordinaten."
+      "invalid_zone": "Diese Zone hat keine gültigen Koordinaten.",
+      "legacy_not_found": "Das bisherige Suchgebiet wurde nicht gefunden. Starte den Import erneut."
     },
     "abort": {
-      "already_configured": "Diese Suche ist bereits eingerichtet."
+      "already_configured": "Diese Suche ist bereits eingerichtet.",
+      "legacy_not_found": "Es gibt kein bisheriges Suchgebiet mehr zum Importieren.",
+      "already_imported": "Dieses bisherige Suchgebiet wurde bereits importiert.",
+      "legacy_invalid": "Die gespeicherten Sucheinstellungen sind ungültig und konnten nicht importiert werden."
     }
   },
   "options": {

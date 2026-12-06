@@ -31,14 +31,14 @@ parent device.
 
 ## Interactive missing-pet card
 
-The integration registers `/tasso-tierregister-card.js` automatically as a versioned
+The integration registers `/lost-pet-watch-card.js` automatically as a versioned
 frontend module when the first search area loads. Refresh an open browser tab after
 installing or upgrading, then choose **Lost Pet Watch** in the card picker. A manual
 Dashboard resource entry is unnecessary. The card uses Home Assistant's authenticated
 connection and updates when notices refresh.
 
 ```yaml
-type: custom:tasso-tierregister-card
+type: custom:lost-pet-watch-card
 layout: featured # horizontal, vertical, featured
 species:
   - cats

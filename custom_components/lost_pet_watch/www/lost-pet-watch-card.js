@@ -114,7 +114,7 @@ function mergeReportDetails(summary, details) {
   return profile;
 }
 
-class TassoTierregisterCard extends HTMLElement {
+class LostPetWatchCard extends HTMLElement {
   setConfig(config) {
     config = config || {};
     const layout = config.layout === "triangle" ? "featured" : config.layout;
@@ -227,7 +227,7 @@ class TassoTierregisterCard extends HTMLElement {
     this._hass = hass;
     if (!this.config || this._loading || (this._fetched && Date.now() - this._fetched < 30000)) return;
     this._loading = true;
-    hass.callWS({ type: "tasso_tierregister/reports" }).then(reports => {
+    hass.callWS({ type: "lost_pet_watch/reports" }).then(reports => {
       this.reports = reports;
       this._fetched = Date.now();
       this.render();
@@ -241,7 +241,7 @@ class TassoTierregisterCard extends HTMLElement {
         this.newReport = event.data;
         this._fetched = 0;
         this.render();
-      }, "tasso_tierregister_new_report").catch(() => { this._subscribed = false; });
+      }, "lost_pet_watch_new_report").catch(() => { this._subscribed = false; });
     }
   }
 
@@ -420,7 +420,7 @@ class TassoTierregisterCard extends HTMLElement {
     show(); close.focus();
 
     try {
-      const details = await this._hass.callWS({ type: "tasso_tierregister/detail", snr: pet.snr });
+      const details = await this._hass.callWS({ type: "lost_pet_watch/detail", snr: pet.snr });
       if (!overlay.isConnected) return;
       const currentImage = images[index];
       images = [...new Set([...uniqueImageUrls(details), ...images])];
@@ -523,7 +523,7 @@ class TassoTierregisterCard extends HTMLElement {
     sheet.append(close, status, content); overlay.append(sheet); this.shadowRoot.append(overlay);
     close.focus();
     try {
-      const details = await this._hass.callWS({ type: "tasso_tierregister/detail", snr: summary.snr });
+      const details = await this._hass.callWS({ type: "lost_pet_watch/detail", snr: summary.snr });
       if (!overlay.isConnected) return;
       renderProfile(mergeReportDetails(summary, details));
       status.hidden = true;
@@ -535,13 +535,19 @@ class TassoTierregisterCard extends HTMLElement {
   }
 }
 
-if (!customElements.get("tasso-tierregister-card")) customElements.define("tasso-tierregister-card", TassoTierregisterCard);
+if (!customElements.get("lost-pet-watch-card")) customElements.define("lost-pet-watch-card", LostPetWatchCard);
+if (!customElements.get("tasso-tierregister-card")) {
+  customElements.define("tasso-tierregister-card", class TassoTierregisterCard extends LostPetWatchCard {});
+}
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card => card.type === "tasso-tierregister-card")) {
-  window.customCards.push({ type: "tasso-tierregister-card", name: "Lost Pet Watch", description: "Vermisste Tiere in der Nähe" });
+  window.customCards.push({ type: "tasso-tierregister-card", name: "Lost Pet Watch (compatibility)", description: "Legacy card type; use lost-pet-watch-card for new dashboards" });
+}
+if (!window.customCards.some(card => card.type === "lost-pet-watch-card")) {
+  window.customCards.push({ type: "lost-pet-watch-card", name: "Lost Pet Watch", description: "Vermisste Tiere in der Nähe" });
 }
 
-class TassoTierregisterCardEditor extends HTMLElement {
+class LostPetWatchCardEditor extends HTMLElement {
   setConfig(config) {
     config = config || {};
     this._speciesOpen = this._speciesOpen ?? false;
@@ -686,7 +692,13 @@ class TassoTierregisterCardEditor extends HTMLElement {
   }
 }
 
-if (!customElements.get("tasso-tierregister-card-editor")) customElements.define("tasso-tierregister-card-editor", TassoTierregisterCardEditor);
+if (!customElements.get("lost-pet-watch-card-editor")) customElements.define("lost-pet-watch-card-editor", LostPetWatchCardEditor);
+if (!customElements.get("tasso-tierregister-card-editor")) {
+  customElements.define("tasso-tierregister-card-editor", class TassoTierregisterCardEditor extends LostPetWatchCardEditor {});
+}
 const registeredCard = customElements.get("tasso-tierregister-card");
 registeredCard.getConfigElement = () => document.createElement("tasso-tierregister-card-editor");
 registeredCard.getStubConfig = () => ({ title: "", layout: "horizontal", species: [], sort_by: "distance", max_age_days: 0, max_distance_km: 0 });
+const renamedCard = customElements.get("lost-pet-watch-card");
+renamedCard.getConfigElement = () => document.createElement("lost-pet-watch-card-editor");
+renamedCard.getStubConfig = registeredCard.getStubConfig;

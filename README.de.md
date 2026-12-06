@@ -1,6 +1,6 @@
 # Lost Pet Watch für Home Assistant
 
-![Logo der Lost-Pet-Watch-Integration](custom_components/tasso_tierregister/brand/logo@2x.png)
+![Logo der Lost-Pet-Watch-Integration](custom_components/lost_pet_watch/brand/logo@2x.png)
 
 Öffentliche Suchmeldungen vermisster Tiere von TASSO e.V. im eigenen Umkreis anzeigen.
 Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff auf private Halterdaten.
@@ -20,7 +20,7 @@ Füge `https://github.com/seb5594/hass-tasso_lost_pet_watch-integration` in HACS
 **benutzerdefiniertes Integrations-Repository** hinzu. Lade die Integration herunter und
 starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste →
 Integration hinzufügen → Lost Pet Watch**. Für eine manuelle Installation kopierst du
-`custom_components/tasso_tierregister` in dein HA-Konfigurationsverzeichnis und startest HA
+`custom_components/lost_pet_watch` in dein HA-Konfigurationsverzeichnis und startest HA
 neu. Die Abhängigkeit [Lost Pet Watch API](https://github.com/seb5594/aiotasso_lost-pet-watch-api)
 wird aus einem unveränderlichen GitHub-Commit-Archiv installiert; dafür muss GitHub während
 der Installation erreichbar sein. Ein Konto beim TASSO e.V. oder ein API-Schlüssel ist nicht erforderlich.
@@ -28,9 +28,23 @@ Die HACS-Standardkatalog-Einreichung ist in [`docs/marketplace.md`](docs/marketp
 vorbereitet und folgt nach einer öffentlichen Veröffentlichung und erfolgreichen HACS- und
 Hassfest-Prüfungen.
 
-Bei bestehenden Installationen bleiben Home-Assistant-Domain, Entitäts- und Dienst-IDs sowie
-der YAML-Kartentyp aus Kompatibilitätsgründen erhalten. Sichtbare Namen, Einrichtungsdialog,
-Benachrichtigungen und Kartenüberschriften heißen **Lost Pet Watch**.
+Die neue Home-Assistant-Domain lautet `lost_pet_watch`. Für die Migration aus dem früheren
+Repository `hass-tasso_tierregister-integration` fügst du zuerst dieses neue Repository in HACS
+hinzu und lädst es herunter, während die alte Integration noch installiert ist. Starte Home
+Assistant neu, füge **Lost Pet Watch** einmal hinzu und wähle **Vorhandenes Suchgebiet übernehmen**.
+Wähle jedes bisherige Suchgebiet aus, damit Filter, Benachrichtigungen, Suchhistorie, Entitäts-IDs
+und Gerätezuordnung übernommen werden. Der alte Eintrag wird erst entfernt, wenn der neue
+erfolgreich läuft. Bei mehreren Suchgebieten wiederholst du den Import für jedes Gebiet. Entferne
+das alte Repository aus HACS, nachdem alle Suchgebiete übernommen wurden.
+Bisherige Dienst-, Ereignis-, WebSocket- und Kartennamen mit dem Präfix `tasso_tierregister`
+bleiben als Kompatibilitätsalias verfügbar. Falls die alte Lovelace-Karte in der laufenden
+Sitzung bereits registriert war, bleibt ihr Ordner bis zum nächsten Home-Assistant-Neustart
+liegen, damit der aktive Kartenlink nicht ins Leere zeigt. Beim nächsten Start registriert
+Lost Pet Watch den alten Kartenlink selbst und entfernt anschließend den verifizierten alten
+Integrationsordner.
+
+Home-Assistant-Versionen ohne native Auswahlmenüs zeigen dieselben beiden Schritte als kompakte
+Auswahl im Einrichtungsdialog.
 
 Der Einrichtungsdialog hat nur zwei Felder: **Zone** und **Suchradius**. Die Home-Zone ist
 vorausgewählt. Das Dropdown zeigt eine in HA hinterlegte Adresse oder nach Möglichkeit
@@ -81,7 +95,7 @@ ihre Entitäten und das leere untergeordnete Gerät entfernt.
 
 ## Lovelace-Karte ohne manuelle Ressourcenpflege
 
-**Du musst `/tasso-tierregister-card.js` nicht mehr unter Dashboard-Ressourcen eintragen.**
+**Du musst `/lost-pet-watch-card.js` nicht mehr unter Dashboard-Ressourcen eintragen.**
 Nach dem Laden der Integration registriert Home Assistant die Karte automatisch als
 Frontend-Modul. Lade einen bereits geöffneten Browser-Tab nach Installation oder Update
 vollständig neu. Wähle im Dashboard **Karte hinzufügen → Lost Pet Watch** und stelle
@@ -91,11 +105,11 @@ Der automatische Modul-Link enthält die Integrationsversion, damit der Browser 
 Update keine alte Karte aus dem Cache verwendet. Weil HA das Modul über die
 Frontend-Registrierung lädt, muss es nicht in der bearbeitbaren Ressourcenliste erscheinen.
 
-Die Integration macht die Karte verfügbar, legt aber ohne deine Entscheidung keine Karte
+Bestehende Dashboards mit `custom:tasso-tierregister-card` funktionieren weiter. Die Integration macht die Karte verfügbar, legt aber ohne deine Entscheidung keine Karte
 in einem Dashboard an. Eine Beispielkonfiguration:
 
 ```yaml
-type: custom:tasso-tierregister-card
+type: custom:lost-pet-watch-card
 layout: horizontal
 species:
   - cats
@@ -162,7 +176,12 @@ stehen in [docs/dashboards.md](docs/dashboards.md).
 
 Der erste erfolgreiche Suchlauf merkt sich die vorhandenen Meldungen und bleibt
 standardmäßig still. `notify_initial` meldet auf Wunsch auch diese ersten Treffer. Danach
-lösen neue Suchdienstnummern `tasso_tierregister_new_report` mit Suchgebiets-ID und
+lösen neue Suchdienstnummern `lost_pet_watch_new_report` mit Suchgebiets-ID und aus.
+Das bisherige Ereignis `tasso_tierregister_new_report` wird für vorhandene Automationen ebenfalls ausgelöst.
+Neue Dienste verwenden `lost_pet_watch`; die bisherigen `tasso_tierregister`-Dienste funktionieren weiter.
+Das alte Kartenelement `custom:tasso-tierregister-card` bleibt als Alias verfügbar.
+
+
 öffentlichem Tierprofil aus. Bekannte Meldungen werden nach einem Neustart nicht erneut
 verschickt. Änderst du Suchfilter, wird eine neue Ausgangsbasis erstellt.
 
@@ -198,12 +217,12 @@ einem Prozessabsturz exakt einmal ankommt.
 
 | Aktion | Zweck |
 | --- | --- |
-| `tasso_tierregister.refresh` | Ein Suchgebiet jetzt aktualisieren. |
-| `tasso_tierregister.get_report` | Öffentliche Details zu einer Suchdienstnummer abrufen. |
-| `tasso_tierregister.validate_identifier` | Nur das Format einer TKN- oder Transpondernummer prüfen; kein Registrierungsnachweis. |
-| `tasso_tierregister.sighting_draft` | Einen lokalen Sichtungsentwurf mit offiziellem Link erstellen; keine Sichtung absenden. |
+| `lost_pet_watch.refresh` | Ein Suchgebiet jetzt aktualisieren. |
+| `lost_pet_watch.get_report` | Öffentliche Details zu einer Suchdienstnummer abrufen. |
+| `lost_pet_watch.validate_identifier` | Nur das Format einer TKN- oder Transpondernummer prüfen; kein Registrierungsnachweis. |
+| `lost_pet_watch.sighting_draft` | Einen lokalen Sichtungsentwurf mit offiziellem Link erstellen; keine Sichtung absenden. |
 
-Ältere HA-Versionen geben Aktionsergebnisse über `tasso_tierregister_action_result` aus.
+Ältere HA-Versionen geben Aktionsergebnisse über `lost_pet_watch_action_result` und das bisherige Ereignis `tasso_tierregister_action_result` aus.
 Eine tatsächliche Fund- oder Sichtungsmeldung erfolgt ausschließlich über den TASSO e.V. Die
 Integration hat keinen Zugriff auf private Halterdaten. Öffentliche Angaben und Bildlinks
 können als Entitätsattribute im HA Recorder gespeichert werden. Wer sie kürzer aufbewahren

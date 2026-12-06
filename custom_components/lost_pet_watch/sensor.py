@@ -7,6 +7,7 @@ from lost_pet_watch_api import get_reporting_links
 
 from .coordinator import TassoCoordinator
 from .devices import area_device_info, async_remove_pet_device_if_empty, pet_device_info
+from .identity import entity_identity
 from .infrastructure.compat import runtime
 
 
@@ -31,7 +32,7 @@ async def async_setup_entry(hass, entry, async_add_entities):
         registry = er.async_get(hass)
         if entity.entity_id and registry.async_get(entity.entity_id):
             registry.async_remove(entity.entity_id)
-        async_remove_pet_device_if_empty(hass, entry.entry_id, entity.snr)
+        async_remove_pet_device_if_empty(hass, entry, entity.snr)
 
     entry.async_on_unload(coordinator.async_add_listener(update))
     update()
@@ -41,7 +42,7 @@ class TassoSensor(CoordinatorEntity[TassoCoordinator], SensorEntity):
     def __init__(self, coordinator, kind):
         super().__init__(coordinator)
         self.kind = kind
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_{kind}"
+        self._attr_unique_id = f"{entity_identity(coordinator.entry)}_{kind}"
         self._attr_name = (
             f"{coordinator.entry.title} {'Matching pets' if kind == 'count' else 'Latest pet'}"
         )
@@ -98,7 +99,7 @@ class TassoPet(CoordinatorEntity[TassoCoordinator], SensorEntity):
     def __init__(self, coordinator, snr):
         super().__init__(coordinator)
         self.snr = snr
-        self._attr_unique_id = f"{coordinator.entry.entry_id}_{snr}_pet"
+        self._attr_unique_id = f"{entity_identity(coordinator.entry)}_{snr}_pet"
         self._report = coordinator.data.by_snr[snr]
 
     @property

@@ -2,7 +2,8 @@
 
 import asyncio
 from datetime import date, datetime, timezone
-from unittest.mock import AsyncMock, patch
+from types import SimpleNamespace
+from unittest.mock import AsyncMock, Mock, patch
 
 import pytest
 import voluptuous as vol
@@ -11,7 +12,7 @@ from homeassistant.helpers import entity_registry as er
 from lost_pet_watch_api import SearchSnapshot
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
-DOMAIN = "tasso_tierregister"
+DOMAIN = "lost_pet_watch"
 
 
 def get_area_device(registry, entry_id):
@@ -56,8 +57,155 @@ async def test_setup_unload_and_services(hass, client):
     client.close.assert_awaited_once()
 
 
+async def test_migration_setup_failure_is_reported_as_retryable(hass, monkeypatch):
+    """A blocked legacy unload leaves the old entry in place for Home Assistant to retry."""
+    import importlib
+
+    from homeassistant.exceptions import ConfigEntryNotReady
+
+    from custom_components.lost_pet_watch.const import LEGACY_DOMAIN, LEGACY_ENTRY_ID
+
+    integration = importlib.import_module("custom_components.lost_pet_watch")
+    old_entry = MockConfigEntry(domain=LEGACY_DOMAIN, data={})
+    old_entry.add_to_hass(hass)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            LEGACY_ENTRY_ID: old_entry.entry_id,
+            "latitude": 50.1,
+            "longitude": 8.7,
+        },
+    )
+    prepare = AsyncMock(side_effect=RuntimeError("legacy unload failed"))
+    rollback = AsyncMock()
+    monkeypatch.setattr(integration, "async_prepare_migration", prepare)
+    monkeypatch.setattr(integration, "async_rollback_migration", rollback)
+
+    with pytest.raises(ConfigEntryNotReady, match="legacy unload failed"):
+        await integration.async_setup_entry(hass, entry)
+
+    prepare.assert_awaited_once_with(hass, entry)
+    rollback.assert_awaited_once_with(hass, entry, old_entry, ())
+    assert hass.config_entries.async_get_entry(old_entry.entry_id) is old_entry
+
+
+async def test_migration_setup_unwinds_runtime_if_service_registration_fails(hass, monkeypatch):
+    """Partially created entities and the HTTP session are released on setup failure."""
+    import importlib
+    from types import SimpleNamespace
+
+    from custom_components.lost_pet_watch.const import LEGACY_DOMAIN, LEGACY_ENTRY_ID
+    from custom_components.lost_pet_watch.migration import LegacyMigration
+
+    integration = importlib.import_module("custom_components.lost_pet_watch")
+    old_entry = MockConfigEntry(domain=LEGACY_DOMAIN, data={})
+    old_entry.add_to_hass(hass)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={
+            LEGACY_ENTRY_ID: old_entry.entry_id,
+            "latitude": 50.1,
+            "longitude": 8.7,
+        },
+    )
+    gateway = SimpleNamespace(close=AsyncMock())
+    coordinator = SimpleNamespace(
+        monitor=SimpleNamespace(gateway=gateway),
+        async_config_entry_first_refresh=AsyncMock(),
+    )
+    monkeypatch.setattr(
+        integration,
+        "async_prepare_migration",
+        AsyncMock(return_value=LegacyMigration(old_entry, ())),
+    )
+    monkeypatch.setattr(integration, "async_register_card", AsyncMock())
+    monkeypatch.setattr(integration, "TassoClient", Mock(return_value=gateway))
+    monkeypatch.setattr(integration, "TassoCoordinator", Mock(return_value=coordinator))
+    monkeypatch.setattr(integration, "async_register_area_device", Mock())
+    monkeypatch.setattr(integration, "forward_platforms", AsyncMock())
+    monkeypatch.setattr(integration, "platforms", lambda: [])
+    monkeypatch.setattr(integration, "async_register_services", Mock(side_effect=RuntimeError))
+    monkeypatch.setattr(hass.config_entries, "async_unload_platforms", AsyncMock(return_value=True))
+    rollback = AsyncMock()
+    monkeypatch.setattr(integration, "async_rollback_migration", rollback)
+
+    with pytest.raises(RuntimeError):
+        await integration.async_setup_entry(hass, entry)
+
+    hass.config_entries.async_unload_platforms.assert_awaited_once_with(entry, [])
+    gateway.close.assert_awaited_once()
+    rollback.assert_awaited_once_with(hass, entry, old_entry, ())
+    assert entry.entry_id not in hass.data.get(DOMAIN, {})
+
+
+def test_pet_device_uses_native_child_registry_when_available(hass, client, monkeypatch):
+    from custom_components.lost_pet_watch import devices
+
+    parent = SimpleNamespace(id="parent-id")
+    registry = SimpleNamespace(
+        async_get_or_create_child=Mock(),
+        async_get_device_by_identifier=Mock(return_value=parent),
+    )
+    monkeypatch.setattr(devices.dr, "async_get", lambda _: registry)
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id="search-entry",
+        data={"latitude": 50.1, "longitude": 8.7},
+    )
+
+    info = devices.pet_device_info(hass, entry, client.get_report.return_value)
+
+    assert info["parent_device_id"] == "parent-id"
+    assert info["identifiers"] == {(DOMAIN, f"{entry.entry_id}:S1000001")}
+
+
+def test_empty_native_child_device_is_removed_after_its_entities(hass, client, monkeypatch):
+    from custom_components.lost_pet_watch import devices
+
+    child = SimpleNamespace(id="child-id")
+    registry = SimpleNamespace(
+        async_get_child_device_by_identifier=Mock(return_value=child),
+        async_remove_device=Mock(),
+    )
+    monkeypatch.setattr(devices.dr, "async_get", lambda _: registry)
+    monkeypatch.setattr(devices.er, "async_get", lambda _: object())
+    monkeypatch.setattr(devices.er, "async_entries_for_device", lambda *args: [])
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        entry_id="search-entry",
+        data={"latitude": 50.1, "longitude": 8.7},
+    )
+
+    devices.async_remove_pet_device_if_empty(hass, entry, "S1000001")
+
+    registry.async_remove_device.assert_called_once_with("child-id")
+
+
+async def test_old_ha_platform_forwarding_and_runtime_data_compatibility(monkeypatch):
+    from homeassistant.config_entries import ConfigEntry
+
+    from custom_components.lost_pet_watch.infrastructure import compat
+
+    forward = AsyncMock()
+    manager = SimpleNamespace(async_forward_entry_setup=forward)
+    hass = SimpleNamespace(config_entries=manager, data={DOMAIN: {}})
+    entry = SimpleNamespace(entry_id="compat-entry")
+    monkeypatch.setattr(compat, "platforms", lambda: ["sensor", "geo_location"])
+    if not hasattr(ConfigEntry, "__annotations__"):
+        monkeypatch.setattr(ConfigEntry, "__annotations__", {}, raising=False)
+    monkeypatch.setitem(ConfigEntry.__annotations__, "runtime_data", object)
+
+    await compat.forward_platforms(hass, entry)
+    runtime = object()
+    compat.set_runtime(hass, entry, runtime)
+
+    assert [call.args[1] for call in forward.await_args_list] == ["sensor", "geo_location"]
+    assert hass.data[DOMAIN][entry.entry_id] is runtime
+    assert entry.runtime_data is runtime
+
+
 async def test_zone_dropdown_lists_named_zones_and_defaults_home(hass):
-    from custom_components.tasso_tierregister.config_flow import zone_options
+    from custom_components.lost_pet_watch.config_flow import zone_options
 
     hass.states.async_set(
         "zone.home", "Home", {"latitude": 50.1, "longitude": 8.7, "friendly_name": "Home"}
@@ -71,7 +219,7 @@ async def test_zone_dropdown_lists_named_zones_and_defaults_home(hass):
 
 
 async def test_zone_dropdown_shows_readable_addresses(hass, monkeypatch):
-    from custom_components.tasso_tierregister import config_flow
+    from custom_components.lost_pet_watch import config_flow
 
     hass.states.async_set(
         "zone.home",
@@ -99,7 +247,7 @@ async def test_zone_dropdown_shows_readable_addresses(hass, monkeypatch):
 
 
 async def test_invalid_zone_coordinates_do_not_break_the_dropdown(hass):
-    from custom_components.tasso_tierregister.config_flow import zone_options
+    from custom_components.lost_pet_watch.config_flow import zone_options
 
     hass.states.async_set("zone.invalid", "Invalid", {"latitude": float("nan"), "longitude": 8})
     hass.states.async_set("zone.broken", "Broken", {"latitude": "bad", "longitude": 8})
@@ -109,7 +257,7 @@ async def test_invalid_zone_coordinates_do_not_break_the_dropdown(hass):
 
 
 async def test_zone_address_timeout_keeps_every_zone_selectable(hass, monkeypatch):
-    from custom_components.tasso_tierregister import config_flow
+    from custom_components.lost_pet_watch import config_flow
 
     hass.states.async_set(
         "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
@@ -122,7 +270,7 @@ async def test_zone_address_timeout_keeps_every_zone_selectable(hass, monkeypatc
 
 
 async def test_zone_address_budget_does_not_delay_large_setup_forms(hass, monkeypatch):
-    from custom_components.tasso_tierregister import config_flow
+    from custom_components.lost_pet_watch import config_flow
 
     hass.states.async_set(
         "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Work"}
@@ -145,7 +293,7 @@ async def test_config_flow(hass):
 
 
 async def test_config_entry_title_uses_selected_zone_name_and_place(hass, client, monkeypatch):
-    from custom_components.tasso_tierregister import config_flow
+    from custom_components.lost_pet_watch import config_flow
 
     hass.states.async_set(
         "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
@@ -232,7 +380,7 @@ async def test_update_failure_recovery_and_marker_removal(hass, client):
 
     from lost_pet_watch_api import TassoConnectionError
 
-    from custom_components.tasso_tierregister.diagnostics import async_get_config_entry_diagnostics
+    from custom_components.lost_pet_watch.diagnostics import async_get_config_entry_diagnostics
 
     entry = MockConfigEntry(domain=DOMAIN, data={"latitude": 50.1, "longitude": 8.7})
     entry.add_to_hass(hass)
@@ -274,7 +422,7 @@ async def test_update_failure_recovery_and_marker_removal(hass, client):
     assert any(s.state == "0" for s in hass.states.async_all("sensor"))
     assert get_pet_device(devices, entry.entry_id, "S1000002") is None
     assert await hass.config_entries.async_unload(entry.entry_id)
-    from custom_components.tasso_tierregister import async_remove_entry
+    from custom_components.lost_pet_watch import async_remove_entry
 
     await async_remove_entry(hass, entry)
 
@@ -282,7 +430,7 @@ async def test_update_failure_recovery_and_marker_removal(hass, client):
 async def test_helpers_and_errors(hass, client):
     from homeassistant.exceptions import HomeAssistantError
 
-    from custom_components.tasso_tierregister.services import async_register_services
+    from custom_components.lost_pet_watch.services import async_register_services
 
     entry = MockConfigEntry(domain=DOMAIN, data={"latitude": 50.1, "longitude": 8.7})
     entry.add_to_hass(hass)
@@ -329,8 +477,8 @@ async def test_notifications_and_delivery_failure(hass, client, caplog):
 
     from homeassistant.exceptions import HomeAssistantError
 
-    from custom_components.tasso_tierregister.domain.profile import SearchProfile
-    from custom_components.tasso_tierregister.infrastructure.notifications import notify
+    from custom_components.lost_pet_watch.domain.profile import SearchProfile
+    from custom_components.lost_pet_watch.infrastructure.notifications import notify
 
     profile = SearchProfile.from_mapping(
         {
@@ -362,8 +510,8 @@ async def test_notifications_and_delivery_failure(hass, client, caplog):
 
 
 async def test_storage_invalid_and_failed_unload(hass, client):
-    from custom_components.tasso_tierregister import async_unload_entry
-    from custom_components.tasso_tierregister.infrastructure.history import HistoryStore
+    from custom_components.lost_pet_watch import async_unload_entry
+    from custom_components.lost_pet_watch.infrastructure.history import HistoryStore
 
     with patch("homeassistant.helpers.storage.Store.async_load", return_value=[]):
         assert await HistoryStore(hass, "invalid").load() == {}
@@ -373,16 +521,16 @@ async def test_storage_invalid_and_failed_unload(hass, client):
 
 
 async def test_image_entity(hass, client):
-    from custom_components.tasso_tierregister.infrastructure.compat import platforms
+    from custom_components.lost_pet_watch.infrastructure.compat import platforms
 
     if "image" not in platforms():
         return
     from dataclasses import replace
 
-    from custom_components.tasso_tierregister.application.monitor import SearchMonitor
-    from custom_components.tasso_tierregister.coordinator import TassoCoordinator
-    from custom_components.tasso_tierregister.domain.profile import SearchProfile
-    from custom_components.tasso_tierregister.image import TassoImage
+    from custom_components.lost_pet_watch.application.monitor import SearchMonitor
+    from custom_components.lost_pet_watch.coordinator import TassoCoordinator
+    from custom_components.lost_pet_watch.domain.profile import SearchProfile
+    from custom_components.lost_pet_watch.image import TassoImage
 
     profile = SearchProfile.from_mapping({"latitude": 50.1, "longitude": 8.7})
     history = AsyncMock()

@@ -1,6 +1,6 @@
 <!-- header:begin (generated from project metadata) -->
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/seb5594/hass-tasso_lost_pet_watch-integration/main/custom_components/tasso_tierregister/brand/logo@2x.png" alt="Lost Pet Watch" width="327" height="160">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-tasso_lost_pet_watch-integration/main/custom_components/lost_pet_watch/brand/logo@2x.png" alt="Lost Pet Watch" width="327" height="160">
   <br>
   Lost Pet Watch
 </h1>
@@ -19,7 +19,7 @@
 </p>
 <!-- header:end -->
 
-![Lost Pet Watch logo](custom_components/tasso_tierregister/brand/logo@2x.png)
+![Lost Pet Watch logo](custom_components/lost_pet_watch/brand/logo@2x.png)
 
 Find public missing-pet notices from **TASSO e.V.** near a chosen location. This independent
 community integration is not affiliated with TASSO e.V. and does not access private owner data.
@@ -43,11 +43,22 @@ Then open **Settings → Devices & services → Add integration → Lost Pet Wat
 HACS default-catalog submission is prepared in [`docs/marketplace.md`](docs/marketplace.md) and
 will follow a public release and successful HACS and Hassfest checks.
 
-Existing installations keep their Home Assistant domain, entity and service IDs, and YAML card
-type for compatibility. The visible integration name, setup flow, notifications and card headings
-use **Lost Pet Watch**.
+The Home Assistant domain is `lost_pet_watch`. To migrate from the former
+`hass-tasso_tierregister-integration` repository, first add this new repository in HACS and
+download it while the old integration is still installed. Restart Home Assistant, add
+**Lost Pet Watch** once and choose **Import an existing search**. Select each previous search
+area to carry over its filters, notification settings, history, entity IDs and device identity.
+The old search is removed only after the imported one starts successfully. Repeat the import for
+each previous search area. After every old search is imported, remove the former repository from
+HACS. Existing service, event, WebSocket and card names with the
+`tasso_tierregister` prefix remain supported as compatibility aliases. If the old Lovelace card
+was already registered in the current session, its folder stays in place until the next Home
+Assistant restart so the active card URL continues to work. At the next startup, Lost Pet Watch
+registers the old card URL itself and then removes the verified old integration folder.
+Home Assistant releases without native flow menus show the same two choices in a compact
+setup selector.
 
-For manual installation, copy `custom_components/tasso_tierregister` to your config directory
+For manual installation, copy `custom_components/lost_pet_watch` to your config directory
 and restart. The manifest installs the Python library from an immutable GitHub commit archive,
 so GitHub must be reachable during installation. This repository contains the Home Assistant
 integration and card; the [Lost Pet Watch API](https://github.com/seb5594/aiotasso_lost-pet-watch-api)
@@ -103,7 +114,8 @@ as calendar dates in HA's configured timezone.
 
 The first successful search establishes a baseline without notifications. Enable
 `notify_initial` only if you want notifications for every initial match. Later new SNRs
-emit `tasso_tierregister_new_report` with `entry_id` and the full public profile.
+emit `lost_pet_watch_new_report` with `entry_id` and the full public profile. The previous
+`tasso_tierregister_new_report` event is also emitted for existing automations.
 Configure `notify_service` for one legacy target, `notify_services` for several comma-separated
 targets, `notification_actions` for custom actions, or `persistent_notifications` for a Home
 Assistant notification alone. Enabling any delivery target also creates a persistent Home
@@ -114,7 +126,7 @@ targets receive a title, message, official notice URL and available image.
 alias: New missing pet nearby
 trigger:
   - platform: event
-    event_type: tasso_tierregister_new_report
+    event_type: lost_pet_watch_new_report
 action:
   - service: notify.mobile_app_phone
     data:
@@ -134,13 +146,15 @@ without an automatic resend queue or exactly-once guarantee across process crash
 
 | Action | Inputs | Result |
 | --- | --- | --- |
-| `tasso_tierregister.refresh` | `entry_id` | Refresh the selected area now |
-| `tasso_tierregister.get_report` | `entry_id`, `snr` | Public notice details |
-| `tasso_tierregister.validate_identifier` | `kind` (`transponder` or `tkn`), `identifier` | Local syntax only; never proof of registration |
-| `tasso_tierregister.sighting_draft` | `snr`, `location_note` | Local draft and official notice link; nothing submitted |
+| `lost_pet_watch.refresh` | `entry_id` | Refresh the selected area now |
+| `lost_pet_watch.get_report` | `entry_id`, `snr` | Public notice details |
+| `lost_pet_watch.validate_identifier` | `kind` (`transponder` or `tkn`), `identifier` | Local syntax only; never proof of registration |
+| `lost_pet_watch.sighting_draft` | `snr`, `location_note` | Local draft and official notice link; nothing submitted |
 
+Each action also remains available under the previous `tasso_tierregister` service domain.
 Modern HA supports action responses. On older versions, and when no response is requested,
-results emit `tasso_tierregister_action_result`. Complete sightings on the official website. Latest-pet attributes, sighting drafts and
+results emit `lost_pet_watch_action_result` and its previous alias
+`tasso_tierregister_action_result`. Complete sightings on the official website. Latest-pet attributes, sighting drafts and
 new-notice events also include `reporting_links` for TKN/transponder lookup, missing/found/
 recovered animals and the hotline of TASSO e.V.
 
@@ -180,7 +194,7 @@ tab after installing or upgrading. Add a card to any dashboard, search for
 **Lost Pet Watch** in the card picker and use its visual editor, or paste this YAML:
 
 ```yaml
-type: custom:tasso-tierregister-card
+type: custom:lost-pet-watch-card
 layout: horizontal
 species:
   - cats
@@ -191,7 +205,8 @@ max_distance_km: 25
 ```
 
 The integration registers the card code; it does not add a card to your dashboards without
-your choice. An existing manually configured `/tasso-tierregister-card.js` resource can be
+your choice. Existing dashboards using `custom:tasso-tierregister-card` continue to work. An
+existing manually configured `/tasso-tierregister-card.js` resource can be
 removed. Repeated script loads are harmless for installations that still have it. The
 automatic module URL includes the integration version so an upgrade bypasses old browser
 caches. It may not appear in the editable Lovelace **Resources** list because Home Assistant

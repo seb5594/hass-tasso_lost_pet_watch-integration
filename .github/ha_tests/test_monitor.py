@@ -7,8 +7,8 @@ from unittest.mock import AsyncMock
 import pytest
 from lost_pet_watch_api import MissingPetReport, SearchSnapshot, TassoConnectionError
 
-from custom_components.tasso_tierregister.application.monitor import IncompleteSearch, SearchMonitor
-from custom_components.tasso_tierregister.domain.profile import SearchProfile
+from custom_components.lost_pet_watch.application.monitor import IncompleteSearch, SearchMonitor
+from custom_components.lost_pet_watch.domain.profile import SearchProfile
 
 TODAY = date(2026, 11, 28)
 REPORT = MissingPetReport(

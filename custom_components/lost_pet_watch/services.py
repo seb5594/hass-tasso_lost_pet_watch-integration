@@ -12,7 +12,12 @@ from lost_pet_watch_api import (
     validate_snr,
 )
 
-from .const import DOMAIN, EVENT_ACTION_RESULT
+from .const import (
+    DOMAIN,
+    EVENT_ACTION_RESULT,
+    LEGACY_DOMAIN,
+    LEGACY_EVENT_ACTION_RESULT,
+)
 
 
 def notice_number(value):
@@ -25,7 +30,8 @@ def notice_number(value):
 
 @callback
 def async_register_services(hass):
-    if hass.services.has_service(DOMAIN, "validate_identifier"):
+    registration_key = f"{DOMAIN}_services_registered"
+    if hass.data.get(registration_key):
         return
 
     async def handle(call):
@@ -51,7 +57,9 @@ def async_register_services(hass):
             raise HomeAssistantError(str(error)) from error
         if getattr(call, "return_response", False):
             return result
-        hass.bus.async_fire(EVENT_ACTION_RESULT, {"action": call.service, "result": result})
+        result_payload = {"action": call.service, "result": result}
+        hass.bus.async_fire(EVENT_ACTION_RESULT, result_payload)
+        hass.bus.async_fire(LEGACY_EVENT_ACTION_RESULT, result_payload)
         return None
 
     options = {}
@@ -74,5 +82,14 @@ def async_register_services(hass):
             vol.Required("snr"): vol.All(str, notice_number),
         },
     }
-    for name, fields in definitions.items():
-        hass.services.async_register(DOMAIN, name, handle, schema=vol.Schema(fields), **options)
+    for service_domain in (DOMAIN, LEGACY_DOMAIN):
+        for name, fields in definitions.items():
+            if service_domain == LEGACY_DOMAIN and hass.services.has_service(service_domain, name):
+                # The old integration registered process-wide handlers that outlive entry unload.
+                # Replace them so existing service calls resolve against migrated entries.
+                hass.services.async_remove(service_domain, name)
+            if not hass.services.has_service(service_domain, name):
+                hass.services.async_register(
+                    service_domain, name, handle, schema=vol.Schema(fields), **options
+                )
+    hass.data[registration_key] = True
