@@ -8,11 +8,11 @@ from pathlib import Path
 from typing import Any
 
 import voluptuous as vol
-from aiotasso_tierregister import TassoError, get_reporting_links
 from homeassistant.components import frontend, websocket_api
 from homeassistant.core import callback
 from homeassistant.loader import async_get_integration
 from homeassistant.setup import async_setup_component
+from lost_pet_watch_api import TassoError, get_reporting_links
 
 from .const import DOMAIN
 

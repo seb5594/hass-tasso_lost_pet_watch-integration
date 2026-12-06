@@ -1,4 +1,4 @@
-/* TASSO e.V. Tierregister dashboard card. Public notices use HA's authenticated socket. */
+/* Lost Pet Watch dashboard card. Public notices use HA's authenticated socket. */
 const REPORT_FIELDS = [
   ["species", "Tierart", "Species"], ["breed", "Rasse", "Breed"],
   ["sex", "Geschlecht", "Sex"], ["color", "Farbe", "Color"],
@@ -77,11 +77,11 @@ function automaticTitle(config, language) {
   if (language === "de") {
     const subjects = { cats: "Vermisste Katzen", dogs: "Vermisste Hunde", other: "Vermisste Sonstige" };
     const subject = selected.length === 1 && subjects[selected[0]] ? subjects[selected[0]] : "Vermisste Tiere";
-    return `TASSO e.V. • ${subject}`;
+    return `Lost Pet Watch • ${subject}`;
   }
   const subjects = { cats: "Missing cats", dogs: "Missing dogs", other: "Other missing pets" };
   const subject = selected.length === 1 && subjects[selected[0]] ? subjects[selected[0]] : "Missing pets";
-  return `TASSO e.V. • ${subject}`;
+  return `Lost Pet Watch • ${subject}`;
 }
 
 function distanceCompare(a, b) {
@@ -538,7 +538,7 @@ class TassoTierregisterCard extends HTMLElement {
 if (!customElements.get("tasso-tierregister-card")) customElements.define("tasso-tierregister-card", TassoTierregisterCard);
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card => card.type === "tasso-tierregister-card")) {
-  window.customCards.push({ type: "tasso-tierregister-card", name: "TASSO e.V. Tierregister", description: "Vermisste Tiere in der Nähe" });
+  window.customCards.push({ type: "tasso-tierregister-card", name: "Lost Pet Watch", description: "Vermisste Tiere in der Nähe" });
 }
 
 class TassoTierregisterCardEditor extends HTMLElement {

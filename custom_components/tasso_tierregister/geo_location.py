@@ -1,9 +1,9 @@
 """Create map markers only for coordinates actually supplied by TASSO e.V."""
 
-from aiotasso_tierregister import distance_km
 from homeassistant.components.geo_location import GeolocationEvent
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from lost_pet_watch_api import distance_km
 
 from .const import DOMAIN
 from .coordinator import TassoCoordinator

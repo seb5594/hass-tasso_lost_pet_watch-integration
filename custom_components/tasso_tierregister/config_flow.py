@@ -227,7 +227,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):
                     ):
                         return self.async_abort(reason="already_configured")
                     return self.async_create_entry(
-                        title=f"TASSO e.V. · {zone_name}" + (f" · {label}" if label else ""),
+                        title=f"Lost Pet Watch · {zone_name}" + (f" · {label}" if label else ""),
                         data=data,
                     )
         defaults = user_input or {}

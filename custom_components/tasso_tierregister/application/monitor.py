@@ -6,7 +6,7 @@ from dataclasses import dataclass, replace
 from datetime import date, datetime, timedelta
 from typing import Optional
 
-from aiotasso_tierregister import MissingPetReport, TassoError
+from lost_pet_watch_api import MissingPetReport, TassoError
 
 from ..domain.ports import Gateway, History
 from ..domain.profile import SearchProfile

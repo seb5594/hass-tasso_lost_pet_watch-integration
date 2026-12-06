@@ -3,9 +3,9 @@
 import re
 from typing import Any, cast
 
-from aiotasso_tierregister import MissingPetReport
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from lost_pet_watch_api import MissingPetReport
 
 from .const import DOMAIN
 
@@ -14,6 +14,12 @@ _LEGACY_TITLE = re.compile(r"TASSO -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?")
 
 def async_update_legacy_entry_title(hass, entry) -> None:
     """Replace old coordinate-only titles when a matching HA zone still exists."""
+    old_brand = "TASSO e.V. · "
+    if entry.title.startswith(old_brand):
+        hass.config_entries.async_update_entry(
+            entry, title=f"Lost Pet Watch · {entry.title.removeprefix(old_brand)}"
+        )
+        return
     if not _LEGACY_TITLE.fullmatch(entry.title):
         return
     latitude = entry.data.get("latitude")
@@ -31,7 +37,7 @@ def async_update_legacy_entry_title(hass, entry) -> None:
         ):
             name = zone.name or zone.entity_id.removeprefix("zone.")
             place = entry.data.get("postal_code_or_city", "")
-            title = f"TASSO e.V. · {name}" + (f" · {place}" if place else "")
+            title = f"Lost Pet Watch · {name}" + (f" · {place}" if place else "")
             hass.config_entries.async_update_entry(entry, title=title)
             return
 

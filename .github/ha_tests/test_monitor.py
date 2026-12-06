@@ -5,7 +5,7 @@ from datetime import date, datetime, timezone
 from unittest.mock import AsyncMock
 
 import pytest
-from aiotasso_tierregister import MissingPetReport, SearchSnapshot, TassoConnectionError
+from lost_pet_watch_api import MissingPetReport, SearchSnapshot, TassoConnectionError
 
 from custom_components.tasso_tierregister.application.monitor import IncompleteSearch, SearchMonitor
 from custom_components.tasso_tierregister.domain.profile import SearchProfile

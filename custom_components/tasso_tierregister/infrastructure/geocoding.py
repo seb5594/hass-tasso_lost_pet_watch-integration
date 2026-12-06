@@ -9,10 +9,7 @@ from ..const import DOMAIN
 
 _GEOCODING_KEY = f"{DOMAIN}_geocoding"
 _REVERSE_URL = "https://nominatim.openstreetmap.org/reverse"
-_USER_AGENT = (
-    "TASSO-Tierregister-Home-Assistant "
-    "(https://github.com/seb5594/hass-tasso_tierregister-integration)"
-)
+_USER_AGENT = "Lost-Pet-Watch (https://github.com/seb5594/hass-tasso_lost_pet_watch-integration)"
 
 
 async def _async_address(hass, latitude: float, longitude: float) -> dict:

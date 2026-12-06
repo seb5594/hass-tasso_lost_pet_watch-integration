@@ -2,6 +2,13 @@
 
 ## Unreleased
 
+## 2026.12.06.2
+
+- Rebrand the integration and its card as **Lost Pet Watch** across Home Assistant, setup titles,
+  notifications, documentation and default card headings. Existing technical IDs remain stable.
+- Use a Lost Pet Watch identifier for reverse geocoding and point documentation to the renamed
+  Home Assistant and API repositories.
+
 ## 2026.12.06.1
 
 - Show a pet's available summary immediately when **Weitere Details** is opened, then enrich it with the full public profile and photos. Report loading failures in the detail view instead of appearing unresponsive.

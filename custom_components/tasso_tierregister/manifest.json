@@ -1,6 +1,6 @@
 {
   "domain": "tasso_tierregister",
-  "name": "TASSO e.V. Tierregister",
+  "name": "Lost Pet Watch",
   "after_dependencies": [
     "http"
   ],
@@ -11,12 +11,12 @@
     "@seb5594"
   ],
   "config_flow": true,
-  "documentation": "https://github.com/seb5594/hass-tasso_tierregister-integration",
+  "documentation": "https://github.com/seb5594/hass-tasso_lost_pet_watch-integration",
   "integration_type": "service",
   "iot_class": "cloud_polling",
-  "issue_tracker": "https://github.com/seb5594/hass-tasso_tierregister-integration/issues",
+  "issue_tracker": "https://github.com/seb5594/hass-tasso_lost_pet_watch-integration/issues",
   "requirements": [
-    "aiotasso-tierregister@https://github.com/seb5594/aiotasso_tierregister/archive/1ad9ac37c2e359aa879f6fef743f36c7e96fa06f.zip"
+    "lost-pet-watch-api@https://github.com/seb5594/aiotasso_lost-pet-watch-api/archive/40065c6361d027581a90d908c35f16249ee27afb.zip"
   ],
-  "version": "2026.12.06.1"
+  "version": "2026.12.06.2"
 }

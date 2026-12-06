@@ -9,7 +9,7 @@ import re
 from dataclasses import asdict, dataclass
 from typing import Any
 
-from aiotasso_tierregister import SearchFilter, Species, TassoValidationError
+from lost_pet_watch_api import SearchFilter, Species, TassoValidationError
 
 
 @dataclass(frozen=True)

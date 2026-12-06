@@ -1,9 +1,9 @@
 """Expose the current count and the latest matching pet's profile."""
 
-from aiotasso_tierregister import get_reporting_links
 from homeassistant.components.sensor import SensorEntity
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.update_coordinator import CoordinatorEntity
+from lost_pet_watch_api import get_reporting_links
 
 from .coordinator import TassoCoordinator
 from .devices import area_device_info, async_remove_pet_device_if_empty, pet_device_info

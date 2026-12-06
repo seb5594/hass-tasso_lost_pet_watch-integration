@@ -3,14 +3,14 @@
 import inspect
 
 import voluptuous as vol
-from aiotasso_tierregister import (
+from homeassistant.core import callback
+from homeassistant.exceptions import HomeAssistantError
+from lost_pet_watch_api import (
     TassoError,
     create_sighting_draft,
     validate_identifier,
     validate_snr,
 )
-from homeassistant.core import callback
-from homeassistant.exceptions import HomeAssistantError
 
 from .const import DOMAIN, EVENT_ACTION_RESULT
 

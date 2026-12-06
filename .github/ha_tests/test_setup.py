@@ -6,9 +6,9 @@ from unittest.mock import AsyncMock, patch
 
 import pytest
 import voluptuous as vol
-from aiotasso_tierregister import SearchSnapshot
 from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
+from lost_pet_watch_api import SearchSnapshot
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 DOMAIN = "tasso_tierregister"
@@ -158,7 +158,7 @@ async def test_config_entry_title_uses_selected_zone_name_and_place(hass, client
         form["flow_id"], {"zone_entity_id": "zone.work", "radius_km": 20}
     )
     assert result["type"] == "create_entry"
-    assert result["title"] == "TASSO e.V. · Office · 63067 Offenbach am Main"
+    assert result["title"] == "Lost Pet Watch · Office · 63067 Offenbach am Main"
     assert result["data"]["latitude"] == 50.2
     await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(result["result"].entry_id)
@@ -179,8 +179,20 @@ async def test_existing_coordinate_title_is_upgraded_to_its_zone_name(hass, clie
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.title == "TASSO e.V. · Office · 63067 Offenbach am Main"
+    assert entry.title == "Lost Pet Watch · Office · 63067 Offenbach am Main"
     assert get_area_device(dr.async_get(hass), entry.entry_id).name == entry.title
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_existing_display_title_is_rebranded(hass, client):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="TASSO e.V. · Home · 12345 Sampletown",
+        data={"latitude": 50.1, "longitude": 8.7},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.title == "Lost Pet Watch · Home · 12345 Sampletown"
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
@@ -218,7 +230,7 @@ async def test_success_duplicate_and_options_flow(hass, client):
 async def test_update_failure_recovery_and_marker_removal(hass, client):
     from dataclasses import replace
 
-    from aiotasso_tierregister import TassoConnectionError
+    from lost_pet_watch_api import TassoConnectionError
 
     from custom_components.tasso_tierregister.diagnostics import async_get_config_entry_diagnostics
 
@@ -391,8 +403,8 @@ async def test_image_entity(hass, client):
 
 
 async def test_manual_refresh_success_and_failure(hass, client):
-    from aiotasso_tierregister import TassoConnectionError
     from homeassistant.exceptions import HomeAssistantError
+    from lost_pet_watch_api import TassoConnectionError
 
     entry = MockConfigEntry(domain=DOMAIN, data={"latitude": 50.1, "longitude": 8.7})
     entry.add_to_hass(hass)
