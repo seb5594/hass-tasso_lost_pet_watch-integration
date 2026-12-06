@@ -21,10 +21,12 @@ HACS requires a public repository that can be installed as a custom repository, 
 Action and Hassfest workflows, and a full GitHub release created after those checks pass. The
 default catalog is maintained in [`hacs/default`](https://github.com/hacs/default). Its checks
 also validate the integration manifest and Home Assistant brand entry. The public brand catalog
-currently has no `tasso_tierregister` entry. Submit the integration assets from
+currently has no `tasso_tierregister` entry. Submit the integration PNG assets from
 `custom_components/tasso_tierregister/brand/` to
 [`home-assistant/brands`](https://github.com/home-assistant/brands) under
-`custom_integrations/tasso_tierregister/` before the catalog PR is reviewed.
+`custom_integrations/tasso_tierregister/` before the catalog PR is reviewed. Home Assistant
+brand entries accept PNG variants only; the original SVG source is kept at
+`assets/lost-pet-watch-icon-source.svg`.
 
 ## Submission steps for the next stable release
 
