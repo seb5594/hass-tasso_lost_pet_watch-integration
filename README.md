@@ -222,12 +222,15 @@ only a locality instead of a street; the card does not invent or look up a more 
 
 Click a pet photo to open a full-screen gallery. It loads all photos available in the TASSO e.V.
 notice, shows the current photo number, and offers previous/next controls when there is more than
-one image; left/right arrow keys and Escape also work. The **Open TASSO e.V. profile** button opens
-the official notice. The operating system may hand that HTTPS link to MeinTASSO when the app is
+one image; left/right arrow keys and Escape also work. While additional photos are loading, a
+status appears over the image; if loading fails, the gallery says so. The **Open TASSO e.V.
+profile** button opens the official notice. The operating system may hand that HTTPS link to MeinTASSO when the app is
 installed and configured to handle it; otherwise it opens in the browser. No app-specific deep
 link for individual notices is documented. The separate **More details** button opens the
-integration's detailed view, with public profile fields, photo gallery, loss location, markings,
-official notice and hotline. **Report a found animal** opens the official reporting page of
+integration's detailed view immediately with the available search data, then adds the full public
+profile and all available photos when they load. A loading or error message makes slow or failed
+requests visible. The view includes the loss location, markings, official notice and hotline.
+**Report a found animal** opens the official reporting page of
 TASSO e.V. The `tel:` button calls the hotline on devices that support phone links. This
 integration never submits a sighting itself.
 TASSO e.V. may publish only a locality rather than a street address or named contact person;
