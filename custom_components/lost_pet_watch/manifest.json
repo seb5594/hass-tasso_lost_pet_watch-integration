@@ -1,6 +1,6 @@
 {
   "domain": "lost_pet_watch",
-  "name": "Lost Pet Watch",
+  "name": "TASSO Lost Pet Watch",
   "after_dependencies": [
     "http"
   ],

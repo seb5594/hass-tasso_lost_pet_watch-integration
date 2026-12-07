@@ -7,21 +7,21 @@ from homeassistant.helpers import device_registry as dr
 from homeassistant.helpers import entity_registry as er
 from lost_pet_watch_api import MissingPetReport
 
+from .const import INTEGRATION_NAME, normalize_entry_title, unbrand_entry_title
 from .identity import device_identity
 
 _LEGACY_TITLE = re.compile(r"TASSO -?\d+(?:\.\d+)?, -?\d+(?:\.\d+)?")
 
 
 def async_update_legacy_entry_title(hass, entry) -> None:
-    """Replace old coordinate-only titles when a matching HA zone still exists."""
-    old_brand = "TASSO e.V. · "
-    if entry.title.startswith(old_brand):
-        hass.config_entries.async_update_entry(
-            entry, title=f"Lost Pet Watch · {entry.title.removeprefix(old_brand)}"
-        )
+    """Normalize existing titles and resolve old coordinate-only titles when possible."""
+    location = unbrand_entry_title(entry.title)
+    if not _LEGACY_TITLE.fullmatch(location):
+        title = normalize_entry_title(entry.title)
+        if title != entry.title:
+            hass.config_entries.async_update_entry(entry, title=title)
         return
-    if not _LEGACY_TITLE.fullmatch(entry.title):
-        return
+
     latitude = entry.data.get("latitude")
     longitude = entry.data.get("longitude")
     for zone in hass.states.async_all("zone"):
@@ -37,9 +37,14 @@ def async_update_legacy_entry_title(hass, entry) -> None:
         ):
             name = zone.name or zone.entity_id.removeprefix("zone.")
             place = entry.data.get("postal_code_or_city", "")
-            title = f"Lost Pet Watch · {name}" + (f" · {place}" if place else "")
-            hass.config_entries.async_update_entry(entry, title=title)
+            title = f"{INTEGRATION_NAME} · {name}" + (f" · {place}" if place else "")
+            if title != entry.title:
+                hass.config_entries.async_update_entry(entry, title=title)
             return
+
+    title = normalize_entry_title(entry.title)
+    if title != entry.title:
+        hass.config_entries.async_update_entry(entry, title=title)
 
 
 def area_identifier(entry) -> tuple[str, str]:

@@ -10,7 +10,7 @@ from homeassistant.const import MAJOR_VERSION, MINOR_VERSION
 from homeassistant.core import callback
 from homeassistant.helpers import selector
 
-from .const import DOMAIN, LEGACY_DOMAIN, LEGACY_ENTRY_ID
+from .const import DOMAIN, INTEGRATION_NAME, LEGACY_DOMAIN, LEGACY_ENTRY_ID, normalize_entry_title
 from .domain.profile import SearchProfile
 from .infrastructure.geocoding import async_address_label, async_place_label
 from .migration import unmigrated_entries
@@ -284,7 +284,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call
                 ):
                     return self.async_abort(reason="already_configured")
                 return self.async_create_entry(
-                    title=f"Lost Pet Watch · {zone_name}" + (f" · {label}" if label else ""),
+                    title=f"{INTEGRATION_NAME} · {zone_name}" + (f" · {label}" if label else ""),
                     data=data,
                 )
         return self.async_show_form(
@@ -330,9 +330,7 @@ class ConfigFlow(config_entries.ConfigFlow, domain=DOMAIN):  # type: ignore[call
         self._abort_if_unique_id_configured()
         data = dict(legacy_entry.data)
         data[LEGACY_ENTRY_ID] = legacy_entry.entry_id
-        title = legacy_entry.title or "Lost Pet Watch"
-        if title.startswith("TASSO e.V. · "):
-            title = title.replace("TASSO e.V. · ", "Lost Pet Watch · ", 1)
+        title = normalize_entry_title(legacy_entry.title or "")
         return self.async_create_entry(
             title=title,
             data=data,

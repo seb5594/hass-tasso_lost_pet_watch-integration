@@ -249,5 +249,5 @@ async def test_multiple_notify_services_and_script_action(hass, client):
         ("notify", "tablet"),
         ("script", "turn_on"),
     ]
-    assert calls[-1][2]["variables"]["title"].startswith("Lost Pet Watch:")
+    assert calls[-1][2]["variables"]["title"].startswith("TASSO Lost Pet Watch:")
     assert "TASSO e.V. hotline" in calls[-1][2]["variables"]["message"]

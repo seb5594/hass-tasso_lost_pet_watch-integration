@@ -1,8 +1,8 @@
 <!-- header:begin (generated from project metadata) -->
 <h1 align="center">
-  <img src="https://raw.githubusercontent.com/seb5594/hass-tasso_lost_pet_watch-integration/main/custom_components/lost_pet_watch/brand/logo@2x.png" alt="Lost Pet Watch" width="327" height="160">
+  <img src="https://raw.githubusercontent.com/seb5594/hass-tasso_lost_pet_watch-integration/main/custom_components/lost_pet_watch/brand/logo@2x.png" alt="TASSO Lost Pet Watch" width="327" height="160">
   <br>
-  Lost Pet Watch
+  TASSO Lost Pet Watch
 </h1>
 
 <p align="center">
@@ -19,7 +19,7 @@
 </p>
 <!-- header:end -->
 
-![Lost Pet Watch logo](custom_components/lost_pet_watch/brand/logo@2x.png)
+![TASSO Lost Pet Watch logo](custom_components/lost_pet_watch/brand/logo@2x.png)
 
 Find public missing-pet notices from **TASSO e.V.** near a chosen location. This independent
 community integration is not affiliated with TASSO e.V. and does not access private owner data.
@@ -39,21 +39,21 @@ community integration is not affiliated with TASSO e.V. and does not access priv
 
 Add `https://github.com/seb5594/hass-tasso_lost_pet_watch-integration` as a
 **custom integration repository** in HACS, download it and restart Home Assistant.
-Then open **Settings → Devices & services → Add integration → Lost Pet Watch**.
+Then open **Settings → Devices & services → Add integration → TASSO Lost Pet Watch**.
 HACS default-catalog submission is prepared in [`docs/marketplace.md`](docs/marketplace.md) and
 will follow a public release and successful HACS and Hassfest checks.
 
 The Home Assistant domain is `lost_pet_watch`. To migrate from the former
 `hass-tasso_tierregister-integration` repository, first add this new repository in HACS and
 download it while the old integration is still installed. Restart Home Assistant, add
-**Lost Pet Watch** once and choose **Import an existing search**. Select each previous search
+**TASSO Lost Pet Watch** once and choose **Import an existing search**. Select each previous search
 area to carry over its filters, notification settings, history, entity IDs and device identity.
 The old search is removed only after the imported one starts successfully. Repeat the import for
 each previous search area. After every old search is imported, remove the former repository from
 HACS. Existing service, event, WebSocket and card names with the
 `tasso_tierregister` prefix remain supported as compatibility aliases. If the old Lovelace card
 was already registered in the current session, its folder stays in place until the next Home
-Assistant restart so the active card URL continues to work. At the next startup, Lost Pet Watch
+Assistant restart so the active card URL continues to work. At the next startup, TASSO Lost Pet Watch
 registers the old card URL itself and then removes the verified old integration folder.
 Home Assistant releases without native flow menus show the same two choices in a compact
 setup selector.
@@ -191,7 +191,7 @@ removes this integration's stored baseline; it does not delete Recorder history.
 **No manual Dashboard resource entry is required.** After the integration loads, Home
 Assistant registers the included card as a frontend module. Reload an already open browser
 tab after installing or upgrading. Add a card to any dashboard, search for
-**Lost Pet Watch** in the card picker and use its visual editor, or paste this YAML:
+**TASSO Lost Pet Watch** in the card picker and use its visual editor, or paste this YAML:
 
 ```yaml
 type: custom:lost-pet-watch-card
@@ -214,7 +214,7 @@ loads it through the frontend module registry.
 
 | Card option | Meaning | Default |
 | --- | --- | --- |
-| `title` | Optional heading above the results. Blank uses `Lost Pet Watch • Missing pets`; exactly one selected species changes this to `Lost Pet Watch • Missing cats`, `Lost Pet Watch • Missing dogs` or `Lost Pet Watch • Other missing pets`. | Automatic |
+| `title` | Optional heading above the results. Blank uses `TASSO Lost Pet Watch • Missing pets`; exactly one selected species changes this to `TASSO Lost Pet Watch • Missing cats`, `TASSO Lost Pet Watch • Missing dogs` or `TASSO Lost Pet Watch • Other missing pets`. | Automatic |
 | `layout` | `horizontal` (side by side), `vertical` (stacked), or `featured` (one featured photo above the result grid) | `horizontal` |
 | `species` | Select `cats`, `dogs` and/or `other`; the visual editor offers Cats, Dogs and Other. Existing public labels such as `Katze` and `Hund` remain supported. | All species |
 | `sort_by` | `distance` (nearest first) or `loss_date` (newest loss date first) | `distance` |
@@ -264,7 +264,7 @@ remain available independently of whether a dashboard is open. See
 
 ## Custom notification actions
 
-In **Settings → Devices & services → Lost Pet Watch → Configure**, `notify_services`
+In **Settings → Devices & services → TASSO Lost Pet Watch → Configure**, `notify_services`
 accepts multiple services such as `notify.mobile_app_phone, notify.mobile_app_tablet`.
 `notification_actions` uses Home Assistant's visual action selector on HA 2022.8 and newer.
 On HA 2021.11 through 2022.4, enter the same action list as JSON. Each action names a

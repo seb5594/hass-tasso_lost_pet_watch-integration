@@ -9,7 +9,7 @@ from homeassistant.core import HomeAssistant
 from homeassistant.exceptions import HomeAssistantError
 from lost_pet_watch_api import MissingPetReport, get_reporting_links
 
-from ..const import EVENT_NEW_REPORT, LEGACY_DOMAIN, LEGACY_EVENT_NEW_REPORT
+from ..const import EVENT_NEW_REPORT, INTEGRATION_NAME, LEGACY_DOMAIN, LEGACY_EVENT_NEW_REPORT
 from ..domain.profile import SearchProfile
 
 _LOGGER = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ async def notify(
     payload = {"entry_id": entry_id, **report.to_dict(), "reporting_links": links}
     hass.bus.async_fire(EVENT_NEW_REPORT, payload)
     hass.bus.async_fire(LEGACY_EVENT_NEW_REPORT, payload)
-    title = f"Lost Pet Watch: {report.name} ({report.snr})"
+    title = f"{INTEGRATION_NAME}: {report.name} ({report.snr})"
     lines = [
         f"{key}: {value}"
         for key, value in (
@@ -108,5 +108,5 @@ async def notify(
             await hass.services.async_call(domain, service, data, blocking=True)
         except (HomeAssistantError, ValueError):
             _LOGGER.warning(
-                "Could not deliver a Lost Pet Watch notification via %s.%s", domain, service
+                "Could not deliver a TASSO Lost Pet Watch notification via %s.%s", domain, service
             )

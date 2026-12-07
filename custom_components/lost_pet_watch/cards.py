@@ -140,6 +140,7 @@ async def _async_send_detail(hass, connection, msg) -> None:
         vol.Required("snr"): str,
     }
 )
+@websocket_api.async_response
 async def websocket_detail(hass, connection, msg):
     """Serve detail requests for the current card protocol."""
     await _async_send_detail(hass, connection, msg)
@@ -151,6 +152,7 @@ async def websocket_detail(hass, connection, msg):
         vol.Required("snr"): str,
     }
 )
+@websocket_api.async_response
 async def websocket_legacy_detail(hass, connection, msg):
     """Keep legacy detail links connected to the migrated public notice data."""
     await _async_send_detail(hass, connection, msg)

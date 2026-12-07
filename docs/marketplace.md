@@ -4,7 +4,7 @@ Repository: [`seb5594/hass-tasso_lost_pet_watch-integration`](https://github.com
 
 ## Prepared in this repository
 
-- `hacs.json` identifies the integration as **Lost Pet Watch** and enables release ZIPs.
+- `hacs.json` identifies the integration as **TASSO Lost Pet Watch** and enables release ZIPs.
 - The repository is a public GitHub integration repository with one integration under
   `custom_components/lost_pet_watch/`.
 - `.github/workflows/marketplace-catalog.yml` runs the HACS Action and Home Assistant Hassfest,

@@ -8,7 +8,7 @@ from lost_pet_watch_api import TassoClient
 
 from .application.monitor import SearchMonitor
 from .cards import async_register_card
-from .const import DOMAIN, LEGACY_ENTRY_ID
+from .const import DOMAIN, INTEGRATION_NAME, LEGACY_ENTRY_ID
 from .coordinator import TassoCoordinator
 from .devices import async_register_area_device, async_update_legacy_entry_title
 from .domain.profile import SearchProfile
@@ -64,7 +64,9 @@ async def async_setup_entry(hass, entry):
             try:
                 await hass.config_entries.async_unload_platforms(entry, platforms())
             except Exception:  # noqa: BLE001 - preserve the original setup failure
-                _LOGGER.exception("Could not unload partially created Lost Pet Watch entities")
+                _LOGGER.exception(
+                    "Could not unload partially created %s entities", INTEGRATION_NAME
+                )
             hass.data.get(DOMAIN, {}).pop(entry.entry_id, None)
         if coordinator is not None:
             close = getattr(coordinator.monitor.gateway, "close", None)

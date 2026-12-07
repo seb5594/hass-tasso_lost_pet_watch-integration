@@ -2,11 +2,14 @@
 
 ## Unreleased
 
+- Prefix the integration, search-area titles, notifications, card picker and default card headings
+  consistently as **TASSO Lost Pet Watch**. Existing config-entry titles are normalized on setup.
+
 ## 2026.12.06.2
 
-- Rebrand the integration and its card as **Lost Pet Watch** across Home Assistant, setup titles,
+- Rebrand the integration and its card as **TASSO Lost Pet Watch** across Home Assistant, setup titles,
   notifications, documentation and default card headings. Existing technical IDs remain stable.
-- Use a Lost Pet Watch identifier for reverse geocoding and point documentation to the renamed
+- Use a **TASSO Lost Pet Watch** identifier for reverse geocoding and point documentation to the renamed
   Home Assistant and API repositories.
 
 ## 2026.12.06.1

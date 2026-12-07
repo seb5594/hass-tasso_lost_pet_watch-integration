@@ -1,4 +1,4 @@
-/* Lost Pet Watch dashboard card. Public notices use HA's authenticated socket. */
+/* TASSO Lost Pet Watch dashboard card. Public notices use HA's authenticated socket. */
 const REPORT_FIELDS = [
   ["species", "Tierart", "Species"], ["breed", "Rasse", "Breed"],
   ["sex", "Geschlecht", "Sex"], ["color", "Farbe", "Color"],
@@ -77,11 +77,11 @@ function automaticTitle(config, language) {
   if (language === "de") {
     const subjects = { cats: "Vermisste Katzen", dogs: "Vermisste Hunde", other: "Vermisste Sonstige" };
     const subject = selected.length === 1 && subjects[selected[0]] ? subjects[selected[0]] : "Vermisste Tiere";
-    return `Lost Pet Watch • ${subject}`;
+    return `TASSO Lost Pet Watch • ${subject}`;
   }
   const subjects = { cats: "Missing cats", dogs: "Missing dogs", other: "Other missing pets" };
   const subject = selected.length === 1 && subjects[selected[0]] ? subjects[selected[0]] : "Missing pets";
-  return `Lost Pet Watch • ${subject}`;
+  return `TASSO Lost Pet Watch • ${subject}`;
 }
 
 function distanceCompare(a, b) {
@@ -541,10 +541,10 @@ if (!customElements.get("tasso-tierregister-card")) {
 }
 window.customCards = window.customCards || [];
 if (!window.customCards.some(card => card.type === "tasso-tierregister-card")) {
-  window.customCards.push({ type: "tasso-tierregister-card", name: "Lost Pet Watch (compatibility)", description: "Legacy card type; use lost-pet-watch-card for new dashboards" });
+  window.customCards.push({ type: "tasso-tierregister-card", name: "TASSO Lost Pet Watch (compatibility)", description: "Legacy card type; use lost-pet-watch-card for new dashboards" });
 }
 if (!window.customCards.some(card => card.type === "lost-pet-watch-card")) {
-  window.customCards.push({ type: "lost-pet-watch-card", name: "Lost Pet Watch", description: "Vermisste Tiere in der Nähe" });
+  window.customCards.push({ type: "lost-pet-watch-card", name: "TASSO Lost Pet Watch", description: "Vermisste Tiere in der Nähe" });
 }
 
 class LostPetWatchCardEditor extends HTMLElement {

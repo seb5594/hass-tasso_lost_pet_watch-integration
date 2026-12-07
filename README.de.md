@@ -1,6 +1,6 @@
-# Lost Pet Watch für Home Assistant
+# TASSO Lost Pet Watch für Home Assistant
 
-![Logo der Lost-Pet-Watch-Integration](custom_components/lost_pet_watch/brand/logo@2x.png)
+![Logo der TASSO-Lost-Pet-Watch-Integration](custom_components/lost_pet_watch/brand/logo@2x.png)
 
 Öffentliche Suchmeldungen vermisster Tiere von TASSO e.V. im eigenen Umkreis anzeigen.
 Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff auf private Halterdaten.
@@ -19,7 +19,7 @@ Unabhängiges Community-Projekt ohne Verbindung zum TASSO e.V. und ohne Zugriff 
 Füge `https://github.com/seb5594/hass-tasso_lost_pet_watch-integration` in HACS als
 **benutzerdefiniertes Integrations-Repository** hinzu. Lade die Integration herunter und
 starte Home Assistant neu. Öffne anschließend **Einstellungen → Geräte & Dienste →
-Integration hinzufügen → Lost Pet Watch**. Für eine manuelle Installation kopierst du
+Integration hinzufügen → TASSO Lost Pet Watch**. Für eine manuelle Installation kopierst du
 `custom_components/lost_pet_watch` in dein HA-Konfigurationsverzeichnis und startest HA
 neu. Die Abhängigkeit [Lost Pet Watch API](https://github.com/seb5594/aiotasso_lost-pet-watch-api)
 wird aus einem unveränderlichen GitHub-Commit-Archiv installiert; dafür muss GitHub während
@@ -31,7 +31,7 @@ Hassfest-Prüfungen.
 Die neue Home-Assistant-Domain lautet `lost_pet_watch`. Für die Migration aus dem früheren
 Repository `hass-tasso_tierregister-integration` fügst du zuerst dieses neue Repository in HACS
 hinzu und lädst es herunter, während die alte Integration noch installiert ist. Starte Home
-Assistant neu, füge **Lost Pet Watch** einmal hinzu und wähle **Vorhandenes Suchgebiet übernehmen**.
+Assistant neu, füge **TASSO Lost Pet Watch** einmal hinzu und wähle **Vorhandenes Suchgebiet übernehmen**.
 Wähle jedes bisherige Suchgebiet aus, damit Filter, Benachrichtigungen, Suchhistorie, Entitäts-IDs
 und Gerätezuordnung übernommen werden. Der alte Eintrag wird erst entfernt, wenn der neue
 erfolgreich läuft. Bei mehreren Suchgebieten wiederholst du den Import für jedes Gebiet. Entferne
@@ -40,7 +40,7 @@ Bisherige Dienst-, Ereignis-, WebSocket- und Kartennamen mit dem Präfix `tasso_
 bleiben als Kompatibilitätsalias verfügbar. Falls die alte Lovelace-Karte in der laufenden
 Sitzung bereits registriert war, bleibt ihr Ordner bis zum nächsten Home-Assistant-Neustart
 liegen, damit der aktive Kartenlink nicht ins Leere zeigt. Beim nächsten Start registriert
-Lost Pet Watch den alten Kartenlink selbst und entfernt anschließend den verifizierten alten
+TASSO Lost Pet Watch den alten Kartenlink selbst und entfernt anschließend den verifizierten alten
 Integrationsordner.
 
 Home-Assistant-Versionen ohne native Auswahlmenüs zeigen dieselben beiden Schritte als kompakte
@@ -98,7 +98,7 @@ ihre Entitäten und das leere untergeordnete Gerät entfernt.
 **Du musst `/lost-pet-watch-card.js` nicht mehr unter Dashboard-Ressourcen eintragen.**
 Nach dem Laden der Integration registriert Home Assistant die Karte automatisch als
 Frontend-Modul. Lade einen bereits geöffneten Browser-Tab nach Installation oder Update
-vollständig neu. Wähle im Dashboard **Karte hinzufügen → Lost Pet Watch** und stelle
+vollständig neu. Wähle im Dashboard **Karte hinzufügen → TASSO Lost Pet Watch** und stelle
 die Anzeige im visuellen Editor ein. Eine bisher manuell eingetragene Ressource darfst du
 entfernen. Falls sie noch vorhanden ist, bleibt ein doppeltes Laden des Skripts harmlos.
 Der automatische Modul-Link enthält die Integrationsversion, damit der Browser nach einem
@@ -121,7 +121,7 @@ max_distance_km: 25
 
 | Kartenoption | Wirkung | Standard |
 | --- | --- | --- |
-| `title` | Optionale Überschrift. Leer erscheint `Lost Pet Watch • Vermisste Tiere`; bei genau einer Tierart wird daraus `Lost Pet Watch • Vermisste Katzen`, `Lost Pet Watch • Vermisste Hunde` oder `Lost Pet Watch • Vermisste Sonstige`. | Automatisch |
+| `title` | Optionale Überschrift. Leer erscheint `TASSO Lost Pet Watch • Vermisste Tiere`; bei genau einer Tierart wird daraus `TASSO Lost Pet Watch • Vermisste Katzen`, `TASSO Lost Pet Watch • Vermisste Hunde` oder `TASSO Lost Pet Watch • Vermisste Sonstige`. | Automatisch |
 | `layout` | `horizontal` (nebeneinander), `vertical` (untereinander) oder `featured` (Fokuskarte über dem Treffer-Raster) | `horizontal` |
 | `species` | `cats`, `dogs` und/oder `other`; der visuelle Editor zeigt Katzen, Hunde und Andere. Bestehende öffentliche Bezeichnungen wie `Katze` und `Hund` funktionieren weiterhin. | Alle Arten |
 | `sort_by` | `distance` (nächste zuerst) oder `loss_date` (neueste Verlustmeldung zuerst) | `distance` |
@@ -185,7 +185,7 @@ Das alte Kartenelement `custom:tasso-tierregister-card` bleibt als Alias verfüg
 öffentlichem Tierprofil aus. Bekannte Meldungen werden nach einem Neustart nicht erneut
 verschickt. Änderst du Suchfilter, wird eine neue Ausgangsbasis erstellt.
 
-Unter **Einstellungen → Geräte & Dienste → Lost Pet Watch → Konfigurieren** kannst du
+Unter **Einstellungen → Geräte & Dienste → TASSO Lost Pet Watch → Konfigurieren** kannst du
 einen bisherigen Dienst in `notify_service`, mehrere durch Kommas getrennte Dienste in
 `notify_services` oder eigene `notification_actions` eintragen. Zum Beispiel:
 

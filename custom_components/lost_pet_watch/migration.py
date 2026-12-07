@@ -72,7 +72,7 @@ async def async_prepare_migration(hass, entry):
 
     if legacy_entry.state == ConfigEntryState.LOADED:
         if not await hass.config_entries.async_unload(legacy_entry.entry_id):
-            raise RuntimeError("The existing Lost Pet Watch search could not be unloaded")
+            raise RuntimeError("The existing TASSO Lost Pet Watch search could not be unloaded")
 
     registry = er.async_get(hass)
     snapshots: tuple[EntitySnapshot, ...] = tuple(

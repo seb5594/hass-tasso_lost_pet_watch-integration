@@ -292,7 +292,9 @@ async def test_config_flow(hass):
     assert result["errors"] == {"radius_km": "invalid_radius"}
 
 
-async def test_config_entry_title_uses_selected_zone_name_and_place(hass, client, monkeypatch):
+async def test_config_entry_title_uses_selected_zone_name_and_place(
+    hass, enable_custom_integrations, client, monkeypatch
+):
     from custom_components.lost_pet_watch import config_flow
 
     hass.states.async_set(
@@ -306,13 +308,15 @@ async def test_config_entry_title_uses_selected_zone_name_and_place(hass, client
         form["flow_id"], {"zone_entity_id": "zone.work", "radius_km": 20}
     )
     assert result["type"] == "create_entry"
-    assert result["title"] == "Lost Pet Watch · Office · 63067 Offenbach am Main"
+    assert result["title"] == "TASSO Lost Pet Watch · Office · 63067 Offenbach am Main"
     assert result["data"]["latitude"] == 50.2
     await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(result["result"].entry_id)
 
 
-async def test_existing_coordinate_title_is_upgraded_to_its_zone_name(hass, client):
+async def test_existing_coordinate_title_is_upgraded_to_its_zone_name(
+    hass, enable_custom_integrations, client
+):
     hass.states.async_set(
         "zone.work", "Work", {"latitude": 50.2, "longitude": 8.8, "friendly_name": "Office"}
     )
@@ -327,12 +331,12 @@ async def test_existing_coordinate_title_is_upgraded_to_its_zone_name(hass, clie
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.title == "Lost Pet Watch · Office · 63067 Offenbach am Main"
+    assert entry.title == "TASSO Lost Pet Watch · Office · 63067 Offenbach am Main"
     assert get_area_device(dr.async_get(hass), entry.entry_id).name == entry.title
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
-async def test_existing_display_title_is_rebranded(hass, client):
+async def test_existing_display_title_is_rebranded(hass, enable_custom_integrations, client):
     entry = MockConfigEntry(
         domain=DOMAIN,
         title="TASSO e.V. · Home · 12345 Sampletown",
@@ -340,7 +344,22 @@ async def test_existing_display_title_is_rebranded(hass, client):
     )
     entry.add_to_hass(hass)
     assert await hass.config_entries.async_setup(entry.entry_id)
-    assert entry.title == "Lost Pet Watch · Home · 12345 Sampletown"
+    assert entry.title == "TASSO Lost Pet Watch · Home · 12345 Sampletown"
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
+async def test_previous_lost_pet_watch_title_gets_tasso_prefix(
+    hass, enable_custom_integrations, client
+):
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        title="Lost Pet Watch · Home · 12345 Sampletown",
+        data={"latitude": 50.1, "longitude": 8.7},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    assert entry.title == "TASSO Lost Pet Watch · Home · 12345 Sampletown"
+    assert get_area_device(dr.async_get(hass), entry.entry_id).name == entry.title
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 

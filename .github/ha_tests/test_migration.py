@@ -1,4 +1,4 @@
-"""Keep old installations working while moving to the Lost Pet Watch domain."""
+"""Keep old installations working while moving to the TASSO Lost Pet Watch domain."""
 
 import json
 from datetime import date
@@ -529,6 +529,6 @@ async def test_import_rebrands_legacy_entry_title(hass, client):
     result = await _start_import(hass, old_entry)
 
     assert result["type"] == "create_entry"
-    assert result["title"] == "Lost Pet Watch · Home · 12345 Place"
+    assert result["title"] == "TASSO Lost Pet Watch · Home · 12345 Place"
     await hass.async_block_till_done()
     assert await hass.config_entries.async_unload(result["result"].entry_id)

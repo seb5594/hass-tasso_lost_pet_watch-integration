@@ -33,7 +33,7 @@ parent device.
 
 The integration registers `/lost-pet-watch-card.js` automatically as a versioned
 frontend module when the first search area loads. Refresh an open browser tab after
-installing or upgrading, then choose **Lost Pet Watch** in the card picker. A manual
+installing or upgrading, then choose **TASSO Lost Pet Watch** in the card picker. A manual
 Dashboard resource entry is unnecessary. The card uses Home Assistant's authenticated
 connection and updates when notices refresh.
 
@@ -74,8 +74,8 @@ poster link. A street address appears only when TASSO e.V. provides it.
 The refreshed visual card editor uses theme-aware fields and short descriptions for title,
 layout, species, sort order, age, distance and display options. Its species dropdown offers
 Katzen/Cats, Hunde/Dogs and Andere/Other, with multiple choices. Leave the title blank for an
-automatic heading: `Lost Pet Watch • Missing pets`, or `Lost Pet Watch • Missing cats`, `Lost Pet Watch • Missing dogs` or
-`Lost Pet Watch • Other missing pets` when exactly one species is selected. German Home Assistant
+automatic heading: `TASSO Lost Pet Watch • Missing pets`, or `TASSO Lost Pet Watch • Missing cats`, `TASSO Lost Pet Watch • Missing dogs` or
+`TASSO Lost Pet Watch • Other missing pets` when exactly one species is selected. German Home Assistant
 uses the corresponding `Vermisste Tiere`, `Vermisste Katzen`, `Vermisste Hunde` and `Vermisste Sonstige`
 headings. Age means days since the public loss date, not the notice publication date. A new-report banner appears for notices
 that arrive after the initial search. Its photo is included when available. It is a live
