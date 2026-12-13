@@ -1,6 +1,6 @@
 {
   "name": "TASSO Lost Pet Watch",
-  "homeassistant": "2021.10.0",
+  "homeassistant": "2021.12.10",
   "render_readme": true,
   "zip_release": true,
   "filename": "lost_pet_watch.zip"
