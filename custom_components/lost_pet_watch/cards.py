@@ -2,6 +2,7 @@
 
 import asyncio
 import importlib
+import inspect
 import logging
 from dataclasses import replace
 from pathlib import Path
@@ -55,9 +56,11 @@ async def async_register_card(hass):
                 static_path_config = importlib.import_module(
                     "homeassistant.components.http"
                 ).StaticPathConfig
-                await hass.http.async_register_static_paths(
+                result = hass.http.async_register_static_paths(
                     [static_path_config(url, path, True) for url in static_paths]
                 )
+                if inspect.isawaitable(result):
+                    await result
             else:
                 for url in static_paths:
                     hass.http.register_static_path(url, path, cache_headers=True)

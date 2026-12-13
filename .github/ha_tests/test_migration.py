@@ -78,7 +78,7 @@ async def test_import_preserves_search_options_history_and_first_run_baseline(ha
     assert result["type"] == "create_entry"
     new_entry = result["result"]
     assert new_entry.domain == DOMAIN
-    assert new_entry.title == "Old search area"
+    assert new_entry.title == "TASSO Lost Pet Watch · Old search area"
     assert new_entry.data[LEGACY_ENTRY_ID] == old_entry.entry_id
     assert new_entry.data["latitude"] == old_entry.data["latitude"]
     assert new_entry.options == old_entry.options
