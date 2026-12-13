@@ -108,6 +108,7 @@ async def test_migration_setup_unwinds_runtime_if_service_registration_fails(has
             "longitude": 8.7,
         },
     )
+    entry.add_to_hass(hass)
     gateway = SimpleNamespace(close=AsyncMock())
     coordinator = SimpleNamespace(
         monitor=SimpleNamespace(gateway=gateway),
