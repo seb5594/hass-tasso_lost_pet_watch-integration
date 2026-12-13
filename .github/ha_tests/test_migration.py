@@ -1,7 +1,6 @@
 """Keep old installations working while moving to the TASSO Lost Pet Watch domain."""
 
 import json
-from datetime import date
 from types import SimpleNamespace
 from unittest.mock import AsyncMock
 
@@ -9,6 +8,7 @@ import pytest
 from homeassistant.config_entries import ConfigEntryState
 from homeassistant.helpers import entity_registry as er
 from homeassistant.helpers.storage import Store
+from homeassistant.util import dt as dt_util
 from pytest_homeassistant_custom_component.common import MockConfigEntry
 
 from custom_components.lost_pet_watch.const import DOMAIN, LEGACY_DOMAIN, LEGACY_ENTRY_ID
@@ -65,7 +65,7 @@ async def test_import_preserves_search_options_history_and_first_run_baseline(ha
     old_store = Store(hass, 1, f"{LEGACY_DOMAIN}.{old_entry.entry_id}")
     baseline = {
         "fingerprint": old_profile.fingerprint,
-        "known": {client.get_report.return_value.snr: date.today().isoformat()},
+        "known": {client.get_report.return_value.snr: dt_util.now().date().isoformat()},
     }
     await old_store.async_save(baseline)
     old_service = AsyncMock()
