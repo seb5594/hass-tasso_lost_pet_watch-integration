@@ -1,6 +1,7 @@
 """Exercise the dashboard data boundary and configurable notification delivery."""
 
 import asyncio
+import inspect
 from dataclasses import replace
 from types import SimpleNamespace
 from unittest.mock import AsyncMock, Mock
@@ -19,6 +20,15 @@ from custom_components.lost_pet_watch.infrastructure.notifications import (
 )
 
 DOMAIN = "lost_pet_watch"
+
+
+async def _invoke_websocket(handler, hass, connection, message):
+    """Handle both the async websocket decorator and its legacy sync wrapper."""
+    result = handler(hass, connection, message)
+    if inspect.isawaitable(result):
+        await result
+    else:
+        await hass.async_block_till_done()
 
 
 async def test_card_module_is_loaded_once_even_for_parallel_search_areas(monkeypatch):
@@ -153,14 +163,14 @@ async def test_card_reports_and_selected_detail(hass, client):
         "name": "Home",
     }
 
-    await websocket_detail(hass, connection, {"id": 2, "snr": report.snr})
+    await _invoke_websocket(websocket_detail, hass, connection, {"id": 2, "snr": report.snr})
     detail = connection.send_result.call_args.args[1]
     assert detail["snr"] == report.snr
     assert detail["image_urls"] == list(image_urls)
     assert detail["primary_image_url"] == image_urls[0]
     assert detail["search_center"]["name"] == "Home"
     client.get_report.assert_awaited_once_with(report.snr)
-    await websocket_detail(hass, connection, {"id": 3, "snr": "missing"})
+    await _invoke_websocket(websocket_detail, hass, connection, {"id": 3, "snr": "missing"})
     connection.send_error.assert_called_with(3, "not_found", "Notice not found")
 
 
@@ -186,7 +196,7 @@ async def test_legacy_card_websocket_commands_use_new_data_and_nearest_duplicate
     assert len(rows) == 1
     assert rows[0]["distance_km"] == 1.4
     assert "search_center" not in rows[0]
-    await websocket_legacy_detail(hass, connection, {"id": 6, "snr": "missing"})
+    await _invoke_websocket(websocket_legacy_detail, hass, connection, {"id": 6, "snr": "missing"})
     connection.send_error.assert_called_with(6, "not_found", "Notice not found")
 
 
@@ -199,7 +209,7 @@ async def test_card_detail_handles_provider_failure(hass, client):
     }
     client.get_report.side_effect = TassoConnectionError("offline")
     connection = Mock()
-    await websocket_detail(hass, connection, {"id": 4, "snr": report.snr})
+    await _invoke_websocket(websocket_detail, hass, connection, {"id": 4, "snr": report.snr})
     connection.send_error.assert_called_with(4, "unavailable", "TASSO e.V. details are unavailable")
 
 
