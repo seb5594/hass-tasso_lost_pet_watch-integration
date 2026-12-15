@@ -5,6 +5,13 @@
 - Prefix the integration, search-area titles, notifications, card picker and default card headings
   consistently as **TASSO Lost Pet Watch**. Existing config-entry titles are normalized on setup.
 
+## 2026.12.06.3
+
+- **Integration domain renamed to `lost_pet_watch`.** Existing `tasso_tierregister` searches are imported
+  on setup: each one becomes an entry of the new integration. Its entities keep their entity IDs, names,
+  areas, labels and settings, and its history is copied over. If an import fails, the old search is
+  restored. Afterwards the old `custom_components/tasso_tierregister` folder is removed.
+
 ## 2026.12.06.2
 
 - Rebrand the integration and its card as **TASSO Lost Pet Watch** across Home Assistant, setup titles,
