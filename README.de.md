@@ -127,6 +127,7 @@ max_distance_km: 25
 | `sort_by` | `distance` (nächste zuerst) oder `loss_date` (neueste Verlustmeldung zuerst) | `distance` |
 | `max_age_days` | Höchstens so viele Tage seit dem **Verlustdatum**, nicht seit Veröffentlichung der Anzeige; `0` bedeutet ohne Kartenfilter | `0` |
 | `max_distance_km` | Höchstens diese Entfernung vom jeweiligen Suchzentrum; `0` bedeutet ohne Kartenfilter | `0` |
+| `show_empty` | Bei `false` verschwindet die Karte, wenn ihre eigenen Filter keine Treffer ergeben. Editor-Vorschau und Ladefehler bleiben sichtbar. | `true` |
 | `show_direction` | Himmelsrichtung ab Suchzentrum anzeigen, wenn der TASSO e.V. Koordinaten bereitstellt | `true` |
 | `show_location` | Den öffentlichen Verlustort auf jeder Tierkarte zeigen | `true` |
 
