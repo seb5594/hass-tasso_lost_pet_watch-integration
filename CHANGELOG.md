@@ -2,6 +2,7 @@
 
 ## Unreleased
 
+- Fix saving search options when species or sex is set to **All**, including clearing existing filters.
 - Prefix the integration, search-area titles, notifications, card picker and default card headings
   consistently as **TASSO Lost Pet Watch**. Existing config-entry titles are normalized on setup.
 
