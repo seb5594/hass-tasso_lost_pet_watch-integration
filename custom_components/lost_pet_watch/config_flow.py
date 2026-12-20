@@ -16,6 +16,9 @@ from .infrastructure.geocoding import async_address_label, async_place_label
 from .migration import unmigrated_entries
 
 _ZONE_LABEL_BUDGET_SECONDS = 10
+# Required selects cannot submit an empty string in the HA frontend.
+_ALL_FILTERS = "__all__"
+_FILTER_KEYS = ("species", "sex")
 
 
 def _entry_fingerprint(entry):
@@ -34,6 +37,9 @@ def schema(defaults, *, offer_lookup=False):
         for key, value in defaults.items()
         if not isinstance(value, float) or math.isfinite(value)
     }
+    for key in _FILTER_KEYS:
+        if defaults.get(key, "") == "":
+            defaults[key] = _ALL_FILTERS
     fields = {
         "latitude": (0.0, vol.Coerce(float)),
         "longitude": (0.0, vol.Coerce(float)),
@@ -41,9 +47,12 @@ def schema(defaults, *, offer_lookup=False):
         "max_age_days": (90, vol.All(vol.Coerce(int), vol.Range(min=0, max=36500))),
         "interval_hours": (6, vol.All(vol.Coerce(int), vol.Range(min=1, max=24))),
         "max_pages": (100, vol.All(vol.Coerce(int), vol.Range(min=1, max=1000))),
-        "species": ("", vol.In({"": "All", "1": "Dog", "2": "Cat", "SONSTIGE": "Other"})),
+        "species": (
+            _ALL_FILTERS,
+            vol.In({_ALL_FILTERS: "All", "1": "Dog", "2": "Cat", "SONSTIGE": "Other"}),
+        ),
         "country": (1, vol.In({1: "Germany", -1: "Abroad"})),
-        "sex": ("", vol.In({"": "All", "2": "Male", "3": "Female"})),
+        "sex": (_ALL_FILTERS, vol.In({_ALL_FILTERS: "All", "2": "Male", "3": "Female"})),
     }
     result = {
         vol.Required(key, default=defaults.get(key, default)): validator
@@ -350,6 +359,10 @@ class OptionsFlow(config_entries.OptionsFlow):
     async def async_step_init(self, user_input=None):
         errors: dict[str, str] = {}
         if user_input is not None:
+            user_input = dict(user_input)
+            for key in _FILTER_KEYS:
+                if user_input.get(key) == _ALL_FILTERS:
+                    user_input[key] = ""
             try:
                 SearchProfile.from_mapping(user_input)
             except (ValueError, KeyError, TypeError):

@@ -395,6 +395,57 @@ async def test_success_duplicate_and_options_flow(hass, client):
     assert await hass.config_entries.async_unload(entry.entry_id)
 
 
+async def test_options_filter_form_can_save_and_clear_all(hass, enable_custom_integrations, client):
+    """The frontend rejects empty values for required selects before posting."""
+    entry = MockConfigEntry(
+        domain=DOMAIN,
+        data={"latitude": 50.1, "longitude": 8.7, "species": "", "sex": ""},
+    )
+    entry.add_to_hass(hass)
+    assert await hass.config_entries.async_setup(entry.entry_id)
+    await hass.async_block_till_done()
+
+    async def open_filters():
+        form = await hass.config_entries.options.async_init(entry.entry_id)
+        assert form["type"] == "form"
+        fields = {
+            key.schema: (key, validator.container)
+            for key, validator in form["data_schema"].schema.items()
+            if key.schema in ("species", "sex")
+        }
+        assert fields.keys() == {"species", "sex"}
+        return form["flow_id"], fields
+
+    async def submit(flow_id, expected, **values):
+        result = await hass.config_entries.options.async_configure(flow_id, values)
+        assert result["type"] == "create_entry"
+        await hass.async_block_till_done()
+        assert {key: entry.options[key] for key in expected} == expected
+
+    flow_id, fields = await open_filters()
+    all_values = {name: key.default() for name, (key, _) in fields.items()}
+    for name, (key, choices) in fields.items():
+        assert isinstance(key, vol.Required)
+        assert all_values[name] != ""
+        assert "" not in choices
+        assert choices[all_values[name]] == "All"
+    cleared = {"species": "", "sex": ""}
+    await submit(flow_id, cleared, **all_values)
+
+    flow_id, _ = await open_filters()
+    selected = {"species": "2", "sex": "3"}
+    await submit(flow_id, selected, **selected)
+
+    flow_id, fields = await open_filters()
+    assert {name: key.default() for name, (key, _) in fields.items()} == selected
+    await submit(flow_id, cleared, **all_values)
+
+    flow_id, fields = await open_filters()
+    assert {name: key.default() for name, (key, _) in fields.items()} == all_values
+    hass.config_entries.options.async_abort(flow_id)
+    assert await hass.config_entries.async_unload(entry.entry_id)
+
+
 async def test_update_failure_recovery_and_marker_removal(hass, client):
     from dataclasses import replace
 
