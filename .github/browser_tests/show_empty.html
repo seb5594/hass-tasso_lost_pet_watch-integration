@@ -1,0 +1,90 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Lost Pet Watch: empty card regression</title>
+<pre id="result">RUNNING</pre>
+<script src="../../custom_components/lost_pet_watch/www/lost-pet-watch-card.js"></script>
+<script>
+  const tick = () => new Promise(resolve => setTimeout(resolve, 0));
+  const assert = (condition, message) => { if (!condition) throw new Error(message); };
+  const editorTag = "lost-pet-watch-card-editor";
+  const config = { show_empty: false, max_distance_km: 5, max_age_days: 7, species: ["cats"] };
+  const reports = [
+    { snr: "distant", species: "Katze", distance_km: 20, loss_date: new Date().toISOString() },
+    { snr: "old", species: "Katze", distance_km: 2, loss_date: "2000-01-01" },
+    { snr: "dog", species: "Hund", distance_km: 2, loss_date: new Date().toISOString() },
+  ];
+  const nearbyCat = { snr: "nearby", species: "Katze", distance_km: 2, loss_date: new Date().toISOString() };
+
+  async function run() {
+    const wrapper = document.createElement("div");
+    const card = document.createElement("lost-pet-watch-card");
+    wrapper.append(card);
+    document.body.append(wrapper);
+
+    // Mirror Lovelace's visibility event handling on the parent card wrapper.
+    const visibility = [];
+    wrapper.addEventListener("card-visibility-changed", event => {
+      visibility.push(event.detail.value);
+      wrapper.style.display = card.hidden ? "none" : "";
+    });
+    let outcome = reports;
+    const hass = {
+      language: "en",
+      callWS: async () => {
+        if (outcome instanceof Error) throw outcome;
+        return outcome;
+      },
+      connection: { subscribeEvents: async () => () => {} },
+    };
+    const refresh = async data => {
+      outcome = data;
+      // Advance the card's refresh interval without waiting for the clock.
+      card._fetched = 0;
+      card.hass = hass;
+      await tick();
+    };
+
+    card.setConfig(config);
+    assert(!card.hidden, "Initial loading must be visible");
+    await refresh(reports);
+    assert(card.hidden && getComputedStyle(card).display === "none", "All filtered out must hide");
+    assert(getComputedStyle(wrapper).display === "none", "The wrapper must collapse");
+    assert(card.getCardSize() === 0 && card.connectedWhileHidden, "Hidden card must keep receiving updates");
+
+    await refresh([...reports, nearbyCat]);
+    assert(!card.hidden && wrapper.style.display === "", "A matching notice must reveal the card");
+    assert(card.shadowRoot.querySelector(".count").textContent === "1", "Only the matching notice counts");
+    await refresh([]);
+    assert(card.hidden, "A successful empty response must hide the card again");
+
+    card.editMode = true;
+    assert(!card.hidden, "The editor preview must stay visible");
+    card.editMode = false;
+    assert(card.hidden, "Leaving the preview must restore hiding");
+    await refresh(new Error("offline"));
+    assert(!card.hidden, "An error must not be mistaken for an empty result");
+    assert(card.shadowRoot.querySelector(".empty").textContent.includes("Could not load"), "Show a load error");
+    await refresh([]);
+    assert(card.hidden, "The card must hide after a successful empty retry");
+
+    card.setConfig({});
+    assert(!card.hidden && wrapper.style.display === "", "Default must show an empty card");
+    assert(visibility.includes(false) && visibility.includes(true), "Both visibility changes are notified");
+
+    const editor = document.createElement(editorTag);
+    document.body.append(editor);
+    editor.hass = { language: "en" };
+    editor.setConfig({});
+    const checkbox = editor.shadowRoot.querySelector('[name="show_empty"]');
+    assert(checkbox.checked, "The visual editor must default to showing the empty card");
+    let changed;
+    editor.addEventListener("config-changed", event => { changed = event.detail.config; });
+    checkbox.click();
+    assert(changed.show_empty === false, "The editor must persist a boolean false");
+  }
+
+  run().then(
+    () => { document.querySelector("#result").textContent = "PASS"; },
+    error => { document.querySelector("#result").textContent = `FAIL: ${error.stack}`; },
+  );
+</script>

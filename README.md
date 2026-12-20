@@ -221,6 +221,7 @@ loads it through the frontend module registry.
 | `sort_by` | `distance` (nearest first) or `loss_date` (newest loss date first) | `distance` |
 | `max_age_days` | Maximum days since the reported **loss date**, not the publication date; `0` disables this card filter | `0` |
 | `max_distance_km` | Maximum calculated distance from the configured search center; `0` disables this card filter | `0` |
+| `show_empty` | Set to `false` to hide the card when no notices match its own filters. The editor preview and loading errors stay visible. | `true` |
 | `show_direction` | Show a compass direction from the search center when TASSO e.V. provides coordinates | `true` |
 | `show_location` | Show the public loss location on each result card | `true` |
 

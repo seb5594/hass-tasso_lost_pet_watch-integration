@@ -120,7 +120,7 @@ class LostPetWatchCard extends HTMLElement {
     const layout = config.layout === "triangle" ? "featured" : config.layout;
     this.config = {
       title: "", layout: "horizontal", species: [], sort_by: "distance",
-      max_age_days: 0, max_distance_km: 0, show_direction: true, show_location: true,
+      max_age_days: 0, max_distance_km: 0, show_empty: true, show_direction: true, show_location: true,
       ...config, layout: LAYOUTS.includes(layout) ? layout : "horizontal",
     };
     if (!Array.isArray(this.config.species)) {
@@ -133,6 +133,7 @@ class LostPetWatchCard extends HTMLElement {
     if (!this.shadowRoot) this.attachShadow({ mode: "open" });
     this.shadowRoot.innerHTML = `<style>
       :host { display:block; font-family:var(--primary-font-family, sans-serif); color:var(--primary-text-color); }
+      :host([hidden]) { display:none; }
       ha-card { padding:clamp(16px,3vw,24px); overflow:hidden; }
       .heading { display:flex; align-items:center; justify-content:space-between; gap:12px; margin:0 0 18px; font-size:1.2rem; }
       .count { display:inline-flex; align-items:center; justify-content:center; min-width:28px; height:28px;
@@ -221,18 +222,33 @@ class LostPetWatchCard extends HTMLElement {
       }
       @media(prefers-reduced-motion:reduce) { .pet { transition:none; } }
     </style><ha-card><h2 class="heading"><span class="title"></span><span class="count"></span></h2><div class="new" hidden></div><div class="grid"></div></ha-card>`;
+    this.render();
   }
+
+  // Keep the card receiving state updates while its dashboard wrapper is hidden.
+  get connectedWhileHidden() { return this.config?.show_empty === false; }
+
+  set editMode(value) {
+    if (this._editMode === Boolean(value)) return;
+    this._editMode = Boolean(value);
+    if (this.config) this.render();
+  }
+
+  set preview(value) { this.editMode = value; }
 
   set hass(hass) {
     this._hass = hass;
     if (!this.config || this._loading || (this._fetched && Date.now() - this._fetched < 30000)) return;
     this._loading = true;
     hass.callWS({ type: "lost_pet_watch/reports" }).then(reports => {
+      if (!Array.isArray(reports)) throw new TypeError("Expected a list of missing notices");
       this.reports = reports;
+      this._reportsFailed = false;
       this._fetched = Date.now();
       this.render();
     }).catch(() => {
-      this.reports = [];
+      this.reports = undefined;
+      this._reportsFailed = true;
       this.render();
     }).finally(() => { this._loading = false; });
     if (!this._subscribed) {
@@ -245,7 +261,7 @@ class LostPetWatchCard extends HTMLElement {
     }
   }
 
-  getCardSize() { return Math.max(3, Math.ceil((this.reports?.length || 0) / 2) * 2); }
+  getCardSize() { return this.hidden ? 0 : Math.max(3, Math.ceil((this.reports?.length || 0) / 2) * 2); }
 
   filtered() {
     const species = this.config.species;
@@ -276,15 +292,24 @@ class LostPetWatchCard extends HTMLElement {
 
   render() {
     const root = this.shadowRoot;
+    const pets = this.filtered();
+    const hidden = this.config.show_empty === false && !this._editMode
+      && Array.isArray(this.reports) && pets.length === 0;
+    if (this.hidden !== hidden) {
+      this.hidden = hidden;
+      this.dispatchEvent(new CustomEvent("card-visibility-changed", {
+        detail: { value: !hidden }, bubbles: true, composed: true,
+      }));
+    }
     const language = cardLanguage(this._hass);
     const text = language === "de" ? {
       new: "Neu vermisst", noPlace: "Verlustort nicht angegeben", loading: "Suchmeldungen werden geladen …",
-      empty: "Keine passenden Suchmeldungen.", unknown: "Tier", direction: "Richtung vom Suchgebiet",
+      empty: "Keine passenden Suchmeldungen.", failed: "Suchmeldungen konnten nicht geladen werden.", unknown: "Tier", direction: "Richtung vom Suchgebiet",
       profile: "Steckbrief öffnen", details: "Weitere Details", openPhoto: "Foto groß anzeigen",
       close: "Schließen", report: "Tier bei TASSO e.V. melden", notice: "Offizielle Suchmeldung", hotline: "TASSO e.V. anrufen · +49 6190 937300",
     } : {
       new: "New missing notice", noPlace: "Loss location not provided", loading: "Loading missing notices …",
-      empty: "No matching notices.", unknown: "Pet", direction: "Direction from search area",
+      empty: "No matching notices.", failed: "Could not load missing notices.", unknown: "Pet", direction: "Direction from search area",
       profile: "Open TASSO e.V. profile", details: "More details", openPhoto: "View photo full screen",
       close: "Close", report: "Report a found animal to TASSO e.V.", notice: "Official missing notice", hotline: "Call TASSO e.V. · +49 6190 937300",
     };
@@ -307,11 +332,10 @@ class LostPetWatchCard extends HTMLElement {
     const requestedLayout = this.config.layout === "triangle" ? "featured" : this.config.layout;
     grid.className = `grid ${LAYOUTS.includes(requestedLayout) ? requestedLayout : "horizontal"}`;
     grid.replaceChildren();
-    const pets = this.filtered();
     root.querySelector(".count").textContent = String(pets.length);
     if (!pets.length) {
       const empty = document.createElement("p"); empty.className = "empty";
-      empty.textContent = this.reports ? text.empty : text.loading;
+      empty.textContent = this._reportsFailed ? text.failed : this.reports ? text.empty : text.loading;
       grid.append(empty);
     }
     for (const pet of pets) {
@@ -554,7 +578,7 @@ class LostPetWatchCardEditor extends HTMLElement {
     const current = config.layout === "triangle" ? "featured" : config.layout;
     this.config = {
       title: "", layout: "horizontal", species: [], sort_by: "distance", max_age_days: 0, max_distance_km: 0,
-      show_direction: true, show_location: true, ...config,
+      show_empty: true, show_direction: true, show_location: true, ...config,
       layout: LAYOUTS.includes(current) ? current : "horizontal",
     };
     if (!Array.isArray(this.config.species)) this.config.species = String(this.config.species || "").split(",").map(x => x.trim()).filter(Boolean);
@@ -571,7 +595,7 @@ class LostPetWatchCardEditor extends HTMLElement {
     const de = language === "de";
     const t = de ? {
       title: "Kartenansicht anpassen", intro: "Stelle ein, welche Suchmeldungen du auf einen Blick sehen möchtest.",
-      appearance: "Darstellung", filters: "Treffer filtern", titleLabel: "Überschrift", titleHelp: "Leer lassen für eine passende Überschrift, zum Beispiel „Vermisste Katzen“.", species: "Tierarten",
+      appearance: "Darstellung", showEmpty: "Karte ohne passende Suchmeldungen anzeigen", filters: "Treffer filtern", titleLabel: "Überschrift", titleHelp: "Leer lassen für eine passende Überschrift, zum Beispiel „Vermisste Katzen“.", species: "Tierarten",
       speciesAll: "Alle Tierarten", speciesHelp: "Wähle eine oder mehrere Tierarten aus.", cats: "Katzen", dogs: "Hunde", other: "Andere",
       age: "Maximales Alter der Verlustmeldung", ageHelp: "Tage seit dem Verlustdatum. 0 zeigt alle Meldungen.",
       distance: "Maximale Entfernung", distanceHelp: "Kilometer vom jeweiligen Suchgebiet. 0 zeigt alle Entfernungen.",
@@ -581,7 +605,7 @@ class LostPetWatchCardEditor extends HTMLElement {
       preview: "Die nächstgelegene Meldung wird hervorgehoben. Entfernung und Richtung erscheinen, wenn TASSO e.V. Koordinaten bereitstellt.",
     } : {
       title: "Customize card", intro: "Choose which missing notices you want to see at a glance.",
-      appearance: "Display", filters: "Filter results", titleLabel: "Heading", titleHelp: "Leave blank to use a matching heading, such as “Missing cats”.", species: "Species",
+      appearance: "Display", showEmpty: "Show card when no notices match", filters: "Filter results", titleLabel: "Heading", titleHelp: "Leave blank to use a matching heading, such as “Missing cats”.", species: "Species",
       speciesAll: "All species", speciesHelp: "Choose one or more animal types.", cats: "Cats", dogs: "Dogs", other: "Other",
       age: "Maximum age of loss notice", ageHelp: "Days since the loss date. 0 shows all notices.",
       distance: "Maximum distance", distanceHelp: "Kilometres from each search area. 0 shows all distances.",
@@ -638,6 +662,7 @@ class LostPetWatchCardEditor extends HTMLElement {
         <div class="field full"><label for="layout">${t.layout}</label><select id="layout" name="layout">
           <option value="horizontal">${t.horizontal}</option><option value="vertical">${t.vertical}</option><option value="featured">${t.featured}</option>
         </select></div>
+        <label class="field full toggle"><input type="checkbox" name="show_empty">${t.showEmpty}</label>
       </div></section>
       <section><h3>${t.filters}</h3><div class="field-grid">
         <div class="field full"><label id="species-label">${t.species}</label><div class="species-picker">
@@ -668,6 +693,7 @@ class LostPetWatchCardEditor extends HTMLElement {
     root.querySelector('[name="max_distance_km"]').value = Number(this.config.max_distance_km) || 0;
     root.querySelector('[name="layout"]').value = this.config.layout;
     root.querySelector('[name="sort_by"]').value = this.config.sort_by;
+    root.querySelector('[name="show_empty"]').checked = this.config.show_empty !== false;
     root.querySelector('[name="show_direction"]').checked = this.config.show_direction !== false;
     root.querySelector('[name="show_location"]').checked = this.config.show_location !== false;
     speciesTrigger.addEventListener("click", () => {
