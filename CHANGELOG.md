@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 2026.12.21
 
 - Add `show_empty: false` to hide a dashboard card when no notices match its own filters.
 - Fix saving search options when species or sex is set to **All**, including clearing existing filters.
