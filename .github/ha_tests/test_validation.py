@@ -5,6 +5,7 @@ from unittest.mock import AsyncMock
 
 import pytest
 import voluptuous as vol
+from homeassistant.components import frontend
 from homeassistant.exceptions import HomeAssistantError
 from homeassistant.setup import async_setup_component
 
@@ -14,8 +15,18 @@ from custom_components.lost_pet_watch.services import async_register_services
 DOMAIN = "lost_pet_watch"
 
 
-async def test_frontend_flow_is_json_serializable(hass, hass_client):
+async def test_frontend_flow_is_json_serializable(hass, hass_client, client, monkeypatch):
+    from custom_components.lost_pet_watch import config_flow
+    from custom_components.lost_pet_watch.cards import async_register_card
+
+    # Exercise the real HTTP flow and entry setup without any external DNS/HTTP.
+    monkeypatch.setattr(config_flow, "async_address_label", AsyncMock(return_value=""))
+    monkeypatch.setattr(config_flow, "async_place_label", AsyncMock(return_value=""))
+    # Like the card tests, model the minimal fixture's frontend registration state.
+    hass.data[frontend.DATA_EXTRA_MODULE_URL] = set()
     assert await async_setup_component(hass, "config", {})
+    # Older aiohttp test servers freeze the static router as soon as the client starts.
+    await async_register_card(hass)
     http = await hass_client()
     response = await http.post("/api/config/config_entries/flow", json={"handler": DOMAIN})
     assert response.status == 200, await response.text()
@@ -33,6 +44,10 @@ async def test_frontend_flow_is_json_serializable(hass, hass_client):
     assert response.status == 200, await response.text()
     result = await response.json()
     assert result["type"] == "create_entry"
+    await hass.async_block_till_done()
+    client.search_missing_pets.assert_awaited_once()
+    (entry,) = hass.config_entries.async_entries(DOMAIN)
+    assert await hass.config_entries.async_unload(entry.entry_id)
 
 
 @pytest.mark.parametrize(
